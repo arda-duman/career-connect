@@ -1,6 +1,5 @@
 # Career Connect
 
-# Description
 CareerConnect is a web-based platform designed to help job seekers manage their job activities. 
 
 # Identified problem
@@ -10,6 +9,12 @@ CareerConnect is a web-based platform designed to help job seekers manage their 
 # Set up instructions 
 
 # Authors
+
+Alice-Joair Saad 40342808
+Fred Reddersen 40343933
+Arda Duman 
+Amine El Moudarrib
+Iphie 
 
 # Technologies
 
