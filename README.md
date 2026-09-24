@@ -17,7 +17,8 @@ Arda Duman <br />
 Email : <br />
 Amine El Moudarrib <br />
 Email : <br />
-Iphie <br />
+Iphigénie Prud'homme 40290277
+Email: i_prudh@live.concordia.ca <br />
 Email : <br />
 
 ## Technologies
