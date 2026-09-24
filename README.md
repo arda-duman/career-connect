@@ -3,10 +3,9 @@
 CareerConnect is a web-based platform designed to help job seekers manage their job activities. 
 
 ## Identified problem
+/* problem in job seeking sites */
 
 ## Proposed solution
-
-## Set up instructions 
 
 ## Authors
 
@@ -22,5 +21,6 @@ Iphie <br />
 Email : <br />
 
 ## Technologies
+/* langages and framework used */
 
 ## Proposed features
