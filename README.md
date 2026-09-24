@@ -10,11 +10,11 @@ CareerConnect is a web-based platform designed to help job seekers manage their 
 
 ## Authors
 
-Alice-Joair Saad 40342808
-Fred Reddersen 40343933
-Arda Duman 
-Amine El Moudarrib
-Iphie 
+Alice-Joair Saad 40342808 <br />
+Fred Reddersen 40343933 <br />
+Arda Duman <br />
+Amine El Moudarrib <br />
+Iphie <br />
 
 ## Technologies
 
