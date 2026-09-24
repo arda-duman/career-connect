@@ -11,10 +11,15 @@ CareerConnect is a web-based platform designed to help job seekers manage their 
 ## Authors
 
 Alice-Joair Saad 40342808 <br />
-Fred Reddersen 40343933 <br />
+Email : s_alicej@live.concordia.ca <br />
+Email : Fred Reddersen 40343933 <br />
+f_redder@live.concordia.ca <br />
 Arda Duman <br />
+Email : <br />
 Amine El Moudarrib <br />
+Email : <br />
 Iphie <br />
+Email : <br />
 
 ## Technologies
 
