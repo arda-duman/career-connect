@@ -186,6 +186,7 @@
     }
   </style>
 </head>
+
 <body>
 
   <div class="frame">
@@ -237,6 +238,33 @@
     </main>
 
   </div>
+<script>
+    console.log("MY JAVASCRIPT IS RUNNING");
+    const form = document.querySelector("form");
 
+    form.addEventListener("submit", async(event) => {
+      event.preventDefault();
+
+      const data = {
+        first_name: document.querySelector("#first").value,
+        last_name: document.querySelector('#last').value,
+        email: document.querySelector("#email").value,
+        password: document.querySelector("#password").value
+      }
+      const response = await fetch("http://localhost:3000/register", {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(data)
+    });
+
+    const result = await response.json();
+    console.log(result);
+  });
+</script>
 </body>
+
 </html>
