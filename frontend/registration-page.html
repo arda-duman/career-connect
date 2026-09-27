@@ -239,29 +239,57 @@
 
   </div>
 <script>
-    const form = document.querySelector("form");
+  const form = document.querySelector("form");
+  const button = form.querySelector('button[type="submit"]');
 
-    form.addEventListener("submit", async(event) => {
-      event.preventDefault();
+  const message = document.createElement("p");
+  message.setAttribute("role", "status");
+  form.appendChild(message);
 
-      const data = {
-        first_name: document.querySelector("#first").value,
-        last_name: document.querySelector('#last').value,
-        email: document.querySelector("#email").value,
-        password: document.querySelector("#password").value
-      }
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    message.textContent = "";
+
+    const password = document.querySelector("#password").value;
+    const confirmPassword = document.querySelector("#confirm").value;
+
+    if (password !== confirmPassword) {
+      message.textContent = "Passwords do not match.";
+      return;
+    }
+
+    const data = {
+      first_name: document.querySelector("#first").value.trim(),
+      last_name: document.querySelector("#last").value.trim(),
+      email: document.querySelector("#email").value.trim(),
+      password: password
+    };
+
+    button.disabled = true;
+    message.textContent = "Submitting...";
+
+    try {
       const response = await fetch("http://localhost:3000/register", {
-            method: "POST",
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+      });
 
-            headers: {
-                "Content-Type": "application/json"
-            },
+      if (!response.ok) {
+        throw new Error(`Registration request failed (${response.status}).`);
+      }
 
-            body: JSON.stringify(data)
-    });
-
-    const result = await response.json();
-    console.log(result);
+      const result = await response.json();
+      message.textContent = result.message;
+    } catch (error) {
+      message.textContent =
+        "Could not submit the form. Check that the backend is running.";
+      console.error(error);
+    } finally {
+      button.disabled = false;
+    }
   });
 </script>
 </body>
