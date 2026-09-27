@@ -20,8 +20,7 @@ Email : <br />
 Iphigénie Prud'homme 40290277 <br />
 Email: i_prudh@live.concordia.ca <br />
 
-## Technologies (languages and framework)
-JavaScript, HTML, CSS
-MongoDB
+## Technologies
+JavaScript, HTML, CSS, MongoDB
 
 ## Proposed features
