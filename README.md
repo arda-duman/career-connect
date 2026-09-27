@@ -26,3 +26,15 @@ Email: i_prudh@live.concordia.ca <br />
 JavaScript, HTML, CSS, MongoDB
 
 ## Proposed features
+- User registration, authentication, and profile management. <br />
+- Resume upload and management. <br />
+- Job posting management for recruiters. <br />
+- Job search and filtering capabilities. <br />
+- Job application submission. <br />
+- Application status tracking (Applied, Interview, Offered, Rejected). <br />
+- Application history dashboard. <br />
+- Notifications and reminders for application deadlines. <br />
+- Saved jobs and favourites. <br />
+- AI-assisted resume feedback or job matching suggestions (optional advanced feature). <br />
+- Teams are encouraged to design creative and meaningful AI-based functionality that enhances the
+application. <br />
