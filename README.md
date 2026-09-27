@@ -35,6 +35,3 @@ JavaScript, HTML, CSS, MongoDB
 - Application history dashboard. <br />
 - Notifications and reminders for application deadlines. <br />
 - Saved jobs and favourites. <br />
-- AI-assisted resume feedback or job matching suggestions (optional advanced feature). <br />
-- Teams are encouraged to design creative and meaningful AI-based functionality that enhances the
-application. <br />
