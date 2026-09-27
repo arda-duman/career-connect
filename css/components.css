@@ -1,0 +1,91 @@
+/* --- FORM FIELDS   --- */
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.field { margin-bottom: 18px; }
+
+label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"] {
+  width: 100%;
+  padding: 11px 12px;
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+
+input:focus {
+  outline: none;
+  transform: translate(-3px, -3px);
+  box-shadow: 5px 5px 0 var(--cobalt);
+}
+
+input:not(:placeholder-shown):invalid {
+  border-color: var(--error);
+}
+
+/* --- CHECKBOX --- */
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 6px 0 26px;
+  font-size: 0.93rem;
+}
+.check input {
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  accent-color: var(--cobalt);
+}
+.check label { margin: 0; font-weight: 400; }
+
+/* --- BUTTON --- */
+button {
+  width: 100%;
+  padding: 15px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #fff;
+  background: var(--cobalt);
+  border: none;
+  border-radius: 0;
+  cursor: pointer;
+  clip-path: polygon(0 0, 100% 0, 100% 62%, calc(100% - 18px) 100%, 0 100%);
+}
+button:hover { background: var(--deep); }
+button:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 3px;
+  clip-path: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  input { transition: none; }
+  input:focus { transform: none; }
+}
+
+@media (max-width: 460px) {
+  .row { grid-template-columns: 1fr; gap: 0; }
+}
+
+.form-message {
+  min-height: 1.5em;
+  margin: 0 0 12px;
+  color: var(--error);
+  font-size: 0.92rem;
+}

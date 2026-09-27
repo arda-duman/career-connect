@@ -28,8 +28,8 @@ Alice-Joair Saad 40342808 <br />
 Email : s_alicej@live.concordia.ca <br />
 Fred Reddersen 40343933 <br />
 Email : f_redder@live.concordia.ca <br />
-Arda Duman <br />
-Email : <br />
+Arda Duman 40341383 <br />
+Email : arda_duman@icloud.com <br />
 Amine Elmoudarrib 40316636 <br />
 Email : a_elmoud@live.concordia.ca <br />
 Iphigénie Prud'homme 40290277 <br />
