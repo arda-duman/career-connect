@@ -17,11 +17,11 @@ Arda Duman <br />
 Email : <br />
 Amine El Moudarrib <br />
 Email : <br />
-Iphigénie Prud'homme 40290277
+Iphigénie Prud'homme 40290277 <br />
 Email: i_prudh@live.concordia.ca <br />
-Email : <br />
 
-## Technologies
-/* langages and framework used */
+## Technologies (languages and framework)
+JavaScript, HTML, CSS
+MongoDB
 
 ## Proposed features
