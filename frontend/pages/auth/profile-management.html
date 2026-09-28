@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manage profile | Career Connect</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/auth.css">
+</head>
+
+<body class="profile-page">
+  <div class="frame">
+    <section class="art">
+      <p class="brand">Career Connect</p>
+      <p>Show employers your skills, experience, and career goals.</p>
+    </section>
+
+    <main class="form-side">
+      <h2>Manage your profile</h2>
+
+      <form id="profile-form">
+        <div class="row">
+          <div class="field">
+            <label for="first">First name *</label>
+            <input type="text" id="first" name="first_name"
+                   placeholder=" " autocomplete="given-name" required>
+          </div>
+
+          <div class="field">
+            <label for="last">Last name *</label>
+            <input type="text" id="last" name="last_name"
+                   placeholder=" " autocomplete="family-name" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="email">Email *</label>
+          <input type="email" id="email" name="email"
+                 placeholder=" " autocomplete="email" required>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="phone">Phone number</label>
+            <input type="tel" id="phone" name="phone"
+                   placeholder=" " autocomplete="tel">
+          </div>
+
+          <div class="field">
+            <label for="location">City</label>
+            <input type="text" id="location" name="location"
+                   placeholder="Montréal" autocomplete="address-level2">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="headline">Professional headline</label>
+          <input type="text" id="headline" name="headline"
+                 placeholder="Software engineering student" maxlength="150">
+        </div>
+
+        <div class="field">
+          <label for="bio">About you</label>
+          <textarea id="bio" name="bio" rows="4" maxlength="2000"
+                    placeholder="Tell employers about yourself."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="skills">Skills (separate with commas)</label>
+          <input type="text" id="skills" name="skills"
+                 placeholder="Java, JavaScript, HTML, CSS">
+        </div>
+
+        <div class="field">
+          <label for="education">Education</label>
+          <textarea id="education" name="education" rows="3"
+                    maxlength="2000"
+                    placeholder="School, program, and graduation year"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="experience">Experience</label>
+          <textarea id="experience" name="experience" rows="4"
+                    maxlength="3000"
+                    placeholder="Jobs, internships, or projects"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="portfolio">Portfolio or LinkedIn URL</label>
+          <input type="url" id="portfolio" name="portfolio"
+                 placeholder="https://...">
+        </div>
+
+        <p id="profile-message" class="form-message" role="status"></p>
+
+        <button type="submit">Save changes</button>
+      </form>
+
+      <p class="signin">
+        <a href="login.html">Back to sign in</a>
+      </p>
+    </main>
+  </div>
+
+  <script>
+  const form = document.querySelector("#profile-form");
+  const message = document.querySelector("#profile-message");
+
+  let user = null;
+
+  try {
+    user = JSON.parse(sessionStorage.getItem("currentUser"));
+  } catch {
+    sessionStorage.removeItem("currentUser");
+  }
+
+  if (!user || !user.id) {
+    window.location.replace("login.html");
+  } else {
+    // Fill in the details saved during registration.
+    form.elements.first_name.value = user.first_name || "";
+    form.elements.last_name.value = user.last_name || "";
+    form.elements.email.value = user.email || "";
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    message.textContent =
+      "Changes have not been saved. Profile saving is not connected yet.";
+  });
+</script>
+</body>
+</html>

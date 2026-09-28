@@ -232,7 +232,17 @@
             });
 
             const result = await response.json();
-            message.textContent = result.message;
+
+if (!response.ok) {
+    message.textContent = result.message;
+    return;
+}
+
+// Keep the user details returned by the backend for this tab.
+sessionStorage.setItem("currentUser", JSON.stringify(result.user));
+
+// Both pages are in pages/auth.
+window.location.href = "profile-management.html";
         } catch (error) {
             message.textContent = "Could not reach the server. Check that the backend is running.";
         } finally {
