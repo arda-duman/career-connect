@@ -1,30 +1,136 @@
+const path = require("path");
+
+const User = require("./models/User");
+
+require("dotenv").config({
+    path: path.join(__dirname, ".env")
+});
+
 const express = require("express");
+const mongoose = require("mongoose");
 const cors = require("cors");
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
+
+// Allow requests from the frontend's Live Server address
 app.use(cors({
     origin: "http://127.0.0.1:5500"
 }));
 
-// Allows our server to receive JSON data
+// Read JSON sent by the frontend
 app.use(express.json());
-
 
 // Test route
 app.get("/", (req, res) => {
     res.send("CareerConnect API is running!");
 });
 
-//Registration route
-app.post("/register",(req,res) => {
-    console.log(req.body);
-    res.json({
-        message: "Registration received."
-    })
-})
+// Create an account and save it in MongoDB
+app.post("/register", async (req, res) => {
+    try {
+        const { first_name, last_name, email, password } = req.body || {};
 
-// Start server
-app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
+        if (
+            typeof first_name !== "string" || !first_name.trim() ||
+            typeof last_name !== "string" || !last_name.trim() ||
+            typeof email !== "string" || !email.trim() ||
+            typeof password !== "string" || password.length < 8
+        ) {
+            return res.status(400).json({
+                message: "Fill in all fields. Password must have at least 8 characters."
+            });
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+
+        const existingUser = await User.findOne({
+            email: normalizedEmail
+        });
+
+        if (existingUser) {
+            return res.status(409).json({
+                message: "An account with this email already exists."
+            });
+        }
+
+        await User.create({
+            first_name,
+            last_name,
+            email: normalizedEmail,
+            password
+        });
+
+        return res.status(201).json({
+            message: "Account created! You can now go to the sign-in page."
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: "Could not create the account."
+        });
+    }
 });
+
+// Check the email and password against MongoDB
+app.post("/login", async (req, res) => {
+    try {
+        const { email, password } = req.body || {};
+
+        if (
+            typeof email !== "string" || !email.trim() ||
+            typeof password !== "string" || !password
+        ) {
+            return res.status(400).json({
+                message: "Email and password are required."
+            });
+        }
+
+        const user = await User.findOne({
+            email: email.trim().toLowerCase()
+        });
+
+        if (!user || user.password !== password) {
+            return res.status(401).json({
+                message: "Incorrect email or password."
+            });
+        }
+
+        return res.json({
+            message: `Welcome, ${user.first_name}!`,
+            user: {
+                id: user._id,
+                first_name: user.first_name,
+                last_name: user.last_name,
+                email: user.email
+            }
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: "Could not log in."
+        });
+    }
+});
+
+// Connect to MongoDB before starting Express
+async function startServer() {
+    try {
+        if (!process.env.MONGODB_URI) {
+            throw new Error("MONGODB_URI is missing from backend/.env");
+        }
+
+        await mongoose.connect(process.env.MONGODB_URI, {
+            dbName: "career_connect_dev"
+        });
+
+        console.log("Connected to MongoDB!");
+
+        app.listen(PORT, () => {
+            console.log(`Server running on http://localhost:${PORT}`);
+        });
+    } catch (error) {
+        console.error("Startup failed:", error.message);
+        process.exit(1);
+    }
+}
+
+startServer();
