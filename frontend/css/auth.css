@@ -63,3 +63,101 @@ body {
   .art { min-height: 240px; padding: 32px 24px; }
   .form-side { padding: 32px 24px; }
 }
+/* --- PROFILE MANAGEMENT PAGE --- */
+body.profile-page {
+  display: block;
+  height: auto;
+  min-height: 100vh;
+  padding: 24px;
+}
+
+.profile-page .frame {
+  display: block;
+  max-width: 1100px;
+  min-height: 0;
+  margin: 0 auto;
+}
+
+.profile-page .art {
+  min-height: 0;
+  padding: 24px 32px;
+}
+
+.profile-page .brand {
+  font-size: 1.8rem;
+}
+
+.profile-page .art p:last-child {
+  margin: 8px 0 0;
+}
+
+.profile-page .form-side {
+  display: block;
+  padding: 28px 32px;
+  min-width: 0;
+}
+
+.profile-page #profile-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+}
+
+.profile-page .field {
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+/* Existing paired fields take a full row. */
+.profile-page #profile-form > .row,
+.profile-page .form-message,
+.profile-page button[type="submit"] {
+  grid-column: 1 / -1;
+}
+
+.profile-page .row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+}
+
+.profile-page input,
+.profile-page textarea {
+  width: 100%;
+  min-width: 0;
+}
+
+.profile-page textarea {
+  height: 100px;
+  resize: vertical;
+}
+
+.profile-page .form-message {
+  margin: 0;
+}
+
+.profile-page button[type="submit"] {
+  width: auto;
+  min-width: 200px;
+  justify-self: end;
+}
+
+@media (max-width: 650px) {
+  body.profile-page {
+    padding: 12px;
+  }
+
+  .profile-page .art,
+  .profile-page .form-side {
+    padding: 20px;
+  }
+
+  .profile-page #profile-form,
+  .profile-page .row {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-page button[type="submit"] {
+    width: 100%;
+    min-width: 0;
+  }
+}
