@@ -1,0 +1,74 @@
+**Task ID/Title:** Generate Initial CareerConnect User Stories
+
+**Purpose of AI Use:** Requirements analysis and documentation. AI was used to convert the project requirements into an initial set of user stories.
+
+**Chat Link or Prompt/Response:**
+
+**Prompt:**  
+“Give me user stories.”
+
+**AI Response:**  
+The AI suggested these five user stories:
+
+1. **User Story #1 — Resume Upload:** As a job seeker, I want to upload my resume so that recruiters can review my qualifications.
+2. **User Story #2 — Adding Job Postings:** As a recruiter, I want to add job postings so that job seekers can view available opportunities.
+3. **User Story #3 — Filtering Deadlines:** As a user, I want to filter job postings by deadlines so that I can find relevant opportunities more easily.
+4. **User Story #4 — Profile Management:** As a user, I want to manage my profile so that my personal and professional information stays updated.
+5. **User Story #5 — Job Seeker Registration:** As a job seeker, I want to register for an account so that I can access and use the platform.
+
+**AI-Suggested Content:**  
+The AI proposed five initial stories covering resume uploads, job postings, deadline filtering, profile management, and job seeker registration.
+
+**Validation:**  
+The stories were manually reviewed and compared with the CareerConnect Sprint 1 requirements.
+
+**Decision:**  
+Modified before use. The five stories were used as an initial draft. Additional stories, including recruiter registration, login, favourites, interview requests, and job applications, were added later by the team.
+
+**Reflection:**  
+The AI helped create a clear starting point from the project requirements. I learned that the initial stories needed to be reviewed and expanded to cover all required system features.
+
+**Responsible Person:**  
+Fredy Reddersen
+
+Task ID/Title: Profile Management Page Ideas
+
+Purpose of AI Use: Brainstorming and requirements analysis. AI was used to identify useful features for the CareerConnect profile management page.
+
+Chat Link or Prompt/Response:
+
+Prompt:
+“What features or ideas should I add to the profile management page?”
+
+AI Response:
+The AI suggested allowing users to:
+
+Edit their name, email, phone number, and location.
+
+Add or update a profile picture.
+
+Upload or replace a resume.
+
+Add skills, education, work experience, and certifications.
+
+Choose whether profile information is visible to recruiters.
+
+Save changes and receive confirmation that the profile was updated.
+
+Validate required fields and display error messages for invalid information.
+
+AI-Suggested Content:
+The AI proposed profile editing, resume management, professional information, privacy settings, validation, and save-confirmation features.
+
+Validation:
+The suggestions were manually compared with the CareerConnect requirements and adjusted to fit the project’s scope.
+
+Decision:
+Modified before use. The team selected only the profile features that were realistic for the current sprint.
+
+Reflection:
+The AI helped identify profile features that support both job seekers and recruiters. I learned that features should be prioritized according to the sprint scope instead of implementing every suggestion.
+
+Responsible Person:
+Fredy Reddersen
+
