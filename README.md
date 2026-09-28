@@ -29,7 +29,7 @@ Email : s_alicej@live.concordia.ca <br />
 Fred Reddersen 40343933 <br />
 Email : f_redder@live.concordia.ca <br />
 Arda Duman 40341383 <br />
-Email : arda_duman@icloud.com <br />
+Email : ar_duman@live.concordia.ca <br />
 Amine Elmoudarrib 40316636 <br />
 Email : a_elmoud@live.concordia.ca <br />
 Iphigénie Prud'homme 40290277 <br />
