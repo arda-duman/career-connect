@@ -1,0 +1,596 @@
+Task ID/Title: Early stages of planning
+
+Purpose of AI Use: requirements analysis
+
+Response: SOEN341_CareerConnect_Project_Sprint1 (5).pdf
+PDF
+Give me a summary of what has to be done for sprint 1 so that my team and I can have a clear understanding of what is expected of us.
+Here’s the clearest way to think about Sprint 1 for your CareerConnect project:
+
+Sprint 1 is mainly about setting up the project properly, defining what you are building, organizing your team, documenting your process, and having at least two basic features working. 
+
+Sprint 1: What your team needs to complete
+1. Set up GitHub properly
+Your repository needs to have:
+
+All team members added
+Appropriate permissions
+A GitHub Project board
+Organized folders for:
+Documentation
+Meeting minutes
+AI logs
+Sprint deliverables
+This is not just about having a GitHub repo. The TA will look for actual repository activity and organization. 
+
+2. Create the README
+Your README should contain:
+
+Project description
+The problem you are solving
+Your proposed solution
+Team members
+Technologies you will use
+Setup instructions
+Proposed features
+Working GitHub repository link
+ 
+
+3. Do Sprint Planning
+You need an actual Sprint 1 plan containing:
+
+Backlog
+Priorities
+Risks
+Effort estimates
+Team capacity
+The plan should connect to the issues you create in GitHub. 
+
+4. Create at least 15 user stories
+This is one of the biggest parts of Sprint 1.
+
+You need:
+
+Minimum 15 user stories, created as GitHub Issues, with associated tasks assigned to team members and appropriate labels. 
+
+For example:
+
+US-01: As a job seeker, I want to create an account so that I can access platform features.
+
+Then break it into tasks such as:
+
+Design database schema
+Implement signup API
+Build registration UI
+The document provides this exact type of structure in Appendix B. 
+
+5. Define your team's development process
+Your team needs to agree on and document:
+
+Development workflow
+Branching strategy
+Pull request process
+Code review process
+Definition of Ready
+Definition of Done
+
+For example, you should decide things like:
+
+feature branch → implementation → PR → code review → merge
+
+rather than everyone just pushing directly to main.
+
+6. Create the AI Usage Log
+This is mandatory, even if AI was only used for brainstorming or documentation.
+
+The repository must contain:
+
+AI_Log/
+
+Inside it, each team member gets their own folder using their name. Every team member must submit a PDF report for each sprint documenting their AI usage. 
+
+You have to log every AI use, including:
+
+Brainstorming
+Requirements
+Planning
+Coding
+Debugging
+Testing
+Documentation
+UI/UX ideas
+Research
+
+Each AI log entry needs:
+
+Task ID/title
+Why AI was used
+AI conversation link or full prompt + relevant response
+What AI suggested
+How you validated it
+Whether you accepted, modified, or rejected it
+Reflection
+Responsible team member
+
+7. You MUST use AI for one specific Sprint 1 activity
+There is an explicit requirement that your team use an AI assistant to generate 10 user stories.
+
+You then need to:
+
+Log that interaction.
+Include the prompt/chat and generated stories.
+Review the AI-generated stories.
+Hold your own brainstorming session.
+Create additional original user stories/features that AI did not suggest.
+Put those in a clearly separate section called:
+"Team-Generated User Stories and Features"
+Be able to explain why your team-created ideas improve the application.
+The professor specifically wants to see that your team did more than simply copy AI output. 
+
+8. Keep meeting minutes
+Every meeting should be documented with:
+
+Attendance
+Decisions
+Action items
+Sprint discussions
+
+9. Actually build TWO basic features
+This is the implementation requirement.
+
+By the end of Sprint 1, you need to implement and demonstrate at least two basic features.
+
+The recommended choices are:
+
+User Registration/Login
+Resume Upload or User Profile Management
+
+So your team shouldn't spend the entire sprint just making documents. There must be working software to demonstrate.
+
+What you actually submit
+For the Sprint 1 submission, you submit one text document containing:
+
+Cover Page
+Project title
+Names of all group members
+README
+A copy of your README
+GitHub Repository Link
+Working, accessible GitHub link
+
+Appendix A: Sprint 1 Work Plan
+You also need a Sprint 1 work plan based on your GitHub issues.
+
+For each planned item, include:
+
+Required field
+Issue Number
+Issue Title
+Issue Type: User Story or Task
+Responsible Member
+Target Completion Date
+Priority: High / Medium / Low
+Status: Not Started / In Progress / Completed
+The purpose is to show that your work has been identified, assigned, and scheduled. You do not need to copy the full issue description into this appendix. 
+
+What your TA will actually be looking at
+During the weekly labs, you should be prepared to show:
+
+GitHub repository activity
+Sprint planning
+Meeting minutes
+Commits
+Pull requests
+Implementation progress
+AI usage evidence
+AI prompts and outputs
+How AI-generated material was modified/validated
+Your technical decisions
+Your AI-assisted decisions
+
+So having files sitting in GitHub isn't enough. They expect to see that the team actually worked through the Sprint.
+
+Sprint 1 checklist
+Your team can basically use this as your master checklist:
+
+Project setup
+
+GitHub repo created
+All members added
+Permissions configured
+GitHub Project board created
+Repository folders organized
+Documentation
+
+README completed
+Meeting minutes maintained
+Team development process documented
+Definition of Ready created
+Definition of Done created
+Requirements/planning
+
+At least 15 user stories
+GitHub Issues created
+Tasks created under/for the stories
+Tasks assigned to team members
+Labels added
+Sprint backlog created
+Priorities defined
+Risks identified
+Effort estimated
+Team capacity considered
+Sprint 1 work plan completed
+AI requirements
+
+AI used to generate 10 user stories
+AI interaction fully logged
+AI stories reviewed/validated
+Team brainstorming completed separately
+Original team-generated stories/features created
+AI-generated and team-generated ideas clearly separated
+Each member has their own AI_Log folder
+Each member has Sprint 1 AI PDF
+Development
+
+At least 2 basic features implemented
+Features are demonstrable
+Commits made
+Pull requests used
+Code review process demonstrated
+Submission
+
+Cover page
+README copy
+Working GitHub link
+Document professionally organized
+Where you should focus your effort
+The rubric gives the largest marks to:
+
+User Stories: 3/15
+Sprint Planning: 3/15
+AI Usage & Validation: 2/15
+Task Breakdown: 1.5/15
+Meeting Minutes: 1/15
+Two-feature demo: 1/15
+
+So the core idea is:
+
+15+ well-organized user stories → break them into tasks → assign/schedule them → document your process → keep evidence of your work → build 2 basic features → be ready to demonstrate everything to the TA.
+
+That is essentially what "done with Sprint 1" means according to the project document.
+
+AI-Suggested Content: Summary of sprint 1
+
+Validation: manual review of the document
+
+----------------------------------------
+
+Task ID/Title: homepage of the website
+Purpose of AI Use: debugging, testing, review
+Chat Link or Prompt/Response: 
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+
+        <meta charset="UTF-8">
+        <title>Career Connect</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Archivo:wght@400;500;600&display=swap" 
+         rel="stylesheet">
+
+         <link rel="stylesheet" href="frontend/css/style.css">
+         <link rel="stylesheet" href="frontend/css/homepage.css">
+
+    </head>
+
+    <body>
+
+        <!-- nav bar -->
+
+        <header class="header">
+            <nav class="nav">
+                <a href="index.html" class="logo">Career Connect</a>
+                <div class="nav-links">
+                <a href="frontend/pages/auth/login.html" class="login">Sign in</a>
+                <a href="frontend/pages/auth/registration.html" class="btn">Register</a>
+                </div>
+            </nav>
+        </header>
+
+        <main>
+
+            <!-- hero section -->
+
+            <section class="hero">
+                <div class="hero-content">
+                    <h1>Where job seekers and employers find each other</h1>
+                    <p class="hero-sub">
+                        Build your profile and track every application, or post jobs and
+                        review candidates, all in one place.</p>
+                <div class="hero-actions">
+                    <a href="frontend/pages/auth/registration.html" class="btn btn-sun">Get Started</a>
+                    <a href="#features" class="hero-link">Learn More</a>
+                </div>
+                </div>
+
+            </section>
+
+            <!-- features -->
+
+            <section class="features" id="features">
+                <h2>Built for employees and employers</h2>
+
+                <div class="feature-grid">
+                    <article class="feature-card">
+                        <h3>Search jobs</h3>
+                        <p>Find job opportunities that match your skills and experience.</p>
+                    </article>
+
+                     <article class="feature-card">
+                        <h3>Track applications</h3>
+                        <p>Follow each application from Applied to Interview, Offered or Rejected.</p>
+                     </article>
+
+                     <article class="feature-card">
+                          <h3>Post jobs</h3>
+                          <p>Publish an opening in minutes and reach candidates who fit the role.</p>
+                     </article>
+
+                     <article class="feature-card">
+                       <h3>Review applicants</h3>
+                       <p>See every candidate for a job in one list and move them through each stage.</p>
+                     </article>
+         
+               </div>
+
+            </section>
+
+            <!-- call to action -->
+
+            <section class="cta">
+                <h2>Ready to organize your job search?</h2>
+                 <a href="frontend/pages/auth/registration.html" class="btn btn-sun">Create your account</a>
+             </section>
+
+         </main>
+
+         <!-- footer -->
+
+         <footer class="footer">
+            <p>&copy; 2026 Career Connect. All rights reserved.</p>
+        </footer>
+
+    </body>
+</html>
+This is the homepage for my career connect project, do you see any desgin flaws that might affect future use?
+…
+Yes. The HTML is structurally fine, but there are a few design and architecture decisions I would fix now because they can become annoying once Career Connect grows.
+
+1. The homepage assumes only two actions: Sign in and Register
+Right now:
+
+<a href="frontend/pages/auth/login.html" class="login">Sign in</a>
+<a href="frontend/pages/auth/registration.html" class="btn">Register</a>
+
+That's fine for Sprint 1, but eventually you'll have different user roles, such as job seekers and employers.
+
+You don't necessarily need separate buttons on the homepage yet, but your registration flow should eventually make the role clear:
+
+Create an account
+→ Job Seeker
+→ Employer
+Otherwise users may register without understanding what experience they're signing up for.
+
+2. "Employees" is probably the wrong term
+You wrote:
+
+<h2>Built for employees and employers</h2>
+
+I'd use "job seekers and employers" instead.
+
+"Employee" normally means someone who already has a job. Your platform is specifically about people searching/applying for jobs.
+
+For example:
+
+<h2>Built for job seekers and employers</h2>
+
+This also matches the wording you already use in your hero.
+
+3. Your navigation will become too crowded
+Currently:
+
+Career Connect                 Sign in   Register
+That's clean now.
+
+But once you add things like:
+
+Jobs
+Companies
+About
+Dashboard
+Profile
+Notifications
+Messages
+you don't want to keep stuffing everything into this navbar.
+
+I'd design your navigation with the idea that the public navbar and logged-in navbar are different.
+
+Public:
+
+Career Connect    Jobs    About       Sign in   Register
+Logged in job seeker:
+
+Career Connect    Jobs    Applications    Profile    Notifications
+Logged in employer:
+
+Career Connect    My Jobs    Candidates    Profile
+That will make the application much easier to scale.
+
+4. The homepage is heavily dependent on relative paths
+For example:
+
+href="frontend/pages/auth/login.html"
+
+This works from index.html, but as your project structure grows, relative paths can become a pain.
+
+Imagine you later have:
+
+frontend/pages/jobs/jobs.html
+frontend/pages/profile/profile.html
+frontend/pages/dashboard/dashboard.html
+and suddenly links from different directories require:
+
+../../
+../../../
+That becomes error-prone.
+
+For a student project, relative paths are perfectly acceptable, but I'd keep your folder structure very deliberate from the beginning.
+
+5. Your hero section has no visual explanation of the product
+Your hero is currently:
+
+Where job seekers and employers find each other
+
+followed by text and buttons.
+
+That's clear, but visually it risks looking like a generic landing page.
+
+Since Career Connect is an application platform, I'd eventually add a visual showing the actual product, such as a mock job-search/dashboard interface:
+
+┌───────────────────────────────────────┐
+│ Search jobs...                        │
+│                                       │
+│ Software Developer    Montreal       │
+│ Junior Developer      Remote          │
+│ IT Support             Laval          │
+└───────────────────────────────────────┘
+That immediately communicates what Career Connect actually does, rather than only describing it.
+
+6. Your feature cards are too generic
+These:
+
+Search jobs
+Track applications
+Post jobs
+Review applicants
+
+are good features, but the cards could eventually become more useful by visually connecting them to your actual system.
+
+For example:
+
+Track applications
+
+Applied → Interview → Offered
+             ↓
+          Rejected
+Review applicants
+
+Candidate
+Skills
+Experience
+Application status
+That gives users a better understanding of the workflow.
+
+7. Accessibility needs some attention
+Your links are currently text-only:
+
+<a href="..." class="login">Sign in</a>
+
+That's not inherently bad, but make sure your CSS preserves obvious keyboard focus.
+
+For example, users should be able to tab through:
+
+Logo
+→ Sign in
+→ Register
+→ Get Started
+→ Learn More
+→ ...
+and clearly see which element is focused.
+
+Also make sure your font sizes and contrast remain readable when you style the page.
+
+8. Your footer is extremely minimal
+Currently:
+
+<footer class="footer">
+    <p>&copy; 2026 Career Connect. All rights reserved.</p>
+</footer>
+
+That's fine for a prototype, but eventually you'll probably want:
+
+Career Connect
+About
+Contact
+Help
+Privacy
+Terms
+
+© 2026 Career Connect
+You don't need all of this right now, but designing the footer so it can expand without looking awkward is worthwhile.
+
+9. The homepage should eventually distinguish logged-in vs logged-out state
+This is probably the biggest future-use consideration.
+
+Right now the homepage always says:
+
+Sign in
+Register
+Get Started
+Create your account
+But imagine someone is already logged in.
+
+They shouldn't continue seeing:
+
+Register
+Create your account
+Instead:
+
+Go to Dashboard
+Your frontend/backend should eventually determine whether the user is authenticated and render the appropriate navigation/CTA.
+
+10. Your HTML structure is otherwise pretty clean
+This part is good:
+
+<header>
+<nav>
+<main>
+<section>
+<article>
+<footer>
+
+You're using semantic HTML rather than turning everything into <div>s, which is a good foundation.
+
+I'd also slightly clean up the indentation here:
+
+<div class="hero-content">
+    ...
+</div>
+
+Your current indentation isn't consistently aligned, which becomes harder to maintain once the page gets larger.
+
+What I'd change now
+For Sprint 1, I wouldn't completely redesign this. I'd make these changes:
+
+1. "employees" → "job seekers"
+2. Plan separate public/logged-in navigation
+3. Keep authentication paths organized
+4. Leave room for a product/dashboard visual in the hero
+5. Make feature cards capable of showing actual workflows
+6. Make sure keyboard focus and mobile responsiveness are handled in CSS
+7. Leave the footer structure expandable
+The HTML itself isn't a major problem. The bigger potential issue is designing a homepage that looks good for the prototype but becomes awkward once you add authentication, dashboards, job listings, applications, candidate management, etc.
+
+If you send me your style.css and homepage.css, I can point out the actual visual/design flaws too, including spacing, responsiveness, hierarchy, and anything that will cause problems when you build the rest of the site.
+AI-Suggested Content: AI gave multiple upgrades and made some good points for future use
+Validation: manual review
+Decision: accepted, will have to implement later
+
+
+Reflection: AI assistance was useful because it helped me think how to write scalable code that can change easily

@@ -1,0 +1,168 @@
+/* --- AUTH PAGE BACKGROUND --- */
+html, body { height: 100%; }
+
+body {
+  background: var(--ink);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+/* --- TWO-PANEL FRAME --- */
+.frame {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  width: 100%;
+  max-width: 1040px;
+  min-height: 600px;
+  background: var(--paper);
+}
+
+.art {
+  position: relative;
+  overflow: hidden;
+  background: var(--cobalt);
+  color: #fff;
+  padding: 48px 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.brand {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 700;
+  font-size: 2.25rem;
+  line-height: 1.2;
+}
+
+.form-side {
+  padding: 48px 52px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.form-side h2 {
+  margin: 0 0 28px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.6rem;
+}
+
+.signin {
+  margin: 22px 0 0;
+  color: var(--muted);
+}
+
+/* --- STACK VERTICALLY ON NARROW SCREENS --- */
+@media (max-width: 800px) {
+  body { padding: 0; }
+  .frame { grid-template-columns: 1fr; min-height: 100%; }
+  .art { min-height: 240px; padding: 32px 24px; }
+  .form-side { padding: 32px 24px; }
+}
+/* --- PROFILE MANAGEMENT PAGE --- */
+body.profile-page {
+  display: block;
+  height: auto;
+  min-height: 100vh;
+  padding: 24px;
+}
+
+.profile-page .frame {
+  display: block;
+  max-width: 1100px;
+  min-height: 0;
+  margin: 0 auto;
+}
+
+.profile-page .art {
+  min-height: 0;
+  padding: 24px 32px;
+}
+
+.profile-page .brand {
+  font-size: 1.8rem;
+}
+
+.profile-page .art p:last-child {
+  margin: 8px 0 0;
+}
+
+.profile-page .form-side {
+  display: block;
+  padding: 28px 32px;
+  min-width: 0;
+}
+
+.profile-page #profile-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+}
+
+.profile-page .field {
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+/* Existing paired fields take a full row. */
+.profile-page #profile-form > .row,
+.profile-page .form-message,
+.profile-page button[type="submit"] {
+  grid-column: 1 / -1;
+}
+
+.profile-page .row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+}
+
+.profile-page input,
+.profile-page textarea {
+  width: 100%;
+  min-width: 0;
+}
+
+.profile-page textarea {
+  height: 100px;
+  resize: vertical;
+}
+
+.profile-page .form-message {
+  margin: 0;
+}
+
+.profile-page button[type="submit"] {
+  width: auto;
+  min-width: 200px;
+  justify-self: end;
+}
+
+@media (max-width: 650px) {
+  body.profile-page {
+    padding: 12px;
+  }
+
+  .profile-page .art,
+  .profile-page .form-side {
+    padding: 20px;
+  }
+
+  .profile-page #profile-form,
+  .profile-page .row {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-page button[type="submit"] {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+.brand a {
+  color: inherit;
+  text-decoration: none;
+}

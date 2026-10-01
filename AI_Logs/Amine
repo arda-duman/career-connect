@@ -1,0 +1,73 @@
+AI Usage Log – Sprint 1
+
+Team Member: Amine Elmoudarrib
+AI Tool Used: Claude (Anthropic), Claude Opus 5.5
+Date: September 27, 2026
+
+Task 1.1: Understand Sprint 1 Requirements and Plan Approach
+
+Purpose of AI Use: Research and project planning
+
+Chat Link or Prompt/Response: Chat link: [paste link]
+Prompt (with the project PDF "SOEN341_CareerConnect_Project_Sprint1.pdf" attached): "this is my first sprint for my semester project"
+
+AI-Suggested Content: The AI summarized the Sprint 1 requirements and pointed out which rubric categories carry the most weight (User Stories and Sprint Planning, 6/15 points combined). It noted that the TA grades repository activity during lab reviews, not only the written submission. It explained that the AI-generated user stories and the team-generated user stories must be kept separate, and that the team-generated section must be the team's own work. It recommended choosing the GenAI feature and original feature early because they affect the tech stack. It also proposed an order of work: repo setup, process definition, user stories and issues, sprint plan, the two demo features, then ongoing minutes and AI logs.
+
+Validation: [Describe how you checked this, e.g., compared the AI's summary against the assignment PDF and rubric, discussed the proposed order of work with the team at the meeting on (date).]
+
+Decision: Accepted
+
+Reflection: I just gave the AI the assignment
+
+Responsible Person: Amine Elmoudarrib
+
+Task 1.2: Learn What User Stories Are
+
+Purpose of AI Use: Research and learning (requirements concepts)
+
+Chat Link or Prompt/Response: Chat link: [paste link]
+Prompt: "what are user stories?"
+
+AI-Suggested Content: The AI explained the user story template ("As a [user], I want [goal] so that [benefit]") using the example from Appendix B of the assignment. It explained the difference between user stories and tasks, and suggested tracking stories and tasks as linked GitHub issues with labels. It introduced acceptance criteria, with an example for the account creation story, and described the INVEST criteria for well-written stories.
+
+Validation: [e.g., compared the explanation with course lecture notes and the assignment's Appendix B example.]
+
+Decision: Accepted
+
+Reflection: I wasnt sure what user stories were so i made claude give me a small brief explanation
+
+Responsible Person: Amine Elmoudarrib
+
+Task 1.3: Environment Configuration for Local MongoDB
+
+Purpose of AI Use: Development environment setup and debugging
+
+Chat Link or Prompt/Response: Chat link: [paste link]
+Prompt: "do i need to put in a personal key into the .env example file to run mongodb locally"
+
+AI-Suggested Content: The AI explained that .env.example should contain only placeholder values and be committed to the repo, while .env holds real values and is added to .gitignore. It said a local MongoDB install needs no credentials by default and suggested MONGODB_URI=mongodb://localhost:27017/careerconnect. For MongoDB Atlas, it suggested a placeholder connection string format and gave placeholder examples for a JWT secret and an AI API key. It warned that any key accidentally pushed to GitHub must be revoked or rotated.
+
+Validation: [e.g., tested the local connection string by running the backend and confirming it connected; checked that .env is listed in .gitignore; compared with MongoDB documentation.]
+
+Decision: Accepted 
+
+Reflection: I was trying to register an account into the web app and see it on the mongo db as a registered account
+
+Responsible Person: Amine Elmoudarrib
+
+Task 1.4: Draft the AI Usage Log
+
+Purpose of AI Use: Documentation writing
+
+Chat Link or Prompt/Response: Chat link: [paste link]
+Prompt: "give me the ai log of this chat, including the prompt right now. match the format given in the assignment"
+
+AI-Suggested Content: The AI drafted this AI Usage Log in the assignment's required format. It recorded the four prompts from the session verbatim and summarized each response. It left the Validation, Decision, and Reflection fields blank for the team member to complete, because those must describe the member's own verification and judgment.
+
+Validation: [e.g., checked each entry against the actual chat and the "Required Log Entry Format" section of the assignment; corrected any inaccurate summaries.]
+
+Decision: [Accepted / Modified before use / Rejected]
+
+Reflection: [Your own words.]
+
+Responsible Person: [Your Name]

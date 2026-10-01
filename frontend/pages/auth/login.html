@@ -1,0 +1,110 @@
+  <!DOCTYPE html>
+  <html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/auth.css">
+
+  </head>
+
+  <body>
+
+    <div class="frame">
+
+      <section class="art">
+        <p class="brand"><a href="../../../index.html">Career Connect</a></p>
+      </section>
+
+      <main class="form-side">
+
+        <h2>Sign in</h2>
+
+        <form>
+
+          <div class="field">
+            <label for="email">Email</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              required>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              required>
+          </div>
+
+          <button type="submit">Sign in</button>
+
+        </form>
+
+        <p class="signin">
+          Do not have an account?
+          <a href="registration.html">Register</a>
+        </p>
+
+      </main>
+
+    </div>
+
+  <script>
+    const form = document.querySelector("form");
+    const button = form.querySelector('button[type="submit"]');
+
+    const message = document.createElement("p");
+    message.setAttribute("role", "status");
+    form.appendChild(message);
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        button.disabled = true;
+        message.textContent = "Checking your account...";
+
+        try {
+            const response = await fetch("http://localhost:3000/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    email: document.querySelector("#email").value.trim(),
+                    password: document.querySelector("#password").value
+                })
+            });
+
+            const result = await response.json();
+
+if (!response.ok) {
+    message.textContent = result.message;
+    return;
+}
+
+// Keep the user details returned by the backend for this tab.
+sessionStorage.setItem("currentUser", JSON.stringify(result.user));
+
+// Both pages are in pages/auth.
+window.location.href = "profile-management.html";
+        } catch (error) {
+            message.textContent = "Could not reach the server. Check that the backend is running.";
+        } finally {
+            button.disabled = false;
+        }
+    });
+</script>
+</body>
+
+  </html>
