@@ -113,3 +113,37 @@ The AI assistance was useful for explaining the error and helping identify what 
 
 **Responsible Person:**
 Iphigénie Prud’homme
+----------------------------------------------------------------------
+**Task ID/Title:** Summarize Team Discussion and Clarify Registration/Login Requirements
+
+**Purpose of AI Use:**
+AI was used for documentation and requirements clarification. The Discord discussion contained several messages about the registration and login frontend, Git branch coordination, the login method, database planning, and task tracking. AI was used to organize these messages into a clear meeting recap so the decisions and next steps could be easily documented.
+
+**Chat Link or Prompt/Response:**
+No chat link included. The Discord meeting messages were provided to AI and AI was asked to summarize the discussion and identify the main decisions, actions, and next steps.
+
+**AI-Suggested Content:**
+The AI organized the discussion into the following points:
+
+* The registration page had been started and pushed to the `feature/user-registration` branch.
+* The existing registration formatting would be reused for the login page to maintain a consistent design.
+* The team discussed whether users should log in using usernames or email addresses.
+* The team agreed that email would be used for login rather than usernames.
+* The registration and login pages were linked together.
+* Team members were asked to create project-board issues and mark their tasks as **In Progress** so the team could track development.
+* MongoDB was discussed as the database being considered/used for the project.
+* The team planned to continue developing the login functionality and other parts of the application.
+
+**Validation:**
+The AI-generated summary was compared directly with the original Discord messages. The names, branch information, decisions, and actions were checked against the conversation to make sure that the summary did not add decisions that were not actually discussed.
+
+**Decision:**
+**Accepted with modifications.**
+
+The AI summary was used as a starting point for documenting the meeting. The information was reviewed against the original Discord conversation and kept focused on the actual discussion rather than treating AI-generated assumptions as team decisions.
+
+**Reflection:**
+This interaction showed how AI can be useful for organizing informal team communication into documentation that is easier to reference later. It helped separate actual decisions, such as using email for login, from general questions and future plans. The original Discord messages remained the source of truth, while AI was used to make the information more concise and organized.
+
+**Responsible Person:**
+Iphigénie Prud’homme
