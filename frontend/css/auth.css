@@ -161,3 +161,8 @@ body.profile-page {
     min-width: 0;
   }
 }
+
+.brand a {
+  color: inherit;
+  text-decoration: none;
+}
