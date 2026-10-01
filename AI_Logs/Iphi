@@ -1,0 +1,115 @@
+**Task ID/Title:** Create and Review the CareerConnect Login Page
+
+**Purpose of AI Use:**
+AI was used for code review and verification. I created the login page by reusing the existing formatting and visual structure from the CareerConnect registration page. I then used AI to verify that the login page was correctly structured and that the frontend code for submitting the login form was connected properly.
+
+**Chat Link or Prompt/Response:**
+No chat link included. I provided the login page code to AI and asked it to review and verify the implementation, including the reused formatting, login form structure, and frontend connection to the backend.
+
+**AI-Suggested Content:**
+The AI reviewed the login page and identified the parts that were reused from the registration page, including:
+
+* The same colors and fonts.
+* The same two-column page layout.
+* The same branding section.
+* The same input and button styling.
+* The same responsive layout.
+* The same general form structure.
+
+The AI also reviewed the login-specific parts, including the email and password fields, Sign in button, registration link, and JavaScript used to send the login information to the backend.
+
+**Validation:**
+I manually reviewed the AI feedback against the original registration page to make sure the formatting was actually reused correctly. I also tested the login page in the browser to verify that the page displayed correctly and that the form behaved as expected.
+
+**Decision:**
+**Accepted with modifications.**
+
+The AI was used primarily as a verification and review tool. I kept the existing formatting from the registration page and made adjustments where needed for the login functionality.
+
+**Reflection:**
+This interaction helped me verify that I was keeping the login page consistent with the existing CareerConnect design while changing only the parts needed for login. It also helped me distinguish between code that was reused from the registration page and code that was specific to the login functionality. AI was useful as a second check rather than as the main source of the implementation.
+
+**Responsible Person:**
+Iphigénie Prud’homme
+-------------------------------------------------------------------------------------------------
+**Task ID/Title:** Configure and Connect the Login Functionality in `server.js`
+
+**Purpose of AI Use:**
+AI was used for backend coding assistance, understanding the Express server structure, and explaining how the login endpoint receives and processes information from the frontend.
+
+**Chat Link or Prompt/Response:**
+No chat link included. AI was prompted to explain the backend code and how the login page should communicate with the Express server. The AI explained the role of the `/login` endpoint, JSON request handling, and the response sent back to the frontend.
+
+**AI-Suggested Content:**
+The AI explained and suggested working with:
+
+* The Express server running on port `3000`.
+* `express.json()` for reading JSON sent by the frontend.
+* The `POST /login` endpoint for receiving login information.
+* Reading the email and password from `req.body`.
+* Looking up the user in MongoDB using the email address.
+* Comparing the submitted credentials with the stored user information.
+* Returning an appropriate response for valid or invalid credentials.
+* Returning user information to the frontend after successful authentication.
+* Using CORS so that the frontend could communicate with the Express backend.
+
+**Validation:**
+The server was run using `node server.js`. The server response was checked to confirm that Express was running. The `/login` endpoint was tested through the login frontend to verify that requests could reach the backend and that the backend returned an appropriate response.
+
+**Decision:**
+**Modified before use.**
+
+The AI was used to understand and troubleshoot the backend rather than copying an entire server implementation without review. The suggestions were adapted to the existing CareerConnect backend and its MongoDB setup.
+
+**Reflection:**
+This interaction helped me understand what happens after the login page sends a request. I learned that the Express server receives the request through the `/login` endpoint, reads the JSON data, checks the user information in MongoDB, and then sends a response back to the frontend. This made the frontend-backend connection easier to understand because I could see what each side was responsible for.
+
+**Responsible Person:**
+Iphigénie Prud’homme
+-------------------------------------------------------------------------------------------------
+**Task ID/Title:** Test and Debug Frontend-to-Backend Server Connection
+
+**Purpose of AI Use:**
+AI was used for debugging, testing guidance, and understanding a communication issue between the frontend and backend. The goal was to determine why the browser was preventing requests from the frontend from reaching the Express server and to verify that the connection worked after the issue was fixed.
+
+**Chat Link or Prompt/Response:**
+No chat link included. AI was prompted about the frontend-to-backend connection and the error preventing communication between the two. AI explained CORS, the difference between the frontend and backend origins, and how to test whether the server was correctly accepting requests.
+
+**AI-Suggested Content:**
+The AI explained that:
+
+* The frontend was running through Live Server at `http://127.0.0.1:5500`.
+* The backend was running at `http://localhost:3000`.
+* Both addresses refer to the local computer, but the browser treats them as different origins.
+* The backend therefore needed a CORS configuration allowing the frontend origin.
+* The Express `cors` package could be used to allow requests from the frontend.
+* `OPTIONS` requests could be used to check the browser's CORS preflight communication.
+* The actual `POST /login` request should then be tested after the CORS issue was fixed.
+
+**Validation:**
+The connection was tested before and after the CORS configuration was changed. Initially, the CORS/preflight request returned a `404` response, showing that the expected request was not being handled correctly.
+
+The backend was then configured to allow:
+
+```js
+app.use(cors({
+    origin: "http://127.0.0.1:5500"
+}));
+```
+
+The connection was tested again. The preflight `OPTIONS` request changed from a `404` response to a `204` response, confirming that the CORS request was being handled successfully.
+
+The login page was then tested again to verify that the frontend could send a request to the backend and receive a response.
+
+**Decision:**
+**Accepted.**
+
+The debugging guidance was used to identify the CORS configuration issue, and the resulting configuration was tested against the actual CareerConnect frontend and backend. The successful test confirmed that the frontend and backend could communicate.
+
+**Reflection:**
+This debugging process helped me understand that a frontend and backend can both be running correctly while communication between them still fails because of browser security rules. I learned how CORS controls which frontend origins can communicate with an Express server. I also learned to test the connection systematically instead of only looking at the frontend code: first check that the server is running, then check the CORS/preflight request, and finally test the actual login request.
+
+The AI assistance was useful for explaining the error and helping identify what to test, but the final solution was verified through actual testing of the CareerConnect application.
+
+**Responsible Person:**
+Iphigénie Prud’homme
