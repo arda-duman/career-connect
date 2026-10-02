@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create a job posting – Career Connect</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <p class="brand">Career Connect</p>
+  </header>
+
+  <main class="page">
+    <h1>Create a job posting</h1>
+    <p class="intro">Fill in the details below. You can save a draft and come back later.</p>
+
+    <form action="#" method="post">
+
+      <!-- ===== Posting ID (generated automatically) ===== -->
+      <div class="posting-id">
+        <label for="posting_id">Posting ID</label>
+        <input type="text" id="posting_id" name="posting_id" readonly value="">
+        <p class="note">Assigned in order when you publish. Candidates can search for this posting with this ID.</p>
+      </div>
+
+      <!-- ===== The basics ===== -->
+      <div class="field">
+        <label for="title">Job title</label>
+        <input type="text" id="title" name="title" placeholder=" " required>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="company">Company name</label>
+          <input type="text" id="company" name="company" placeholder=" " required>
+        </div>
+        <div class="field">
+          <label for="location">Location</label>
+          <input type="text" id="location" name="location" placeholder=" " required>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="group-label" id="workplace-label">Workplace</span>
+        <div class="tiles" role="radiogroup" aria-labelledby="workplace-label">
+          <input type="radio" id="onsite" name="workplace" value="onsite" checked>
+          <label for="onsite">On-site</label>
+          <input type="radio" id="hybrid" name="workplace" value="hybrid">
+          <label for="hybrid">Hybrid</label>
+          <input type="radio" id="remote" name="workplace" value="remote">
+          <label for="remote">Remote</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="group-label" id="type-label">Employment type</span>
+        <div class="tiles" role="radiogroup" aria-labelledby="type-label">
+          <input type="radio" id="fulltime" name="employment_type" value="full-time" checked>
+          <label for="fulltime">Full-time</label>
+          <input type="radio" id="parttime" name="employment_type" value="part-time">
+          <label for="parttime">Part-time</label>
+          <input type="radio" id="contract" name="employment_type" value="contract">
+          <label for="contract">Contract</label>
+          <input type="radio" id="internship" name="employment_type" value="internship">
+          <label for="internship">Internship</label>
+        </div>
+      </div>
+
+      <!-- ===== Pay ===== -->
+      <div class="field">
+        <span class="group-label" id="salary-label">Salary range <span class="optional">(optional)</span></span>
+        <div class="salary" role="group" aria-labelledby="salary-label">
+          <input type="number" id="salary_min" name="salary_min" min="0" placeholder="Min" aria-label="Minimum salary">
+          <span class="dash">to</span>
+          <input type="number" id="salary_max" name="salary_max" min="0" placeholder="Max" aria-label="Maximum salary">
+          <select id="salary_period" name="salary_period" aria-label="Pay period">
+            <option value="year">per year</option>
+            <option value="hour">per hour</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ===== The role ===== -->
+      <div class="field">
+        <label for="description">Job description</label>
+        <textarea id="description" name="description" placeholder=" " required></textarea>
+      </div>
+
+      <div class="field">
+        <label for="requirements">Requirements</label>
+        <textarea id="requirements" name="requirements" placeholder=" " required></textarea>
+      </div>
+
+      <!-- ===== Screening questions ===== -->
+      <div class="field">
+        <span class="group-label">Screening questions <span class="optional">(optional)</span></span>
+        <p class="section-note">Questions applicants answer when they apply. Add common ones with one click, or write your own.</p>
+
+        <div class="presets" role="group" aria-label="Common questions">
+          <button type="button" class="chip-btn" data-type="yesno" data-text="Are you legally eligible to work in Canada?">+ Eligible to work in Canada</button>
+          <button type="button" class="chip-btn" data-type="yesno" data-text="Will you now or in the future require sponsorship for a work permit?">+ Needs sponsorship</button>
+          <button type="button" class="chip-btn" data-type="number" data-text="How many years of relevant work experience do you have?">+ Years of experience</button>
+          <button type="button" class="chip-btn" data-type="short" data-text="What is the highest level of education you have completed?">+ Education level</button>
+          <button type="button" class="chip-btn" data-type="yesno" data-text="Are you comfortable working in French?">+ French</button>
+          <button type="button" class="chip-btn" data-type="yesno" data-text="Are you comfortable working in English?">+ English</button>
+          <button type="button" class="chip-btn" data-type="yesno" data-text="Are you willing to relocate for this role?">+ Willing to relocate</button>
+          <button type="button" class="chip-btn" data-type="yesno" data-text="Do you have a valid driver's licence?">+ Driver's licence</button>
+          <button type="button" class="chip-btn" data-type="date" data-text="What is the earliest date you could start?">+ Start date</button>
+        </div>
+
+        <div class="q-list" id="q-list"></div>
+        <p class="empty" id="q-empty">No questions added yet.</p>
+
+        <button type="button" class="add-btn" id="add-custom">+ Write your own question</button>
+      </div>
+
+      <!-- One question row. The script copies this each time a question is added. -->
+      <template id="q-template">
+        <div class="q-row">
+          <input type="text" name="question_text[]" aria-label="Question" placeholder="Type your question" required>
+          <select name="question_type[]" aria-label="Answer type">
+            <option value="yesno">Yes / No</option>
+            <option value="short">Short answer</option>
+            <option value="number">Number</option>
+            <option value="date">Date</option>
+          </select>
+          <select name="question_required[]" aria-label="Required or optional">
+            <option value="required">Required</option>
+            <option value="optional">Optional</option>
+          </select>
+          <button type="button" class="remove-btn" aria-label="Remove question">&times;</button>
+        </div>
+      </template>
+
+      <!-- ===== Documents ===== -->
+      <fieldset>
+        <legend>Documents</legend>
+        <p class="section-note">Choose what applicants need to upload.</p>
+
+        <div class="doc-row">
+          <span class="doc-name" id="cv-label">CV / résumé</span>
+          <div class="tiles small" role="radiogroup" aria-labelledby="cv-label">
+            <input type="radio" id="cv_req" name="doc_cv" value="required" checked>
+            <label for="cv_req">Required</label>
+            <input type="radio" id="cv_opt" name="doc_cv" value="optional">
+            <label for="cv_opt">Optional</label>
+            <input type="radio" id="cv_off" name="doc_cv" value="off">
+            <label for="cv_off">Don't ask</label>
+          </div>
+        </div>
+
+        <div class="doc-row">
+          <span class="doc-name" id="cl-label">Cover letter</span>
+          <div class="tiles small" role="radiogroup" aria-labelledby="cl-label">
+            <input type="radio" id="cl_req" name="doc_cover_letter" value="required">
+            <label for="cl_req">Required</label>
+            <input type="radio" id="cl_opt" name="doc_cover_letter" value="optional" checked>
+            <label for="cl_opt">Optional</label>
+            <input type="radio" id="cl_off" name="doc_cover_letter" value="off">
+            <label for="cl_off">Don't ask</label>
+          </div>
+        </div>
+
+        <div class="doc-row">
+          <span class="doc-name" id="tr-label">Transcript (for GPA)</span>
+          <div class="tiles small" role="radiogroup" aria-labelledby="tr-label">
+            <input type="radio" id="tr_req" name="doc_transcript" value="required">
+            <label for="tr_req">Required</label>
+            <input type="radio" id="tr_opt" name="doc_transcript" value="optional">
+            <label for="tr_opt">Optional</label>
+            <input type="radio" id="tr_off" name="doc_transcript" value="off" checked>
+            <label for="tr_off">Don't ask</label>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- ===== Applications ===== -->
+      <div class="row">
+        <div class="field">
+          <label for="contact">Contact email</label>
+          <input type="email" id="contact" name="contact_email" placeholder=" " required>
+        </div>
+        <div class="field">
+          <label for="deadline">Application deadline <span class="optional">(optional)</span></label>
+          <input type="date" id="deadline" name="deadline">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="secondary" name="action" value="draft" formnovalidate>Save draft</button>
+        <button type="submit" class="primary" name="action" value="publish">Publish posting</button>
+      </div>
+
+    </form>
+  </main>
+
+  <script>
+    // ----- Posting ID -----
+    // IDs count up from 1 in the format A-000000001, A-000000002, ...
+    //
+    // TEMPORARY: the counter is kept in this browser (localStorage) so you can test it.
+    // In the real version the server must hand out the number when a posting is saved,
+    // so every company gets a different ID even if two people publish at the same time.
+    const COUNTER_KEY = "careerconnect_last_posting_number";
+
+    function formatPostingId(number) {
+      return "A-" + String(number).padStart(9, "0");
+    }
+
+    function getLastNumber() {
+      try {
+        return parseInt(localStorage.getItem(COUNTER_KEY), 10) || 0;
+      } catch (e) {
+        return 0;  // storage blocked: start from 0
+      }
+    }
+
+    function saveLastNumber(number) {
+      try {
+        localStorage.setItem(COUNTER_KEY, String(number));
+      } catch (e) {
+        // storage blocked: nothing to save
+      }
+    }
+
+    const postingIdInput = document.getElementById("posting_id");
+    const nextNumber = getLastNumber() + 1;
+    postingIdInput.value = formatPostingId(nextNumber);
+
+    // Only "Publish posting" uses up a number; "Save draft" doesn't.
+    document.querySelector("form").addEventListener("submit", (e) => {
+      if (e.submitter && e.submitter.value === "publish") {
+        saveLastNumber(nextNumber);
+      }
+    });
+
+    // ----- Screening questions -----
+    const qList = document.getElementById("q-list");
+    const qTemplate = document.getElementById("q-template");
+    const qEmpty = document.getElementById("q-empty");
+    const addCustom = document.getElementById("add-custom");
+
+    function updateEmpty() {
+      qEmpty.hidden = qList.children.length > 0;
+    }
+
+    function addQuestion(text = "", type = "yesno", presetButton = null) {
+      const row = qTemplate.content.firstElementChild.cloneNode(true);
+      const textInput = row.querySelector('input[name="question_text[]"]');
+      textInput.value = text;
+      row.querySelector('select[name="question_type[]"]').value = type;
+
+      row.querySelector(".remove-btn").addEventListener("click", () => {
+        row.remove();
+        if (presetButton) presetButton.disabled = false;  // the common question can be added again
+        updateEmpty();
+        addCustom.focus();
+      });
+
+      qList.appendChild(row);
+      updateEmpty();
+      if (!text) textInput.focus();
+    }
+
+    document.querySelectorAll(".chip-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        addQuestion(btn.dataset.text, btn.dataset.type, btn);
+        btn.disabled = true;  // stops the same question from being added twice
+      });
+    });
+
+    addCustom.addEventListener("click", () => addQuestion());
+  </script>
+
+</body>
+</html>
