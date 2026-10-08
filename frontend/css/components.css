@@ -100,3 +100,42 @@ textarea:focus-visible {
   outline: 2px solid var(--cobalt);
   outline-offset: 2px;
 }
+/* --- NAV BAR LINKS --- */
+
+.login {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.login:hover {
+  color: var(--cobalt);
+}
+
+/* --- BUTTONS --- */
+
+.btn {
+  display: inline-block;
+  padding: 10px 20px;
+  font-family: var(--display);
+  font-weight: 700;
+  color: #fff;
+  background: var(--cobalt);
+  text-decoration: none;
+}
+
+.btn:hover {
+  background: var(--deep);
+}
+
+/* Yellow variation, for buttons on blue or dark backgrounds */
+.btn-sun {
+  padding: 14px 28px;
+  font-size: 1.05rem;
+  color: var(--ink);
+  background: var(--sun);
+}
+
+.btn-sun:hover {
+  background: #fff;
+}
