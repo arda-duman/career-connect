@@ -140,7 +140,13 @@ body.profile-page {
   min-width: 200px;
   justify-self: end;
 }
-
+.profile-page #bio-char-counter {
+  display: block;
+  width: 100%;
+  text-align: right;
+  color: #777;
+  margin-top: 4px;
+}
 @media (max-width: 650px) {
   body.profile-page {
     padding: 12px;
@@ -160,4 +166,9 @@ body.profile-page {
     width: 100%;
     min-width: 0;
   }
+}
+
+.brand a {
+  color: inherit;
+  text-decoration: none;
 }

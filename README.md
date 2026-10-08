@@ -21,7 +21,7 @@ CareerConnect is a job-seeking platform that centralizes the job search process 
 
 
 ## Technologies
-JavaScript, HTML, CSS, MongoDB
+JavaScript, HTML, CSS, Node.js, MongoDB
 ## Authors
 
 Alice-Joair Saad 40342808 <br />

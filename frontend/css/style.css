@@ -1,10 +1,10 @@
 /* --- COLORS AND FONTS --- */
 :root {
-  --cobalt:  #2233c4;  /* main color */
-  --deep:    #121a6b;  /* button hover */
-  --sun:     #ffc83d;  /* bright accent */
-  --paper:   #f2f1ec;  /* page background */
-  --ink:     #15172a;  /* text */
+  --cobalt:  #2233c4;
+  --deep:    #121a6b;
+  --sun:     #ffc83d;
+  --paper:   #f2f1ec;
+  --ink:     #15172a;
   --muted:   #5d6072;
   --error:   #c4231d;
 
@@ -16,7 +16,6 @@
 
 body {
   margin: 0;
-  background: var(--paper);
   color: var(--ink);
   font-family: var(--body);
   font-size: 16px;
@@ -25,67 +24,33 @@ body {
 
 a { color: var(--cobalt); font-weight: 500; }
 a:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+/* --- NAV BAR --- */
 
-
-/* --- HEADER BAR ---
-   Blue bar across the top with the name.
-   <header class="site-header"><p class="brand">Career Connect</p></header> */
-.site-header {
-  background: var(--cobalt);
-  color: #fff;
-  padding: 18px 32px;
+.header {
+  background: var(--paper);
+  border-bottom: 2px solid var(--ink);
 }
 
-.brand {
-  margin: 0;
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 18px 24px;
+}
+
+.logo {
   font-family: Arial, Helvetica, sans-serif;
   font-weight: 700;
-  font-size: 1.35rem;
-  line-height: 1.2;
+  font-size: 1.4rem;
+  color: var(--ink);
+  text-decoration: none;
 }
 
-
-/* --- PAGE CONTENT ---
-   Centered column under the header.
-   <main class="page"> ... </main> */
-.page {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 48px 24px 64px;
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
 }
 
-/* Narrower column for short forms like registration or sign in */
-.page-narrow {
-  max-width: 508px;   /* 460px of form + the 24px side padding */
-}
-
-.page h1 {
-  margin: 0 0 28px;
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 1.8rem;
-  line-height: 1.2;
-}
-
-/* Short text under the page title */
-.intro {
-  margin: 0 0 36px;
-  color: var(--muted);
-}
-.page h1 + .intro {
-  margin-top: -22px;   /* sits close under the title */
-}
-
-
-/* "Already have an account? Sign in" under the registration form */
-.signin {
-  margin: 22px 0 0;
-  color: var(--muted);
-}
-
-
-/* --- SMALL SCREENS --- */
-@media (max-width: 560px) {
-  .site-header { padding: 16px 20px; }
-  .page { padding: 32px 20px 48px; }
-}
