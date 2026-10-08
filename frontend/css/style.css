@@ -1,10 +1,10 @@
 /* --- COLORS AND FONTS --- */
 :root {
-  --cobalt:  #2233c4;
-  --deep:    #121a6b;
-  --sun:     #ffc83d;
-  --paper:   #f2f1ec;
-  --ink:     #15172a;
+  --cobalt:  #2233c4;  /* main color */
+  --deep:    #121a6b;  /* button hover */
+  --sun:     #ffc83d;  /* bright accent */
+  --paper:   #f2f1ec;  /* page background */
+  --ink:     #15172a;  /* text */
   --muted:   #5d6072;
   --error:   #c4231d;
 
@@ -16,6 +16,7 @@
 
 body {
   margin: 0;
+  background: var(--paper);
   color: var(--ink);
   font-family: var(--body);
   font-size: 16px;
@@ -24,27 +25,39 @@ body {
 
 a { color: var(--cobalt); font-weight: 500; }
 a:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
-/* --- NAV BAR --- */
 
+
+/* --- NAV BAR ---
+   Blue bar across the top of every page:
+   <header class="header">
+     <nav class="nav">
+       <a class="logo" href="...">Career Connect</a>
+       <div class="nav-links">
+         <a class="login" href="...">Log in</a>
+         <a class="btn" href="...">Sign up</a>
+       </div>
+     </nav>
+   </header> */
 .header {
-  background: var(--paper);
-  border-bottom: 2px solid var(--ink);
+  background: var(--cobalt);
 }
 
 .nav {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 16px;
   max-width: 1100px;
   margin: 0 auto;
-  padding: 18px 24px;
+  padding: 16px 24px;
 }
 
 .logo {
   font-family: Arial, Helvetica, sans-serif;
   font-weight: 700;
-  font-size: 1.4rem;
-  color: var(--ink);
+  font-size: 1.35rem;
+  line-height: 1.2;
+  color: #fff;
   text-decoration: none;
 }
 
@@ -54,3 +67,66 @@ a:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
   gap: 20px;
 }
 
+.login {
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+.login:hover { color: var(--sun); }
+
+/* Buttons in the bar are yellow so they show up on the blue */
+.header .btn {
+  color: var(--ink);
+  background: var(--sun);
+}
+.header .btn:hover { background: #fff; }
+
+/* Blue focus outlines would disappear on the blue bar, so use white */
+.header a:focus-visible { outline-color: #fff; }
+
+
+/* --- PAGE CONTENT ---
+   Centered column under the nav bar.
+   Long forms:  <main class="page">
+   Short forms: <main class="page page-narrow"> */
+.page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 48px 24px 64px;
+}
+
+.page-narrow {
+  max-width: 508px;   /* 460px of form + the 24px side padding */
+}
+
+.page h1 {
+  margin: 0 0 28px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.8rem;
+  line-height: 1.2;
+}
+
+/* Short text under the page title */
+.intro {
+  margin: 0 0 36px;
+  color: var(--muted);
+}
+.page h1 + .intro {
+  margin-top: -22px;   /* sits close under the title */
+}
+
+/* "Already have an account? Sign in" under a form */
+.signin {
+  margin: 22px 0 0;
+  color: var(--muted);
+}
+
+
+/* --- SMALL SCREENS --- */
+@media (max-width: 560px) {
+  .nav { padding: 14px 20px; }
+  .logo { font-size: 1.15rem; }
+  .nav-links { gap: 14px; }
+  .page { padding: 32px 20px 48px; }
+}

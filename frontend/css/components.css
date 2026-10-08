@@ -100,20 +100,322 @@ textarea:focus-visible {
   outline: 2px solid var(--cobalt);
   outline-offset: 2px;
 }
-/* --- NAV BAR LINKS --- */
 
-.login {
-  color: var(--ink);
+/* =====================================================================
+   JOB POSTING ADDITIONS
+   Everything above this line is unchanged from the original file.
+   Everything below only adds new pieces, so existing pages keep
+   their exact sizes.
+   ===================================================================== */
+
+/* --- FORM SECTIONS --- */
+fieldset {
+  margin: 36px 0 32px;   /* space above and below the Documents section */
+  padding: 0;
+  border: none;
+}
+
+legend {
+  width: 100%;
+  margin-bottom: 18px;
+  padding: 0 0 8px;   /* removes the small default indent */
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.1rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+.section-note {
+  margin: -6px 0 16px;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.group-label {
+  display: block;
+  margin-bottom: 6px;
   font-weight: 600;
-  text-decoration: none;
+  font-size: 0.92rem;
 }
 
-.login:hover {
+.optional {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* --- EXTRA FIELD TYPES (same look as the other inputs) --- */
+input[type="number"],
+input[type="date"],
+select {
+  width: 100%;
+  padding: 11px 12px;
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+
+select {
+  appearance: none;
+  cursor: pointer;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ink) 50%),
+    linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+  background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+  padding-right: 40px;
+}
+
+select:focus {
+  outline: none;
+  transform: translate(-3px, -3px);
+  box-shadow: 5px 5px 0 var(--cobalt);
+}
+
+/* Taller boxes only for the job posting's description and requirements */
+#description,
+#requirements {
+  min-height: 140px;
+}
+
+/* --- OPTION TILES (square radio buttons) --- */
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tiles input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tiles label {
+  margin: 0;
+  padding: 9px 16px;
+  font-weight: 500;
+  background: #fff;
+  border: 2px solid var(--ink);
+  cursor: pointer;
+}
+
+.tiles input:checked + label {
+  color: #fff;
+  background: var(--cobalt);
+  border-color: var(--cobalt);
+}
+
+.tiles input:focus-visible + label {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+.tiles.small label {
+  padding: 6px 12px;
+  font-size: 0.9rem;
+}
+
+/* --- OTHER BUTTONS ---
+   The original "button" rule above stays the main blue button.
+   These classes undo its full width, color and cut corner
+   for the smaller buttons on the job posting page. */
+.secondary,
+.add-btn,
+.chip-btn,
+.remove-btn {
+  width: auto;
+  clip-path: none;
+}
+
+/* Outlined button, e.g. "Save draft" */
+.secondary {
+  padding: 15px 28px;
+  color: var(--ink);
+  background: transparent;
+  border: 2px solid var(--ink);
+}
+.secondary:hover { background: #fff; }
+
+/* Blue outlined button, e.g. "+ Write your own question" */
+.add-btn {
+  padding: 11px 18px;
+  font-size: 0.95rem;
   color: var(--cobalt);
+  background: transparent;
+  border: 2px solid var(--cobalt);
+}
+.add-btn:hover { color: #fff; background: var(--cobalt); }
+
+/* Small dashed buttons for the common questions */
+.chip-btn {
+  padding: 7px 12px;
+  font-family: var(--body);
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: #fff;
+  border: 2px dashed var(--ink);
+}
+.chip-btn:hover { background: #fff; border-style: solid; }
+.chip-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+  border-style: solid;
 }
 
-/* --- BUTTONS --- */
+/* Square × button */
+.remove-btn {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-family: var(--body);
+  font-weight: 400;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--ink);
+  background: transparent;
+  border: 2px solid var(--ink);
+}
+.remove-btn:hover {
+  color: #fff;
+  background: var(--error);
+  border-color: var(--error);
+}
 
+/* Row of buttons at the bottom of the form */
+.actions {
+  display: flex;
+  gap: 14px;
+  margin-top: 8px;
+}
+.actions .primary { flex: 1; }
+
+/* --- POSTING ID BOX --- */
+.posting-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin: 0 0 32px;
+  padding: 14px 16px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-left: 8px solid var(--cobalt);
+}
+
+.posting-id label {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.posting-id input[type="text"] {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  padding: 0;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  background: transparent;
+  border: none;
+}
+.posting-id input:focus {
+  transform: none;
+  box-shadow: none;
+  outline: 2px solid var(--cobalt);
+  outline-offset: 4px;
+}
+
+.posting-id .note {
+  width: 100%;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* --- SALARY RANGE --- */
+.salary {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr 140px;
+  gap: 10px;
+  align-items: center;
+}
+.salary .dash { color: var(--muted); }
+
+/* --- SCREENING QUESTIONS --- */
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.q-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.q-row {
+  display: grid;
+  grid-template-columns: 1fr 150px 125px 44px;
+  gap: 10px;
+  align-items: center;
+  padding: 12px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-left: 8px solid var(--cobalt);
+}
+.q-row input[type="text"],
+.q-row select { padding: 9px 10px; }
+.q-row select { padding-right: 36px; }
+
+.empty {
+  margin: 0 0 14px;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+/* --- DOCUMENT SETTINGS --- */
+.doc-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid #d4d3cc;
+}
+.doc-name { font-weight: 600; }
+
+/* --- REDUCED MOTION --- */
+@media (prefers-reduced-motion: reduce) {
+  select { transition: none; }
+  select:focus { transform: none; }
+}
+
+/* --- SMALL SCREENS (job posting only) --- */
+@media (max-width: 680px) {
+  .q-row { grid-template-columns: 1fr 1fr 44px; }
+  .q-row input[type="text"] { grid-column: 1 / -1; }
+}
+
+@media (max-width: 560px) {
+  .salary { grid-template-columns: 1fr auto 1fr; }
+  .salary select { grid-column: 1 / -1; }
+  .actions { flex-direction: column-reverse; }
+}
+
+/* --- LINK BUTTONS ---
+   For links that look like buttons, e.g. <a class="btn" href="...">Sign up</a> */
 .btn {
   display: inline-block;
   padding: 10px 20px;
@@ -123,19 +425,13 @@ textarea:focus-visible {
   background: var(--cobalt);
   text-decoration: none;
 }
+.btn:hover { background: var(--deep); }
 
-.btn:hover {
-  background: var(--deep);
-}
-
-/* Yellow variation, for buttons on blue or dark backgrounds */
+/* Yellow version, for buttons on blue or dark backgrounds */
 .btn-sun {
   padding: 14px 28px;
   font-size: 1.05rem;
   color: var(--ink);
   background: var(--sun);
 }
-
-.btn-sun:hover {
-  background: #fff;
-}
+.btn-sun:hover { background: #fff; }
