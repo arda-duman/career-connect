@@ -211,46 +211,9 @@
     </form>
   </main>
 
-  <script>
-    // ----- Posting ID -----
-    // IDs count up from 1 in the format A-000000001, A-000000002, ...
-    //
-    // TEMPORARY: the counter is kept in this browser (localStorage) so you can test it.
-    // In the real version the server must hand out the number when a posting is saved,
-    // so every company gets a different ID even if two people publish at the same time.
-    const COUNTER_KEY = "careerconnect_last_posting_number";
+  <
 
-    function formatPostingId(number) {
-      return "A-" + String(number).padStart(9, "0");
-    }
-
-    function getLastNumber() {
-      try {
-        return parseInt(localStorage.getItem(COUNTER_KEY), 10) || 0;
-      } catch (e) {
-        return 0;  // storage blocked: start from 0
-      }
-    }
-
-    function saveLastNumber(number) {
-      try {
-        localStorage.setItem(COUNTER_KEY, String(number));
-      } catch (e) {
-        // storage blocked: nothing to save
-      }
-    }
-
-    const postingIdInput = document.getElementById("posting_id");
-    const nextNumber = getLastNumber() + 1;
-    postingIdInput.value = formatPostingId(nextNumber);
-
-    // Only "Publish posting" uses up a number; "Save draft" doesn't.
-    document.querySelector("form").addEventListener("submit", (e) => {
-      if (e.submitter && e.submitter.value === "publish") {
-        saveLastNumber(nextNumber);
-      }
-    });
-
+<script>
     // ----- Screening questions -----
     const qList = document.getElementById("q-list");
     const qTemplate = document.getElementById("q-template");
@@ -269,7 +232,7 @@
 
       row.querySelector(".remove-btn").addEventListener("click", () => {
         row.remove();
-        if (presetButton) presetButton.disabled = false;  // the common question can be added again
+        if (presetButton) presetButton.disabled = false;
         updateEmpty();
         addCustom.focus();
       });
@@ -282,12 +245,112 @@
     document.querySelectorAll(".chip-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         addQuestion(btn.dataset.text, btn.dataset.type, btn);
-        btn.disabled = true;  // stops the same question from being added twice
+        btn.disabled = true;
       });
     });
 
     addCustom.addEventListener("click", () => addQuestion());
-  </script>
+
+
+    // ----- Submit job posting to the backend -----
+    const form = document.querySelector("form");
+    let savedDraftId = null;
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const action = event.submitter?.value || "draft";
+      const formData = new FormData(form);
+
+      // Collect screening questions
+      const questionTexts = formData.getAll("question_text[]");
+      const questionTypes = formData.getAll("question_type[]");
+      const questionRequired = formData.getAll("question_required[]");
+
+      const screeningQuestions = questionTexts
+        .map((text, index) => ({
+          text: text.trim(),
+          type: questionTypes[index],
+          required: questionRequired[index] === "required"
+        }))
+        .filter(question => question.text !== "");
+
+      // Build the data expected by the backend
+      const postingData = {
+        action: action,
+        title: formData.get("title")?.trim(),
+        company: formData.get("company")?.trim(),
+        location: formData.get("location")?.trim(),
+        workplace: formData.get("workplace"),
+        employmentType: formData.get("employment_type"),
+
+        salary: {
+          min: formData.get("salary_min") || undefined,
+          max: formData.get("salary_max") || undefined,
+          period: formData.get("salary_period") || undefined
+        },
+
+        description: formData.get("description")?.trim(),
+        requirements: formData.get("requirements")?.trim(),
+        screeningQuestions: screeningQuestions,
+
+        documents: {
+          cv: formData.get("doc_cv"),
+          coverLetter: formData.get("doc_cover_letter"),
+          transcript: formData.get("doc_transcript")
+        },
+
+        contactEmail: formData.get("contact_email")?.trim(),
+        deadline: formData.get("deadline") || undefined
+      };
+
+      // Include the MongoDB ID when updating a draft
+      if (savedDraftId) {
+        postingData.id = savedDraftId;
+      }
+
+      try {
+        const response = await fetch("http://localhost:3000/job-postings", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(postingData)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          alert(result.message || "Something went wrong while saving the posting.");
+          console.error("Backend error:", result);
+          return;
+        }
+
+        // Remember the draft ID so future saves update the same draft
+        if (result.posting?.id && action === "draft") {
+          savedDraftId = result.posting.id;
+        }
+
+        // Display the assigned Posting ID after publishing
+        if (result.posting?.postingId) {
+          document.getElementById("posting_id").value =
+            result.posting.postingId;
+        }
+
+        alert(result.message);
+
+        console.log("Posting response:", result);
+
+      } catch (error) {
+        console.error("Fetch error:", error);
+        alert(
+          "Could not connect to the server. Make sure your backend is running."
+        );
+      }
+    });
+</script>
+
+
 
 </body>
 </html>
