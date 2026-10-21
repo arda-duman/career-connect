@@ -1,6 +1,8 @@
+
 const path = require("path");
 
 const User = require("./models/User");
+const jobPostingRoutes = require("./job_postings");
 
 require("dotenv").config({
     path: path.join(__dirname, ".env")
@@ -20,6 +22,9 @@ app.use(cors({
 
 // Read JSON sent by the frontend
 app.use(express.json());
+
+// Register job posting routes
+app.use("/job-postings", jobPostingRoutes);
 
 // Test route
 app.get("/", (req, res) => {
