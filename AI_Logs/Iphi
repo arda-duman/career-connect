@@ -147,3 +147,93 @@ This interaction showed how AI can be useful for organizing informal team commun
 
 **Responsible Person:**
 Iphigénie Prud’homme
+
+**Task ID/Title:** Connect the Job Seeker Page to the Job Posting Backend
+
+**Purpose of AI Use:**
+AI was used to understand how to connect my job seeker frontend to my teammate's backend (Node.js, Express, MongoDB) and to write the missing backend route. My teammate had created the job posting creation feature on the job_posting branch, with one published test posting in MongoDB. His routes could create a posting and find one posting by ID, but there was no route to list all postings for job seekers.
+
+**Chat Link or Prompt/Response:**
+No chat link included. I shared my teammate's server.js and job_postings.js files and his instructions, and asked how to pull the job posting data from MongoDB into my job seeker page. I also asked for help using GitHub Desktop to bring the job_posting branch into my branch.
+
+**AI-Suggested Content:**
+* An explanation of how the frontend, backend and MongoDB connect, and why the MongoDB connection string must stay in the backend's .env file and not in the frontend.
+* Steps to merge the job_posting branch into my branch using GitHub Desktop, including how to handle merge conflicts.
+* A new GET /job-postings route added to job_postings.js that returns only published postings (drafts stay hidden), sorted newest first, with optional filters for keyword, location, employment type and workplace.
+* Escaping of special characters in search text so searches like "C++" don't break the database query.
+* Troubleshooting help for CORS (opening the page at 127.0.0.1:5500), "Cannot GET" errors, and running the backend and Live Server at the same time.
+
+**Validation:**
+I ran the backend and opened http://localhost:3000/job-postings in the browser. At first it returned "Cannot GET /job-postings", which confirmed the list route was missing. After adding the route and restarting the server, it returned my teammate's test posting as JSON. I also confirmed that the existing route /job-postings/A-000000001 returned the single posting.
+
+**Decision:**
+**Accepted with modifications.**
+
+I added the route on my own branch only, without changing my teammate's existing create and search-by-ID routes. The change still needs to be confirmed with my teammate before merging into main, since Arda may need the same route.
+
+**Reflection:**
+This helped me understand how routes work, the difference between GET and POST, and how the frontend only talks to the backend while the backend talks to MongoDB. I also learned that the backend had to be extended before the frontend could display a list of postings, and that working on a separate branch avoids overwriting teammates' work.
+
+**Responsible Person:**
+Iphigénie Prud'homme
+-------------------------------------------------------------------------------------------------
+
+**Task ID/Title:** Create the Job Seeker Homepage (Job Search and Job Listing Interface)
+
+**Purpose of AI Use:**
+AI was used to generate the job seeker homepage that displays available job postings with search and filtering, based on the requirements: display available job opportunities, provide search and filtering by keyword, location or category, and allow users to view detailed job descriptions.
+
+**Chat Link or Prompt/Response:**
+No chat link included. I shared the existing CareerConnect style.css, homepage.css and index.html so the page would match the existing design, then asked for changes after testing it in the browser.
+
+**AI-Suggested Content:**
+* seekerhomepage.html, reusing the existing homepage structure (blue nav bar, angled blue hero, features section, dark call-to-action band and footer) and the existing colors and fonts.
+* A search bar for keyword and city, plus category dropdowns for job type and workplace that fill in automatically from the real postings.
+* A posting ID lookup that opens that posting's details page.
+* Posting cards showing the title, posting ID, company, city, tags (workplace, job type, salary), a two-line description preview, the time since posting, and a View details button. The whole card is clickable.
+* A signed-in job seeker nav bar (seeker's first name and Log out) instead of Sign in and Register.
+* Use of textContent instead of innerHTML so posting text can't inject HTML into the page.
+
+**Validation:**
+I opened the page with Live Server and confirmed that my teammate's test posting displayed. While testing I found several problems and asked for fixes: the links pointed to the wrong file names (my files are named seekerhomepage.html and jobdetail.html), the CSS file was not loading so the text ran together, the nav still showed Sign in and Register, and the cards needed to be smaller and clearer. Each fix was tested again in the browser.
+
+**Decision:**
+**Accepted with modifications.**
+
+I asked for several changes after testing: renamed file links, relative paths, styles built into the page, a seeker nav bar, removing the Browse jobs link, and a more compact, clearer card layout.
+
+**Reflection:**
+This helped me see how a page can reuse the existing CareerConnect design while adding new features. Most of the problems I found were file path and naming issues, which showed me how relative paths work with Live Server. The AI generated most of the page code; my role was testing it, finding what didn't work, and directing the changes.
+
+**Responsible Person:**
+Iphigénie Prud'homme
+-------------------------------------------------------------------------------------------------
+
+**Task ID/Title:** Create the Job Details Page
+
+**Purpose of AI Use:**
+AI was used to generate a job details page so job seekers can view the full description of a posting, using the existing GET /job-postings/:postingId backend route.
+
+**Chat Link or Prompt/Response:**
+No chat link included. I asked for a way to click a posting and see its full details, then shared the output from the browser when the formatting was wrong.
+
+**AI-Suggested Content:**
+* jobdetail.html, which reads the posting ID from the page address (for example ?id=A-000000001) and loads that posting from the backend.
+* Sections for the job description, requirements, screening questions, and a How to apply box with the deadline, required and optional documents, and the contact email.
+* A fix so documents are shown correctly as Required or Optional based on the saved values ("required", "optional", "off"), after the AI noticed the original code would have wrongly listed the transcript.
+* Readable labels for saved values (for example "onsite" shown as "On-site" and "full-time" as "Full-time").
+* A Back to all jobs link and a more compact layout.
+
+**Validation:**
+I clicked View details on the test posting and confirmed the details page loaded the correct posting from the backend. At first the link gave a "Cannot GET" error because of the file name, and the formatting was broken because the CSS file wasn't loading; both were fixed and retested.
+
+**Decision:**
+**Accepted with modifications.**
+
+I asked for the file names, layout size and formatting to be changed after testing.
+
+**Reflection:**
+This helped me understand how one page can pass information (the posting ID) to another page through the URL, and how the details page uses a different backend route than the listing page. I also learned to check the actual data from the backend, since the document values were different from what the code first expected.
+
+**Responsible Person:**
+Iphigénie Prud'homme
