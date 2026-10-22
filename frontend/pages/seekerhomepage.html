@@ -10,22 +10,22 @@
     <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Archivo:wght@400;500;600&display=swap"
      rel="stylesheet">
 
-    <!-- Paths start with / so they work from any folder (Live Server root = project folder) -->
-    <link rel="stylesheet" href="/frontend/css/style.css">
-    <link rel="stylesheet" href="/frontend/css/homepage.css">
-    <link rel="stylesheet" href="/frontend/css/components.css">
-    <link rel="stylesheet" href="/frontend/css/job_seeker.css">
+    <!-- Relative paths: this page is in frontend/pages/, CSS is in frontend/css/ -->
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/homepage.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/job_seeker.css">
 </head>
 <body>
 
     <!-- nav bar (signed-in job seeker) -->
     <header class="header">
         <nav class="nav">
-            <a class="logo" href="/frontend/pages/job_seeker.html">Career Connect</a>
+            <a class="logo" href="seekerhomepage.html">Career Connect</a>
             <div class="nav-links">
-                <a class="login" href="/frontend/pages/job_seeker.html" aria-current="page">Browse jobs</a>
+                <a class="login" href="seekerhomepage.html" aria-current="page">Browse jobs</a>
                 <span class="login" id="user-name"></span>
-                <a class="btn" href="/frontend/pages/auth/login.html" id="logout">Log out</a>
+                <a class="btn" href="auth/login.html" id="logout">Log out</a>
             </div>
         </nav>
     </header>
@@ -93,7 +93,7 @@
 <script>
     // His backend: server.js mounts job_postings.js at /job-postings on port 3000
     const API_URL = "http://localhost:3000/job-postings";
-    const DETAIL_PAGE = "/frontend/pages/job_detail.html";
+    const DETAIL_PAGE = "jobdetail.html";
 
     const list = document.getElementById("job-list");
     const statusText = document.getElementById("status");
