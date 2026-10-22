@@ -118,6 +118,14 @@
         return salary.period ? text + " / " + salary.period : text;
     }
 
+    // "full-time" -> "Full-time", "onsite" -> "On-site"
+    function prettyLabel(value) {
+        if (!value) return null;
+        const special = { onsite: "On-site", "on-site": "On-site", remote: "Remote", hybrid: "Hybrid" };
+        if (special[value.toLowerCase()]) return special[value.toLowerCase()];
+        return value.charAt(0).toUpperCase() + value.slice(1);
+    }
+
     // One job posting = one feature-card with a link to its details page
     function makeCard(job) {
         const card = el("article", null, "feature-card job-card");
@@ -127,7 +135,7 @@
         card.appendChild(el("p", job.company, "job-company"));
 
         const tags = el("div", null, "job-tags");
-        [job.location, job.workplace, job.employmentType, formatSalary(job.salary)]
+        [job.location, prettyLabel(job.workplace), prettyLabel(job.employmentType), formatSalary(job.salary)]
             .filter(Boolean)
             .forEach(text => tags.appendChild(el("span", text, "job-tag")));
         card.appendChild(tags);
@@ -156,7 +164,8 @@
                 .filter(value => value && !existing.has(value))
                 .forEach(value => {
                     existing.add(value);
-                    select.appendChild(new Option(value, value));
+                    // Shows "Full-time" but still filters by the saved value "full-time"
+                    select.appendChild(new Option(prettyLabel(value), value));
                 });
         });
     }

@@ -75,6 +75,14 @@
         return new Date(date).toLocaleDateString("en-CA", { year: "numeric", month: "long", day: "numeric" });
     }
 
+    // "full-time" -> "Full-time", "onsite" -> "On-site"
+    function prettyLabel(value) {
+        if (!value) return null;
+        const special = { onsite: "On-site", "on-site": "On-site", remote: "Remote", hybrid: "Hybrid" };
+        if (special[value.toLowerCase()]) return special[value.toLowerCase()];
+        return value.charAt(0).toUpperCase() + value.slice(1);
+    }
+
     function addSection(container, heading, text) {
         if (!text) return;
         const body = Array.isArray(text) ? text.join("\n") : text;
@@ -89,7 +97,7 @@
         document.getElementById("job-company").textContent = job.company;
 
         const tags = document.getElementById("job-tags");
-        [job.location, job.workplace, job.employmentType, formatSalary(job.salary)]
+        [job.location, prettyLabel(job.workplace), prettyLabel(job.employmentType), formatSalary(job.salary)]
             .filter(Boolean)
             .forEach(text => tags.appendChild(el("span", text, "job-tag")));
 
@@ -111,12 +119,17 @@
 
         if (job.deadline) apply.appendChild(el("p", "Apply by " + formatDate(job.deadline)));
 
+        // Each document is saved as "required", "optional" or "off"
         if (job.documents) {
-            const needed = [];
-            if (job.documents.cv) needed.push("CV");
-            if (job.documents.coverLetter) needed.push("Cover letter");
-            if (job.documents.transcript) needed.push("Transcript");
-            if (needed.length) apply.appendChild(el("p", "Documents needed: " + needed.join(", ")));
+            const names = { cv: "CV", coverLetter: "Cover letter", transcript: "Transcript" };
+            const required = [];
+            const optional = [];
+            Object.keys(names).forEach(key => {
+                if (job.documents[key] === "required") required.push(names[key]);
+                if (job.documents[key] === "optional") optional.push(names[key]);
+            });
+            if (required.length) apply.appendChild(el("p", "Required: " + required.join(", ")));
+            if (optional.length) apply.appendChild(el("p", "Optional: " + optional.join(", ")));
         }
 
         if (job.contactEmail) {

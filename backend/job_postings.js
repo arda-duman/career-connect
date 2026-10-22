@@ -96,7 +96,39 @@ router.post("/", async (req, res) => {
     res.status(500).json({ message: "Could not save the posting. Please try again." });
   }
 });
-
+// ===== ADDED FOR THE JOB SEEKER PAGE =====
+// GET /job-postings?keyword=&location=&employmentType=&workplace=
+// Lists published postings (drafts stay hidden), newest first.
+router.get("/", async (req, res) => {
+  try {
+    const keyword = (req.query.keyword || "").trim();
+    const location = (req.query.location || "").trim();
+    const employmentType = (req.query.employmentType || "").trim();
+    const workplace = (req.query.workplace || "").trim();
+    const filter = { status: "published" };
+ 
+    // Escape special characters so searches like "C++" don't break the regex
+    const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+ 
+    if (keyword) {
+      const regex = new RegExp(escape(keyword), "i");
+      filter.$or = [{ title: regex }, { company: regex }, { description: regex }];
+    }
+    if (location) filter.location = new RegExp(escape(location), "i");
+    if (employmentType) filter.employmentType = employmentType;
+    if (workplace) filter.workplace = workplace;
+ 
+    const postings = await JobPosting.find(filter)
+      .select("-createdBy")
+      .sort({ postingNumber: -1 });
+ 
+    res.json({ postings });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Could not load postings. Please try again." });
+  }
+});
+// ===== END OF ADDED PART =====
 // GET /job-postings/A-000000001
 // Finds a published posting by its ID (for the search feature).
 router.get("/:postingId", async (req, res) => {
