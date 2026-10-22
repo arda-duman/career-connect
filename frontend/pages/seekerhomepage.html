@@ -14,7 +14,397 @@
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/homepage.css">
     <link rel="stylesheet" href="../css/components.css">
-    <link rel="stylesheet" href="../css/job_seeker.css">
+    <!-- Job page styles are built in here, so no extra CSS file is needed -->
+    <style>
+        /* --- JOB SEEKER PAGE ---
+           Loads after homepage.css. Reuses its hero, features, feature-card and cta,
+           and only adds what the job postings need. Uses the same variables
+           (--cobalt, --ink, --muted, --sun, --display) from style.css. */
+
+
+        /* --- SEARCH BARS (hero + posting ID) --- */
+        .job-search {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 10px;
+          margin: 0 0 28px;
+        }
+
+        .job-search input {
+          flex: 1 1 200px;
+          min-width: 0;
+          padding: 12px 14px;
+          font: inherit;
+          color: var(--ink);
+          background: #fff;
+          border: 2px solid var(--ink);
+        }
+
+        .job-search input:focus-visible {
+          outline: 3px solid var(--sun);
+          outline-offset: 2px;
+        }
+
+        .search-btn {
+          padding: 12px 22px;
+          font: inherit;
+          font-weight: 700;
+          color: var(--ink);
+          background: var(--sun);
+          border: 2px solid var(--ink);
+          cursor: pointer;
+        }
+
+        .search-btn:hover { filter: brightness(0.95); }
+
+        .id-search {
+          flex: 1 1 360px;
+          max-width: 520px;
+          margin: 0;
+        }
+
+        /* Hidden labels for screen readers */
+        .visually-hidden {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip: rect(0 0 0 0);
+          white-space: nowrap;
+        }
+
+
+        /* --- POSTINGS HEADER --- */
+        .jobs-header {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: baseline;
+          justify-content: space-between;
+          gap: 12px;
+        }
+
+        .jobs-header h2 { margin-bottom: 8px; }
+
+        .clear-btn {
+          padding: 0;
+          font: inherit;
+          font-weight: 600;
+          color: var(--cobalt);
+          background: none;
+          border: none;
+          text-decoration: underline;
+          text-underline-offset: 4px;
+          cursor: pointer;
+        }
+
+        .job-status {
+          margin: 0 0 24px;
+          color: var(--muted);
+        }
+
+
+        /* --- JOB CARDS (on top of .feature-card) --- */
+        .job-card {
+          display: flex;
+          flex-direction: column;
+        }
+
+        .job-id {
+          align-self: flex-start;
+          margin-bottom: 10px;
+          font-size: 0.8rem;
+          font-weight: 600;
+          letter-spacing: 0.04em;
+          color: var(--muted);
+        }
+
+        .feature-card .job-company {
+          margin: 0 0 12px;
+          font-weight: 600;
+          color: var(--cobalt);
+        }
+
+        .job-tags {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+          margin-bottom: 14px;
+        }
+
+        .job-tag {
+          padding: 3px 10px;
+          font-size: 0.85rem;
+          border: 1.5px solid var(--ink);
+        }
+
+        .feature-card .job-preview { margin-bottom: 16px; }
+
+        .job-details { margin-top: auto; }
+
+        .job-details summary {
+          font-weight: 700;
+          color: var(--cobalt);
+          cursor: pointer;
+        }
+
+        .job-details h4 {
+          margin: 16px 0 4px;
+          font-family: var(--display);
+        }
+
+        .feature-card .job-details p { margin: 0 0 8px; }
+
+        .pre-line { white-space: pre-line; }
+
+
+        /* --- CATEGORY FILTERS (hero) --- */
+        .job-filters {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 12px 20px;
+        }
+
+        .job-filters label {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+          font-size: 0.9rem;
+          font-weight: 600;
+          color: #d6daff;
+        }
+
+        .job-filters select {
+          min-width: 180px;
+          padding: 10px 12px;
+          font: inherit;
+          font-weight: 500;
+          color: var(--ink);
+          background: #fff;
+          border: 2px solid var(--ink);
+          cursor: pointer;
+        }
+
+        .job-filters select:focus-visible {
+          outline: 3px solid var(--sun);
+          outline-offset: 2px;
+        }
+
+
+        /* --- "View details" link on cards --- */
+        .job-link {
+          margin-top: auto;
+          font-weight: 700;
+          text-underline-offset: 4px;
+        }
+
+
+        /* --- JOB DETAILS PAGE --- */
+        .back-link {
+          display: inline-block;
+          margin-bottom: 28px;
+          font-weight: 600;
+          text-underline-offset: 4px;
+        }
+
+        .job-detail {
+          padding: 32px;
+          background: #fff;
+          border: 2px solid var(--ink);
+          border-left: 8px solid var(--cobalt);
+        }
+
+        .job-detail h1 {
+          margin: 0 0 6px;
+          font-family: var(--display);
+          font-weight: 700;
+          font-size: clamp(1.6rem, 3vw, 2.1rem);
+          line-height: 1.15;
+        }
+
+        .job-detail .job-company {
+          margin: 0 0 16px;
+          font-size: 1.1rem;
+          font-weight: 600;
+          color: var(--cobalt);
+        }
+
+        .job-detail .job-tags { margin-bottom: 8px; }
+
+        .job-detail h2 {
+          margin: 28px 0 8px;
+          font-family: var(--display);
+          font-weight: 700;
+          font-size: 1.2rem;
+        }
+
+        .job-detail p { margin: 0 0 8px; }
+
+        .job-detail ol { margin: 0; padding-left: 20px; }
+
+        .job-apply {
+          margin-top: 32px;
+          padding: 20px 22px;
+          background: var(--paper);
+          border: 2px solid var(--ink);
+        }
+
+        .job-apply h2 { margin-top: 0; }
+
+        @media (max-width: 560px) {
+          .job-detail { padding: 22px 18px; }
+          .job-filters select { min-width: 0; width: 100%; }
+          .job-filters label { flex: 1 1 100%; }
+        }
+
+        /* --- COMPACT LISTING --- */
+        .hero { padding-top: 48px; padding-bottom: 88px; }
+        .hero h1 { margin-bottom: 10px; font-size: clamp(1.7rem, 3.2vw, 2.2rem); }
+        .hero-sub { margin-bottom: 22px; font-size: 1rem; }
+        .job-search { margin-bottom: 16px; }
+        .job-search input, .search-btn { padding: 9px 12px; }
+        .job-filters select { padding: 7px 10px; min-width: 160px; }
+        .features { padding-top: 48px; padding-bottom: 56px; }
+        .features h2 { margin-bottom: 4px; font-size: 1.5rem; }
+        .job-status { margin-bottom: 16px; font-size: 0.9rem; }
+        .feature-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+        .job-card { padding: 16px 16px 18px; border-left-width: 6px; font-size: 0.92rem; }
+        .job-card .job-id { margin-bottom: 4px; font-size: 0.72rem; }
+        .job-card h3 { margin-bottom: 2px; font-size: 1.05rem; }
+        .feature-card .job-company { margin-bottom: 8px; }
+        .job-tags { gap: 5px; margin-bottom: 10px; }
+        .job-tag { padding: 2px 8px; font-size: 0.75rem; }
+        .feature-card .job-preview { margin-bottom: 10px; }
+        .job-link { font-size: 0.9rem; }
+        .cta { padding-top: 36px; padding-bottom: 36px; }
+        .cta h2 { font-size: 1.4rem; }
+
+        /* --- CLEAR POSTING CARDS --- */
+        #job-list.feature-grid {
+          grid-template-columns: 1fr;
+          gap: 14px;
+          max-width: 860px;
+        }
+
+        .posting {
+          position: relative;
+          padding: 18px 22px;
+          background: #fff;
+          border: 1.5px solid #d9d8d0;
+          border-left: 6px solid var(--cobalt);
+          transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+        }
+
+        .posting:hover,
+        .posting:focus-within {
+          border-color: var(--ink);
+          border-left-color: var(--cobalt);
+          box-shadow: 4px 4px 0 var(--ink);
+          transform: translate(-2px, -2px);
+        }
+
+        .posting-top {
+          display: flex;
+          align-items: baseline;
+          justify-content: space-between;
+          gap: 12px;
+        }
+
+        .posting-title {
+          margin: 0;
+          font-family: var(--display);
+          font-weight: 700;
+          font-size: 1.15rem;
+          line-height: 1.25;
+        }
+
+        .posting-title a {
+          color: var(--ink);
+          text-decoration: none;
+        }
+
+        /* Makes the whole card clickable */
+        .posting-title a::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+        }
+
+        .posting-title a:focus-visible { outline: none; }
+        .posting:focus-within { outline: 3px solid var(--sun); outline-offset: 2px; }
+
+        .posting-id {
+          flex-shrink: 0;
+          font-size: 0.72rem;
+          font-weight: 600;
+          letter-spacing: 0.04em;
+          color: var(--muted);
+        }
+
+        .posting-meta {
+          margin: 4px 0 10px;
+          font-size: 0.92rem;
+          color: var(--muted);
+        }
+
+        .posting-meta strong {
+          font-weight: 600;
+          color: var(--cobalt);
+        }
+
+        .posting-tags {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+          margin-bottom: 10px;
+        }
+
+        .posting-tag {
+          padding: 3px 10px;
+          font-size: 0.78rem;
+          font-weight: 600;
+          color: var(--deep);
+          background: #e6e8fb;
+        }
+
+        .posting-desc {
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
+          margin: 0 0 14px;
+          font-size: 0.92rem;
+          color: var(--muted);
+        }
+
+        .posting-bottom {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          padding-top: 12px;
+          border-top: 1px solid #ebeae4;
+        }
+
+        .posting-date {
+          font-size: 0.82rem;
+          color: var(--muted);
+        }
+
+        .posting-btn {
+          padding: 6px 14px;
+          font-size: 0.85rem;
+          font-weight: 700;
+          color: #fff;
+          background: var(--cobalt);
+        }
+
+        .posting:hover .posting-btn { background: var(--deep); }
+
+        @media (max-width: 560px) {
+          .posting { padding: 16px; }
+          .posting-top { flex-direction: column; gap: 2px; }
+        }
+    </style>
 </head>
 <body>
 
@@ -23,7 +413,6 @@
         <nav class="nav">
             <a class="logo" href="seekerhomepage.html">Career Connect</a>
             <div class="nav-links">
-                <a class="login" href="seekerhomepage.html" aria-current="page">Browse jobs</a>
                 <span class="login" id="user-name"></span>
                 <a class="btn" href="auth/login.html" id="logout">Log out</a>
             </div>
@@ -126,32 +515,54 @@
         return value.charAt(0).toUpperCase() + value.slice(1);
     }
 
-    // One job posting = one feature-card with a link to its details page
+    function formatPosted(date) {
+        if (!date) return null;
+        const days = Math.floor((Date.now() - new Date(date)) / 86400000);
+        if (days <= 0) return "Posted today";
+        if (days === 1) return "Posted yesterday";
+        if (days < 30) return "Posted " + days + " days ago";
+        return "Posted " + new Date(date).toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" });
+    }
+
+    // One job posting = one clear card. The whole card links to its details page.
     function makeCard(job) {
-        const card = el("article", null, "feature-card job-card");
+        const card = el("article", null, "posting");
+        const detailUrl = DETAIL_PAGE + "?id=" + encodeURIComponent(job.postingId || "");
 
-        if (job.postingId) card.appendChild(el("span", job.postingId, "job-id"));
-        card.appendChild(el("h3", job.title));
-        card.appendChild(el("p", job.company, "job-company"));
+        // Top: title (links to details) + posting ID
+        const top = el("div", null, "posting-top");
+        const title = el("h3", null, "posting-title");
+        const titleLink = el("a", job.title);
+        titleLink.href = detailUrl;
+        title.appendChild(titleLink);
+        top.appendChild(title);
+        if (job.postingId) top.appendChild(el("span", job.postingId, "posting-id"));
+        card.appendChild(top);
 
-        const tags = el("div", null, "job-tags");
-        [job.location, prettyLabel(job.workplace), prettyLabel(job.employmentType), formatSalary(job.salary)]
-            .filter(Boolean)
-            .forEach(text => tags.appendChild(el("span", text, "job-tag")));
-        card.appendChild(tags);
+        // Company · location
+        const meta = el("p", null, "posting-meta");
+        meta.appendChild(el("strong", job.company));
+        if (job.location) meta.appendChild(el("span", " · " + job.location));
+        card.appendChild(meta);
 
-        if (job.description) {
-            const preview = job.description.length > 160
-                ? job.description.slice(0, 160) + "..."
-                : job.description;
-            card.appendChild(el("p", preview, "job-preview"));
+        // Tags: workplace, job type, salary
+        const tagValues = [prettyLabel(job.workplace), prettyLabel(job.employmentType), formatSalary(job.salary)].filter(Boolean);
+        if (tagValues.length) {
+            const tags = el("div", null, "posting-tags");
+            tagValues.forEach(text => tags.appendChild(el("span", text, "posting-tag")));
+            card.appendChild(tags);
         }
 
-        if (job.postingId) {
-            const link = el("a", "View details →", "job-link");
-            link.href = DETAIL_PAGE + "?id=" + encodeURIComponent(job.postingId);
-            card.appendChild(link);
-        }
+        // Short description (cut to 2 lines by CSS)
+        if (job.description) card.appendChild(el("p", job.description, "posting-desc"));
+
+        // Bottom: posted date + button
+        const bottom = el("div", null, "posting-bottom");
+        bottom.appendChild(el("span", formatPosted(job.createdAt) || "", "posting-date"));
+        const button = el("span", "View details", "posting-btn");
+        button.setAttribute("aria-hidden", "true");
+        bottom.appendChild(button);
+        card.appendChild(bottom);
 
         return card;
     }
