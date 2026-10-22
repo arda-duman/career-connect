@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Connect - Find a Job</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Archivo:wght@400;500;600&display=swap"
+     rel="stylesheet">
+
+    <!-- Paths start with / so they work from any folder (Live Server root = project folder) -->
+    <link rel="stylesheet" href="/frontend/css/style.css">
+    <link rel="stylesheet" href="/frontend/css/homepage.css">
+    <link rel="stylesheet" href="/frontend/css/components.css">
+    <link rel="stylesheet" href="/frontend/css/job_seeker.css">
+</head>
+<body>
+
+    <!-- nav bar (signed-in job seeker) -->
+    <header class="header">
+        <nav class="nav">
+            <a class="logo" href="/frontend/pages/job_seeker.html">Career Connect</a>
+            <div class="nav-links">
+                <a class="login" href="/frontend/pages/job_seeker.html" aria-current="page">Browse jobs</a>
+                <span class="login" id="user-name"></span>
+                <a class="btn" href="/frontend/pages/auth/login.html" id="logout">Log out</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- HERO: blue block with search + filters -->
+        <section class="hero">
+            <div class="hero-content">
+                <h1>Find your next job</h1>
+                <p class="hero-sub">Browse current openings posted by recruiters on Career Connect.</p>
+
+                <form id="search-form" class="job-search">
+                    <label class="visually-hidden" for="keyword">Keyword</label>
+                    <input id="keyword" type="text" placeholder="Job title, company or keyword">
+
+                    <label class="visually-hidden" for="location">City</label>
+                    <input id="location" type="text" placeholder="City">
+
+                    <button type="submit" class="search-btn">Search</button>
+                </form>
+
+                <!-- Category filters: options are filled in from the postings -->
+                <div class="job-filters">
+                    <label>
+                        <span>Job type</span>
+                        <select id="employment-type">
+                            <option value="">All types</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span>Workplace</span>
+                        <select id="workplace">
+                            <option value="">All workplaces</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- POSTINGS: reuses your features section + card grid -->
+        <section class="features" id="jobs">
+            <div class="jobs-header">
+                <h2>Current postings</h2>
+                <button type="button" id="show-all" class="clear-btn">Clear filters</button>
+            </div>
+            <p id="status" class="job-status" aria-live="polite"></p>
+            <div id="job-list" class="feature-grid"></div>
+        </section>
+
+        <!-- CTA: dark band with the posting ID lookup -->
+        <section class="cta">
+            <h2>Have a posting ID?</h2>
+            <form id="id-form" class="job-search id-search">
+                <label class="visually-hidden" for="posting-id">Posting ID</label>
+                <input id="posting-id" type="text" placeholder="A-000000001">
+                <button type="submit" class="search-btn">Find posting</button>
+            </form>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 Career Connect. All rights reserved.</p>
+    </footer>
+
+<script>
+    // His backend: server.js mounts job_postings.js at /job-postings on port 3000
+    const API_URL = "http://localhost:3000/job-postings";
+    const DETAIL_PAGE = "/frontend/pages/job_detail.html";
+
+    const list = document.getElementById("job-list");
+    const statusText = document.getElementById("status");
+    const typeSelect = document.getElementById("employment-type");
+    const workplaceSelect = document.getElementById("workplace");
+
+    // Creates an element with plain text (safe: posting text can't inject HTML)
+    function el(tag, text, className) {
+        const element = document.createElement(tag);
+        if (text) element.textContent = text;
+        if (className) element.className = className;
+        return element;
+    }
+
+    function formatSalary(salary) {
+        if (!salary || (salary.min == null && salary.max == null)) return null;
+        const money = (n) => "$" + Number(n).toLocaleString();
+        let text;
+        if (salary.min != null && salary.max != null) text = money(salary.min) + " - " + money(salary.max);
+        else if (salary.min != null) text = "From " + money(salary.min);
+        else text = "Up to " + money(salary.max);
+        return salary.period ? text + " / " + salary.period : text;
+    }
+
+    // One job posting = one feature-card with a link to its details page
+    function makeCard(job) {
+        const card = el("article", null, "feature-card job-card");
+
+        if (job.postingId) card.appendChild(el("span", job.postingId, "job-id"));
+        card.appendChild(el("h3", job.title));
+        card.appendChild(el("p", job.company, "job-company"));
+
+        const tags = el("div", null, "job-tags");
+        [job.location, job.workplace, job.employmentType, formatSalary(job.salary)]
+            .filter(Boolean)
+            .forEach(text => tags.appendChild(el("span", text, "job-tag")));
+        card.appendChild(tags);
+
+        if (job.description) {
+            const preview = job.description.length > 160
+                ? job.description.slice(0, 160) + "..."
+                : job.description;
+            card.appendChild(el("p", preview, "job-preview"));
+        }
+
+        if (job.postingId) {
+            const link = el("a", "View details →", "job-link");
+            link.href = DETAIL_PAGE + "?id=" + encodeURIComponent(job.postingId);
+            card.appendChild(link);
+        }
+
+        return card;
+    }
+
+    // Adds any new job types / workplaces from the results to the dropdowns
+    function addFilterOptions(jobs) {
+        [[typeSelect, "employmentType"], [workplaceSelect, "workplace"]].forEach(([select, field]) => {
+            const existing = new Set([...select.options].map(o => o.value));
+            jobs.map(job => job[field])
+                .filter(value => value && !existing.has(value))
+                .forEach(value => {
+                    existing.add(value);
+                    select.appendChild(new Option(value, value));
+                });
+        });
+    }
+
+    function showJobs(jobs) {
+        list.innerHTML = "";
+        if (jobs.length === 0) {
+            statusText.textContent = "No postings match your search.";
+            return;
+        }
+        statusText.textContent = jobs.length + (jobs.length === 1 ? " posting" : " postings");
+        jobs.forEach(job => list.appendChild(makeCard(job)));
+    }
+
+    function showError(message, err) {
+        list.innerHTML = "";
+        statusText.textContent = message;
+        if (err) console.error(err);
+    }
+
+    // All published postings, filtered by keyword, city, job type and workplace
+    async function loadJobs() {
+        statusText.textContent = "Loading postings...";
+        const params = new URLSearchParams({
+            keyword: document.getElementById("keyword").value,
+            location: document.getElementById("location").value,
+            employmentType: typeSelect.value,
+            workplace: workplaceSelect.value
+        });
+
+        try {
+            const res = await fetch(API_URL + "?" + params);
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message);
+            addFilterOptions(data.postings);
+            showJobs(data.postings);
+        } catch (err) {
+            showError("Couldn't load postings. Is the server running?", err);
+        }
+    }
+
+    // Posting ID lookup: go straight to that posting's details page
+    document.getElementById("id-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const id = document.getElementById("posting-id").value.trim();
+        if (id) window.location.href = DETAIL_PAGE + "?id=" + encodeURIComponent(id);
+    });
+
+    document.getElementById("search-form").addEventListener("submit", e => {
+        e.preventDefault();
+        loadJobs();
+        document.getElementById("jobs").scrollIntoView({ behavior: "smooth" });
+    });
+
+    // Dropdowns filter right away
+    typeSelect.addEventListener("change", loadJobs);
+    workplaceSelect.addEventListener("change", loadJobs);
+
+    document.getElementById("show-all").addEventListener("click", () => {
+        document.getElementById("keyword").value = "";
+        document.getElementById("location").value = "";
+        typeSelect.value = "";
+        workplaceSelect.value = "";
+        loadJobs();
+    });
+
+    // --- Signed-in user ---
+    // Shows the seeker's first name if the login page saved the user, e.g.:
+    //   localStorage.setItem("user", JSON.stringify(data.user));
+    try {
+        const user = JSON.parse(localStorage.getItem("user"));
+        if (user && user.first_name) {
+            document.getElementById("user-name").textContent = "Hi, " + user.first_name;
+        }
+    } catch (err) {
+        // No saved user: just leave the name empty
+    }
+
+    // Log out: forget the saved user, then go to the sign-in page (the link's href)
+    document.getElementById("logout").addEventListener("click", () => {
+        try { localStorage.removeItem("user"); } catch (err) {}
+    });
+
+    loadJobs();
+</script>
+</body>
+</html>

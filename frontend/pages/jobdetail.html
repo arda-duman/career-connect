@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Connect - Job Details</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Archivo:wght@400;500;600&display=swap"
+     rel="stylesheet">
+
+    <link rel="stylesheet" href="/frontend/css/style.css">
+    <link rel="stylesheet" href="/frontend/css/components.css">
+    <link rel="stylesheet" href="/frontend/css/job_seeker.css">
+</head>
+<body>
+
+    <!-- nav bar (signed-in job seeker) -->
+    <header class="header">
+        <nav class="nav">
+            <a class="logo" href="/frontend/pages/job_seeker.html">Career Connect</a>
+            <div class="nav-links">
+                <a class="login" href="/frontend/pages/job_seeker.html">Browse jobs</a>
+                <span class="login" id="user-name"></span>
+                <a class="btn" href="/frontend/pages/auth/login.html" id="logout">Log out</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="page">
+        <a class="back-link" href="/frontend/pages/job_seeker.html">← Back to all jobs</a>
+
+        <p id="status" class="job-status" aria-live="polite">Loading posting...</p>
+
+        <!-- Filled in by the script below -->
+        <article id="job" class="job-detail" hidden>
+            <span id="job-id" class="job-id"></span>
+            <h1 id="job-title"></h1>
+            <p id="job-company" class="job-company"></p>
+            <div id="job-tags" class="job-tags"></div>
+
+            <div id="job-sections"></div>
+
+            <aside id="job-apply" class="job-apply"></aside>
+        </article>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 Career Connect. All rights reserved.</p>
+    </footer>
+
+<script>
+    const API_URL = "http://localhost:3000/job-postings";
+
+    function el(tag, text, className) {
+        const element = document.createElement(tag);
+        if (text) element.textContent = text;
+        if (className) element.className = className;
+        return element;
+    }
+
+    function formatSalary(salary) {
+        if (!salary || (salary.min == null && salary.max == null)) return null;
+        const money = (n) => "$" + Number(n).toLocaleString();
+        let text;
+        if (salary.min != null && salary.max != null) text = money(salary.min) + " - " + money(salary.max);
+        else if (salary.min != null) text = "From " + money(salary.min);
+        else text = "Up to " + money(salary.max);
+        return salary.period ? text + " / " + salary.period : text;
+    }
+
+    function formatDate(date) {
+        if (!date) return null;
+        return new Date(date).toLocaleDateString("en-CA", { year: "numeric", month: "long", day: "numeric" });
+    }
+
+    function addSection(container, heading, text) {
+        if (!text) return;
+        const body = Array.isArray(text) ? text.join("\n") : text;
+        container.appendChild(el("h2", heading));
+        container.appendChild(el("p", body, "pre-line"));
+    }
+
+    function showJob(job) {
+        document.title = job.title + " - Career Connect";
+        document.getElementById("job-id").textContent = job.postingId || "";
+        document.getElementById("job-title").textContent = job.title;
+        document.getElementById("job-company").textContent = job.company;
+
+        const tags = document.getElementById("job-tags");
+        [job.location, job.workplace, job.employmentType, formatSalary(job.salary)]
+            .filter(Boolean)
+            .forEach(text => tags.appendChild(el("span", text, "job-tag")));
+
+        const sections = document.getElementById("job-sections");
+        addSection(sections, "Job description", job.description);
+        addSection(sections, "Requirements", job.requirements);
+
+        // Screening questions the recruiter will ask
+        if (job.screeningQuestions && job.screeningQuestions.length) {
+            sections.appendChild(el("h2", "Screening questions"));
+            const ol = el("ol");
+            job.screeningQuestions.forEach(q => ol.appendChild(el("li", q.text)));
+            sections.appendChild(ol);
+        }
+
+        // How to apply box
+        const apply = document.getElementById("job-apply");
+        apply.appendChild(el("h2", "How to apply"));
+
+        if (job.deadline) apply.appendChild(el("p", "Apply by " + formatDate(job.deadline)));
+
+        if (job.documents) {
+            const needed = [];
+            if (job.documents.cv) needed.push("CV");
+            if (job.documents.coverLetter) needed.push("Cover letter");
+            if (job.documents.transcript) needed.push("Transcript");
+            if (needed.length) apply.appendChild(el("p", "Documents needed: " + needed.join(", ")));
+        }
+
+        if (job.contactEmail) {
+            const p = el("p", "Contact: ");
+            const mail = el("a", job.contactEmail);
+            mail.href = "mailto:" + job.contactEmail;
+            p.appendChild(mail);
+            apply.appendChild(p);
+        }
+
+        document.getElementById("status").hidden = true;
+        document.getElementById("job").hidden = false;
+    }
+
+    // Reads ?id=A-000000001 from the URL and loads it with his GET /job-postings/:postingId
+    async function loadJob() {
+        const status = document.getElementById("status");
+        const id = new URLSearchParams(window.location.search).get("id");
+
+        if (!id) {
+            status.textContent = "No posting selected. Go back and choose a job.";
+            return;
+        }
+
+        try {
+            const res = await fetch(API_URL + "/" + encodeURIComponent(id));
+            const data = await res.json();
+            if (!res.ok) {
+                status.textContent = data.message || "Couldn't load this posting.";
+                return;
+            }
+            showJob(data.posting);
+        } catch (err) {
+            status.textContent = "Couldn't load this posting. Is the server running?";
+            console.error(err);
+        }
+    }
+
+    // --- Signed-in user (same as job_seeker.html) ---
+    try {
+        const user = JSON.parse(localStorage.getItem("user"));
+        if (user && user.first_name) {
+            document.getElementById("user-name").textContent = "Hi, " + user.first_name;
+        }
+    } catch (err) {}
+
+    document.getElementById("logout").addEventListener("click", () => {
+        try { localStorage.removeItem("user"); } catch (err) {}
+    });
+
+    loadJob();
+</script>
+</body>
+</html>
