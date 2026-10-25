@@ -237,3 +237,45 @@ This helped me understand how one page can pass information (the posting ID) to 
 
 **Responsible Person:**
 Iphigénie Prud'homme
+----------------------------------------------------------------------
+**Task ID/Title:** Create Acceptance Tests for Sprint 1 and Sprint 2 User Stories
+
+**Purpose of AI Use:**
+AI was used for test planning and documentation. The assignment required at least two acceptance tests for each user story from Sprint 1 and Sprint 2, stored as GitHub issues, labeled, and linked to the corresponding user story and tasks. AI was used to write the acceptance tests for each user story and to write the missing tasks for the Resume Upload and Management user story.
+
+**Chat Link or Prompt/Response:**
+No chat link included. Each user story and its tasks were copied from the team's GitHub repository and provided to AI one at a time. AI was asked to write two acceptance tests for each user story in a plain text format that could be pasted directly into GitHub issues.
+
+**AI-Suggested Content:**
+The AI wrote two acceptance tests for each user story, from US-01 (Create an Account) to US-15 (Resume Upload and Management), for a total of 30 tests. Each test included:
+
+* A title and test ID (for example AT-02.1).
+* The linked user story and related tasks.
+* Labels (`acceptance-test`, the user story number, and the sprint).
+* A description, preconditions, test steps, and expected results.
+* One test covering the successful scenario and one covering invalid input, error messages, or edge cases.
+
+The AI also:
+
+* Used the real success and error messages from the backend code for the registration, job posting, and job search tests.
+* Wrote six tasks for the Resume Upload and Management user story, which did not have tasks yet.
+* Explained how to link acceptance test issues to user stories on GitHub, either by mentioning the issue number or by adding the test as a sub-issue.
+* Pointed out that the Resume Upload story was numbered US-14, the same number as the Withdraw a Job Application story, and suggested renumbering it to US-15.
+
+**Validation:**
+Each acceptance test was compared with its original user story and tasks to make sure every task was covered by at least one test and that the tests did not add requirements that were not in the story. The AI also identified features that would currently fail their tests, which were checked against the project code:
+
+* Registration does not have a role field (job seeker or recruiter) or a company field yet (US-01, US-06).
+* The job seeker pages do not have a deadline filter or expired labels yet (US-03).
+* The backend can only edit draft job postings, not published ones (US-11).
+
+**Decision:**
+**Accepted with modifications.**
+
+The AI-generated tests were used as a starting point. The format was changed several times until it could be pasted directly into GitHub issues, the number of tests was limited to two per user story, and the issue numbers, labels, and sprint numbers were adjusted to match the team's repository.
+
+**Reflection:**
+This interaction helped me understand what makes a good acceptance test: clear preconditions, specific steps, and expected results that can be checked, covering both successful and unsuccessful cases. Writing tests for every user story also helped the team see which features are not finished yet or do not fully match their user stories. The user stories in GitHub remained the source of truth, while AI was used to turn them into consistent, testable acceptance criteria.
+
+**Responsible Person:**
+Iphigénie Prud'homme
