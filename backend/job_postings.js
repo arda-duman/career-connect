@@ -97,6 +97,26 @@ router.post("/", async (req, res) => {
   }
 });
 
+// GET /job-postings/recruiter/<userId>
+// Lists every posting made by a recruiter. It includes drafts and published postings, sorted by last updated.
+// The userId is the MongoDB ObjectId of the recruiter, not the postingId.
+router.get("/recruiter/:userId", async (req, res) => {
+  try {
+    const userId = req.params.userId;
+
+    const postings = await JobPosting.find({ createdBy: userId })
+      .sort({ updatedAt: -1 });
+
+    res.json({ postings });
+  } catch (error) {
+    if (error.name === "CastError") {
+      return res.status(400).json({ message: "That user ID is not valid." });
+    }
+    console.error(error);
+    res.status(500).json({ message: "Could not load your postings. Please try again." });
+  }
+});
+
 // GET /job-postings/A-000000001
 // Finds a published posting by its ID (for the search feature).
 router.get("/:postingId", async (req, res) => {
