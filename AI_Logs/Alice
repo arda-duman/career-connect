@@ -34,7 +34,7 @@ Responsible Person: Alice-Joair Saad
 **Log #4**
 User story #4 and #15 - Setup and security
 Purpose of AI Use: Installing multer package and fixing a security warning
-Chat Link or Prompt/Response: https://claude.ai/share/5b835290-35d5-4a20-b555-02e07c20a0db
+Chat Link or Prompt/Response: https://claude.ai/share/3e696eab-fa42-4aca-aa7d-ec1644245daf
 AI-Suggested Content: Explained what multer does and how to install it.
 Identified that the “high severity vulnerability” from npm was in body-parser (used by Express) and suggested running npm audit fix.
 Validation: Installed multer and checked the server still started. 
