@@ -211,9 +211,22 @@
     </form>
   </main>
 
-  <
-
 <script>
+
+   // this is for a signed in recruiter
+    // The login page saved the user in sessionStorage.
+    let currentUser = null;
+    try {
+      currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+    } catch {
+      sessionStorage.removeItem("currentUser");
+    }
+
+    // A posting needs an owner, so signed-out users go to the login page.
+    if (!currentUser || !currentUser.id) {
+      window.location.replace("auth/login.html");
+    }
+
     // ----- Screening questions -----
     const qList = document.getElementById("q-list");
     const qTemplate = document.getElementById("q-template");
@@ -301,7 +314,8 @@
         },
 
         contactEmail: formData.get("contact_email")?.trim(),
-        deadline: formData.get("deadline") || undefined
+        deadline: formData.get("deadline") || undefined,
+        createdBy: currentUser?.id
       };
 
       // Include the MongoDB ID when updating a draft
