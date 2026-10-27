@@ -22,13 +22,13 @@
       <div class="app-links">
         <a href="my-postings.html" class="app-link" aria-current="page">My postings</a>
         <a href="../create-job-posting.html" class="btn-post">Post a job</a>
-        <a href="../auth/login.html" class="app-link app-link-muted">Sign out</a>
+        <a href="../auth/login.html" class="app-link app-link-muted" id="sign-out">Sign out</a>
       </div>
     </nav>
   </header>
 
   <main class="dash">
-    <p class="eyebrow">Dunder Mifflin</p>
+    <p class="eyebrow" id="recruiter-name"></p>
     <h1>My postings</h1>
 
     <!-- summary/statistics -->
@@ -120,6 +120,31 @@
 
     </ul>
   </main>
+
+<script>
+  //  Signed-in recruiter 
+  // The login page saved the user in sessionStorage.
+  let user = null;
+  try {
+    user = JSON.parse(sessionStorage.getItem("currentUser"));
+  } catch {
+    sessionStorage.removeItem("currentUser");
+  }
+
+  // Signed-out user go to login.
+  if (!user || !user.id) {
+    window.location.replace("../auth/login.html");
+  } else {
+    // Show the recruiter's name above "My postings"
+    document.getElementById("recruiter-name").textContent =
+      user.first_name + " " + user.last_name;
+  }
+
+  // Signing out clears memory of user and we go back to login page
+  document.getElementById("sign-out").addEventListener("click", () => {
+    sessionStorage.removeItem("currentUser");
+  });
+</script>
 
 </body>
 </html>
