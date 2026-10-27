@@ -9,6 +9,7 @@ require("dotenv").config({
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
+const resumeRoutes = require("./resumeUpload");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -110,6 +111,40 @@ app.post("/login", async (req, res) => {
         });
     }
 });
+
+// Get a user's profile (without the password or the resume file itself)
+app.get("/profile/:id", async (req, res) => {
+    try {
+        const user = await User.findById(req.params.id).select("-password -resume.data");
+        res.json({ user });
+    } catch (error) {
+        res.status(500).json({ message: "Could not load the profile." });
+    }
+});
+
+// Save a user's profile
+app.put("/profile/:id", async (req, res) => {
+    try {
+        const profile = req.body;
+        delete profile.password; // the password can't be changed from this page
+
+        // "Java, HTML" -> ["Java", "HTML"]
+        profile.skills = profile.skills
+            .split(",")
+            .map((skill) => skill.trim())
+            .filter((skill) => skill !== "");
+
+        const user = await User.findByIdAndUpdate(req.params.id, profile, { returnDocument: "after" })
+            .select("-password -resume.data");
+
+        res.json({ message: "Profile saved!", user });
+    } catch (error) {
+        res.status(500).json({ message: "Could not save the profile." });
+    }
+});
+
+// Resume routes (upload, delete, open) are in resumeUpload.js
+app.use("/profile", resumeRoutes);
 
 // Connect to MongoDB before starting Express
 async function startServer() {
