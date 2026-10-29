@@ -4,7 +4,8 @@ Type: Weekly team meeting
 Present: All
 
 Suggested agenda
-Check progress on job posting backend
+Discuss progress
+Everyone's work must connect to DB.
 
 Discussion
 Finished implementing the job posting backend:
@@ -14,6 +15,7 @@ Connect create job posting page to MongoDB and added sample postings in the data
 Create job posting is linked to MongoDB (job_posting branch).
 Merge job_posting into main once the small fixes are done.
 Clean up test job postings before the final demo.
+
 Resume upload & profile management page is complete and linked to DB.
 Will implement a pop-up for when the user clicks Save changes and 
 make the delete resume button smaller and red.  
