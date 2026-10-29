@@ -18,3 +18,27 @@ Decision: Partially accepted.
 Reflection: AI helped identify additional requirements.
 Responsible Person: Alice-Joair Saad
 
+**Log #3** 
+User story #4 - Profile Management
+Purpose of AI Use: Connecting the profile management page to the backend and MongoDB
+Chat Link or Prompt/Response: https://claude.ai/share/52e52fca-3b3d-4f40-addf-90d969201d63
+AI-Suggested Content: Wrote GET /profile/:id to load a profile without the password and PUT /profile/:id to save the profile information while excluding the password,
+especially this line : User.findById(req.params.id).select("-password -resume.data")
+Validation: I reviewed the changes, asked Claude to explain each route and the line numbers of every change, and fixed a syntax error (missing comma) when copying User.js.
+Decision: Modified. The first version had many extra checks, so I asked for a simpler version with only what we need.
+Reflection: AI made connecting the frontend to the database much faster, but its first version was more complex than needed.
+Asking it to simplify and explain the code helped me understand what each part does.
+Responsible Person: Alice-Joair Saad
+
+
+**Log #4**
+User story #4 and #15 - Setup and security
+Purpose of AI Use: Installing multer package and fixing a security warning
+Chat Link or Prompt/Response: https://claude.ai/share/3e696eab-fa42-4aca-aa7d-ec1644245daf
+AI-Suggested Content: Explained what multer does and how to install it.
+Identified that the “high severity vulnerability” from npm was in body-parser (used by Express) and suggested running npm audit fix.
+Validation: Installed multer and checked the server still started. 
+Claude ran npm audit fix on a copy of our project and confirmed 0 vulnerabilities and that all routes still worked.
+Decision: Accepted.
+Reflection: AI explained the warning in simple terms, so I understood the risk instead of just ignoring it.
+Responsible Person: Alice-Joair Saad
