@@ -9,8 +9,8 @@ Check progress on job posting backend
 Discussion
 Finished implementing the job posting backend:
 Created a Counter.js model that tracks how many postings have been created and is linked to each job posting ID.
-Created a job_posting.js model with the posting attributes (company name, job title, etc.), including a “draft” status so recruiters can save a posting and publish it later.
-Created job_postings.js, which uses Express.js to save posting data to MongoDB.
+Created job_posting.js model with the posting attributes (company name, job title, etc.), 
+including a “draft” status so recruiters can save a posting and publish it later.
 Connect create job posting page to MongoDB and added sample postings in the database.
 
 Progress
