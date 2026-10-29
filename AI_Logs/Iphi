@@ -279,3 +279,40 @@ This interaction helped me understand what makes a good acceptance test: clear p
 
 **Responsible Person:**
 Iphigénie Prud'homme
+----------------------------------------------------------------------
+**Task ID/Title:** Set Up the Continuous Integration Pipeline
+
+**Purpose of AI Use:**
+AI was used to understand what a Continuous Integration (CI) pipeline is and to create one for the CareerConnect repository. The Sprint 2 guidelines required a CI pipeline to be set up and demonstrated in the repository. AI was used to write the GitHub Actions workflow file and a set of automated tests for the pipeline to run.
+
+**Chat Link or Prompt/Response:**
+No chat link included. AI was asked what "Set up and demonstrate a Continuous Integration pipeline in the repository" means, and then asked to set up the pipeline. AI was also asked how to create a separate branch for the CI work and where the CI files needed to be placed in the project.
+
+**AI-Suggested Content:**
+The AI explained that CI means GitHub automatically checks the code every time someone pushes or opens a pull request, and that this is done with GitHub Actions. The AI then created:
+
+* A workflow file (`.github/workflows/ci.yml`) that runs on every push and pull request. It installs the backend dependencies, checks every backend JavaScript file for syntax errors, and runs the automated tests.
+* A test file (`backend/tests/job_postings.test.js`) with 5 automated tests:
+  * The route to create job postings exists (POST /job-postings).
+  * The route to list job postings for job seekers exists (GET /job-postings).
+  * The route to open one posting by its ID exists (GET /job-postings/:postingId).
+  * The list route is defined before the posting ID route, so both work correctly.
+  * The job seeker homepage and job details page exist and call the job postings API.
+
+The tests were designed to run without connecting to MongoDB, so the pipeline does not need the `.env` file and no database password is stored on GitHub.
+
+The AI also explained how to create a `ci-pipeline` branch in GitHub Desktop, where the `.github/workflows` and `backend/tests` folders go in the project, and how to demonstrate the pipeline by making a test fail on purpose and then fixing it.
+
+**Validation:**
+The AI ran the syntax check and the 5 tests on a copy of the project before providing the files, and all 5 tests passed. I added the files to the `ci-pipeline` branch, ran the tests locally with `node --test` to confirm they passed, and pushed the branch. I then checked the Actions tab and the pull request page on GitHub to confirm that the pipeline ran automatically and passed.
+
+**Decision:**
+**Accepted with modifications.**
+
+The AI-generated workflow and tests were used as the base of the CI pipeline. The work was kept on a separate `ci-pipeline` branch and merged into main through a pull request after the team was informed, since only one CI configuration is needed for the whole repository.
+
+**Reflection:**
+This interaction helped me understand how CI works: instead of testing by hand, the repository automatically checks every change and shows a green check or a red X. I also learned that automated tests should not depend on private information like the database password, which is why the tests check the routes and pages without connecting to MongoDB. The pipeline can now be extended with more tests as new features are added.
+
+**Responsible Person:**
+Iphigénie Prud'homme
