@@ -9,8 +9,10 @@ Confirm who is working on which feature
 
 Discussion
 Question whether to make a new GitHub project for Sprint 2 user stories or keep using the Sprint 1 one.
-Amine has already started the recruiter dashboard; the create job posting page is done.
-Arda will work on displaying the applications received for each posting.
+Recruiter dashboard has been started ; the create job posting page is done.
+Display the applications received for each posting.
+The profile management page is drafted. Not linked to DB.
+
 
 Decisions
 New GitHub project board for Sprint 2.
