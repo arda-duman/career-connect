@@ -1,156 +1,97 @@
-/* --- homepage styles --- */
+/* --- HOMEPAGE ---
+   Loads after style.css and components.css. */
 
-body {
-  background: var(--paper);
+/* Lines content up with the nav bar (same 1100px width, 24px sides) */
+.hero,
+.features,
+.cta {
+  padding-left: max(24px, calc((100% - 1052px) / 2));
+  padding-right: max(24px, calc((100% - 1052px) / 2));
 }
 
 
-/* --- nav bar --- */
-
-.header {
-  background: var(--paper);
-  border-bottom: 2px solid var(--ink);
-}
-
-.nav {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 18px 24px;
-}
-
-.logo {
-  font-family: Arial, Helvetica, sans-serif;
-  font-weight: 700;
-  font-size: 1.4rem;
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.login {
-  color: var(--ink);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.login:hover {
-  color: var(--cobalt);
-}
-
-
-/* --- buttons (nav, hero and cta) --- */
-.btn {
-  display: inline-block;
-  padding: 10px 20px;
-  font-family: var(--display);
-  font-weight: 700;
-  color: #fff;
-  background: var(--cobalt);
-  text-decoration: none;
-}
-
-.btn:hover {
-  background: var(--deep);
-}
-
-/* Yellow variation, for buttons on blue or dark backgrounds */
-.btn-sun {
-  padding: 14px 28px;
-  font-size: 1.05rem;
-  color: var(--ink);
-  background: var(--sun);
-}
-
-.btn-sun:hover {
-  background: #fff;
-}
-
-/* --- HERO --- */
+/* --- HERO ---
+   Same blue as the nav bar so the two read as one block,
+   with a sharp angled bottom edge. */
 .hero {
   background: var(--cobalt);
   color: #fff;
-  padding: 96px 24px;
+  padding-top: 72px;
+  padding-bottom: 120px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 56px), 0 100%);
 }
 
 .hero-content {
-  max-width: 1100px;
-  margin: 0 auto;
+  max-width: 720px;
 }
 
 .hero h1 {
   margin: 0 0 20px;
-  max-width: 18ch;
   font-family: var(--display);
-  font-weight: 800;
-  font-size: clamp(2.2rem, 5.5vw, 4rem);
-  line-height: 1.05;
+  font-weight: 700;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
 }
 
 .hero-sub {
+  max-width: 54ch;
   margin: 0 0 36px;
-  max-width: 560px;
   font-size: 1.15rem;
-  color: rgba(255, 255, 255, 0.85);
+  color: #d6daff;
 }
 
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 24px;
+  gap: 16px 28px;
 }
 
 .hero-link {
   color: #fff;
   font-weight: 600;
+  text-underline-offset: 4px;
 }
-
-.hero-link:hover {
-  color: var(--sun);
-}
+.hero-link:hover { color: var(--sun); }
+.hero a:focus-visible { outline-color: #fff; }
 
 
-/* --- features --- */
+/* --- FEATURES --- */
 .features {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 80px 24px;
+  padding-top: 72px;
+  padding-bottom: 88px;
+  scroll-margin-top: 16px;
 }
 
-.features h2 {
-  margin: 0 0 40px;
+.features h2,
+.cta h2 {
+  margin: 0 0 32px;
   font-family: var(--display);
-  font-weight: 800;
-  font-size: clamp(1.7rem, 3.5vw, 2.4rem);
+  font-weight: 700;
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  line-height: 1.15;
 }
-
-/* cards side by side; they wrap onto new rows on smaller screens */
 
 .feature-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
 }
 
+/* Same card style as the posting ID box: dark border, thick blue left edge */
 .feature-card {
-  padding: 28px 24px;
+  padding: 22px 22px 24px;
   background: #fff;
   border: 2px solid var(--ink);
-  box-shadow: 6px 6px 0 var(--cobalt);
+  border-left: 8px solid var(--cobalt);
 }
 
 .feature-card h3 {
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   font-family: var(--display);
-  font-size: 1.2rem;
+  font-weight: 700;
+  font-size: 1.15rem;
 }
 
 .feature-card p {
@@ -159,25 +100,24 @@ body {
 }
 
 
-/* --- call to action (cta) --- */
-
+/* --- CALL TO ACTION --- */
 .cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+  padding-top: 56px;
+  padding-bottom: 56px;
   background: var(--ink);
-  color: var(--paper);
-  text-align: center;
-  padding: 80px 24px;
+  color: #fff;
 }
 
-.cta h2 {
-  margin: 0 0 28px;
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: clamp(1.7rem, 3.5vw, 2.4rem);
-}
+.cta h2 { margin: 0; }
+.cta a:focus-visible { outline-color: #fff; }
 
 
-/* --- footer --- */
-
+/* --- FOOTER --- */
 .footer {
   padding: 24px;
   text-align: center;
@@ -185,36 +125,17 @@ body {
   color: var(--muted);
 }
 
-.footer p {
-  margin: 0;
-}
+.footer p { margin: 0; }
 
 
-/* --- phones --- */
-
-@media (max-width: 480px) {
-  .nav {
-    padding: 14px 16px;
-  }
-
-  .logo {
-    font-size: 1.15rem;
-  }
-
-  .nav-links {
-    gap: 12px;
-  }
-
-  .nav-links .btn {
-    padding: 8px 14px;
-  }
-
+/* --- SMALL SCREENS --- */
+@media (max-width: 560px) {
   .hero {
-    padding: 64px 20px;
+    padding-top: 48px;
+    padding-bottom: 88px;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 32px), 0 100%);
   }
-
-  .features,
-  .cta {
-    padding: 56px 20px;
-  }
+  .hero-sub { font-size: 1.05rem; }
+  .features { padding-top: 56px; padding-bottom: 64px; }
+  .cta { padding-top: 44px; padding-bottom: 44px; }
 }

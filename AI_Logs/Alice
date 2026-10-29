@@ -41,4 +41,10 @@ Validation: Installed multer and checked the server still started.
 Claude ran npm audit fix on a copy of our project and confirmed 0 vulnerabilities and that all routes still worked.
 Decision: Accepted.
 Reflection: AI explained the warning in simple terms, so I understood the risk instead of just ignoring it.
+Purpose of AI Use: Select menu for 2 user profile features
+Chat Link or Prompt/Response: hhttps://chatgpt.com/share/6abec91e-c430-83e9-b1ae-cde24195b451
+AI-Suggested Content: Question on how to write a select menu html  
+Validation: Reviewed by testing.
+Decision: Partially accepted.
+Reflection: AI generated a code example that I personalized.
 Responsible Person: Alice-Joair Saad

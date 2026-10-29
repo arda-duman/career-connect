@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -7,122 +8,185 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Archivo:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  >
 
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/components.css">
-  <link rel="stylesheet" href="../../css/auth.css">
-
-  
 </head>
 
 <body>
 
-  <div class="frame">
+ <header class="header">
+  <nav class="nav">
+    <a class="logo" href="../../index.html">Career Connect</a>
+    <div class="nav-links">
+      <a class="login" href="login.html">Log in</a>
+      <a class="btn" href="registration.html" aria-current="page">Sign up</a>
+    </div>
+  </nav>
+</header>
 
-    <section class="art">
-      <p class="brand"><a href="../../../index.html">Career Connect</a></p>
-    </section>
 
-    <main class="form-side">
-      <h2>Create your account</h2>
+  <main class="page page-narrow">
+    <h1>Create your account</h1>
 
-      <form action="#" method="post">
-        <div class="row">
-          <div class="field">
-            <label for="first">First name</label>
-            <input type="text" id="first" name="first_name" placeholder=" " autocomplete="given-name" required>
-          </div>
-          <div class="field">
-            <label for="last">Last name</label>
-            <input type="text" id="last" name="last_name" placeholder=" " autocomplete="family-name" required>
-          </div>
-        </div>
 
-        <div class="field">
-          <label for="email">Email</label>
-          <input type="email" id="email" name="email" placeholder=" " autocomplete="email" required>
-        </div>
+<form action="#" method="post">
 
-        <div class="row">
-          <div class="field">
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" placeholder=" " minlength="8" autocomplete="new-password" required>
-          </div>
-          <div class="field">
-            <label for="confirm">Confirm password</label>
-            <input type="password" id="confirm" name="confirm_password" placeholder=" " minlength="8" autocomplete="new-password" required>
-          </div>
-        </div>
+  <div class="row">
+    <div class="field">
+      <label for="first">First name</label>
+      <input
+        type="text"
+        id="first"
+        name="first_name"
+        placeholder=" "
+        autocomplete="given-name"
+        required
+      >
+    </div>
 
-        <div class="check">
-          <input type="checkbox" id="terms" name="terms" required>
-          <label for="terms">I agree to the <a href="#">terms of service</a> and <a href="#">privacy policy</a>.</label>
-        </div>
-
-        <button type="submit">Create account</button>
-      </form>
-
-      <p class="signin">Already have an account? <a href="login.html">Sign in</a></p>
-    </main>
-
+    <div class="field">
+      <label for="last">Last name</label>
+      <input
+        type="text"
+        id="last"
+        name="last_name"
+        placeholder=" "
+        autocomplete="family-name"
+        required
+      >
+    </div>
   </div>
-<script>
-  const form = document.querySelector("form");
-  const button = form.querySelector('button[type="submit"]');
 
-  const message = document.createElement("p");
-  message.setAttribute("role", "status");
-  form.appendChild(message);
+  <div class="field">
+    <label for="email">Email</label>
+    <input
+      type="email"
+      id="email"
+      name="email"
+      placeholder=" "
+      autocomplete="email"
+      required
+    >
+  </div>
 
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    message.textContent = "";
+  <div class="row">
+    <div class="field">
+      <label for="password">Password</label>
+      <input
+        type="password"
+        id="password"
+        name="password"
+        placeholder=" "
+        minlength="8"
+        autocomplete="new-password"
+        required
+      >
+    </div>
 
-    const password = document.querySelector("#password").value;
-    const confirmPassword = document.querySelector("#confirm").value;
+    <div class="field">
+      <label for="confirm">Confirm password</label>
+      <input
+        type="password"
+        id="confirm"
+        name="confirm_password"
+        placeholder=" "
+        minlength="8"
+        autocomplete="new-password"
+        required
+      >
+    </div>
+  </div>
 
-    if (password !== confirmPassword) {
-      message.textContent = "Passwords do not match.";
-      return;
-    }
+  <div class="check">
+    <input
+      type="checkbox"
+      id="terms"
+      name="terms"
+      required
+    >
 
-    const data = {
-      first_name: document.querySelector("#first").value.trim(),
-      last_name: document.querySelector("#last").value.trim(),
-      email: document.querySelector("#email").value.trim(),
-      password: password
-    };
+    <label for="terms">
+      I agree to the
+      <a href="#">terms of service</a>
+      and
+      <a href="#">privacy policy</a>.
+    </label>
+  </div>
 
-    button.disabled = true;
-    message.textContent = "Submitting...";
+  <button type="submit">Create account</button>
 
-        try {
-      const response = await fetch("http://localhost:3000/register", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(data)
-      });
+</form>
 
-      // Read the server's reply first, even if it's an error
-      const result = await response.json();
-      message.textContent = result.message;
+<p class="signin">
+  Already have an account?
+  <a href="login.html">Sign in</a>
+</p>
 
-      // Clear the form only if the account was created
-      if (response.ok) {
-        form.reset();
-      }} catch (error) {
-      message.textContent =
-        "Could not submit the form. Check that the backend is running.";
-      console.error(error);
-    } finally {
-      button.disabled = false;
-    }
-  });
-</script>
+
+  </main>
+
+  <script>
+    const form = document.querySelector("form");
+    const button = form.querySelector('button[type="submit"]');
+
+    const message = document.createElement("p");
+    message.setAttribute("role", "status");
+    form.appendChild(message);
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      message.textContent = "";
+
+      const password = document.querySelector("#password").value;
+      const confirmPassword = document.querySelector("#confirm").value;
+
+      if (password !== confirmPassword) {
+        message.textContent = "Passwords do not match.";
+        return;
+      }
+
+      const data = {
+        first_name: document.querySelector("#first").value.trim(),
+        last_name: document.querySelector("#last").value.trim(),
+        email: document.querySelector("#email").value.trim(),
+        password: password
+      };
+
+      button.disabled = true;
+      message.textContent = "Submitting...";
+
+      try {
+        const response = await fetch("http://localhost:3000/register", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(data)
+        });
+        // Read the server's reply first, even if it's an error
+        const result = await response.json();
+        message.textContent = result.message;
+
+        // Clear the form only if the account was created
+        if (response.ok) {
+          form.reset();
+        }
+      } catch (error) {
+        message.textContent =
+          "Could not submit the form. Check that the backend is running.";
+
+        console.error(error);
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+
 </body>
-
 </html>
