@@ -125,11 +125,28 @@ app.get("/profile/:id", async (req, res) => {
 // Save a user's profile
 app.put("/profile/:id", async (req, res) => {
     try {
-        const profile = req.body;
+        const profile = req.body || {};
         delete profile.password; // the password can't be changed from this page
 
+        // First name, last name and email are mandatory
+        const { first_name, last_name, email } = profile;
+
+        if (
+            typeof first_name !== "string" || !first_name.trim() ||
+            typeof last_name !== "string" || !last_name.trim() ||
+            typeof email !== "string" || !email.trim()
+        ) {
+            return res.status(400).json({
+                message: "First name, last name and email are required."
+            });
+        }
+
+        profile.first_name = first_name.trim();
+        profile.last_name = last_name.trim();
+        profile.email = email.trim().toLowerCase(); // same format as sign-up and login
+
         // "Java, HTML" -> ["Java", "HTML"]
-        profile.skills = profile.skills
+        profile.skills = (profile.skills || "")
             .split(",")
             .map((skill) => skill.trim())
             .filter((skill) => skill !== "");

@@ -21,41 +21,60 @@ const upload = multer({
 // upload or replace the resume
 router.put("/:id/resume", (req, res) => {
     upload.single("resume")(req, res, async (error) => {
-        if (error) {
+        // File is over 5 MB
+        if (error && error.code === "LIMIT_FILE_SIZE") {
             return res.status(400).json({ message: "This file is too large. Resumes must be 5 MB or smaller." });
         }
- 
+
+        // Any other upload problem
+        if (error) {
+            return res.status(400).json({ message: "Could not upload the resume." });
+        }
+
+        // No file, or not a PDF/Word file (rejected by fileFilter)
         if (!req.file) {
             return res.status(400).json({ message: "Please upload a PDF or Word document." });
         }
- 
-        const resume = {
-            file_name: req.file.originalname,
-            content_type: req.file.mimetype,
-            data: req.file.buffer
-        };
- 
-        await User.findByIdAndUpdate(req.params.id, { resume });
-        res.json({ message: "Resume uploaded.", file_name: resume.file_name });
+
+        try {
+            const resume = {
+                file_name: req.file.originalname,
+                content_type: req.file.mimetype,
+                data: req.file.buffer
+            };
+
+            await User.findByIdAndUpdate(req.params.id, { resume });
+            res.json({ message: "Resume uploaded.", file_name: resume.file_name });
+        } catch (error) {
+            res.status(500).json({ message: "Could not save the resume." });
+        }
     });
 });
  
 // delete the resume
 router.delete("/:id/resume", async (req, res) => {
-    await User.findByIdAndUpdate(req.params.id, { $unset: { resume: "" } });
-    res.json({ message: "Your resume was deleted." });
+    try {
+        await User.findByIdAndUpdate(req.params.id, { $unset: { resume: "" } });
+        res.json({ message: "Your resume was deleted." });
+    } catch (error) {
+        res.status(500).json({ message: "Could not delete the resume." });
+    }
 });
- 
 // open the resume
 router.get("/:id/resume", async (req, res) => {
-    const user = await User.findById(req.params.id);
- 
-    if (!user || !user.resume || !user.resume.data) {
-        return res.status(404).send("No resume found.");
+    try {
+        const user = await User.findById(req.params.id).select("resume");
+
+        if (!user || !user.resume || !user.resume.data) {
+            return res.status(404).json({ message: "No resume found." });
+        }
+
+        res.set("Content-Type", user.resume.content_type);
+        res.set("Content-Disposition", `inline; filename="${user.resume.file_name}"`);
+        res.send(user.resume.data);
+    } catch (error) {
+        res.status(500).json({ message: "Could not open the resume." });
     }
- 
-    res.set("Content-Type", user.resume.content_type);
-    res.send(user.resume.data);
 });
  
 module.exports = router;

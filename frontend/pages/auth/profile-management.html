@@ -14,15 +14,7 @@
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/components.css">
   <link rel="stylesheet" href="../../css/auth.css">
-</head>  <style>
-
-/*Delete resume button and confirmation box.*/
-    button.secondary {
-      background: transparent;
-      color: inherit;
-      border: 1px solid currentColor;
-    }
-  </style>
+</head>  
 
 <body class="profile-page">
   <div class="frame">
@@ -47,79 +39,76 @@
           </div>
         </div>
 
-        <div class="field">
-          <label for="email">Email *</label>
-          <input type="email" id="email" name="email" placeholder=" " autocomplete="email" required>
-        </div>
+       <div class="row">
+  <div class="field">
+    <label for="email">Email *</label>
+    <input type="email" id="email" name="email" placeholder=" " autocomplete="email" required>
+  </div>
+  <div class="field">
+    <label for="phone">Phone number</label>
+    <input type="tel" id="phone" name="phone" placeholder=" " autocomplete="tel">
+  </div>
+</div>
 
-        <div class="row">
-          <div class="field">
-            <label for="phone">Phone number</label>
-            <input type="tel" id="phone" name="phone" placeholder=" " autocomplete="tel">
-          </div>
+<div class="row">
+  <div class="field">
+    <label for="location">City</label>
+    <input type="text" id="location" name="location" placeholder="Montréal" autocomplete="address-level2">
+  </div>
+  <div class="field">
+    <label for="headline">Professional headline</label>
+    <input type="text" id="headline" name="headline" placeholder="Software engineering student" maxlength="150">
+  </div>
+</div>
 
-          <div class="field">
-            <label for="location">City</label>
-            <input type="text" id="location" name="location" placeholder="Montréal" autocomplete="address-level2">
-          </div>
-        </div>
+<div class="row">
+  <div class="field">
+    <label for="pref-work-arrangement">Preferred work arrangement</label>
+    <select id="pref-work-arrangement" name="pref_work_arrangement">
+      <option value="" disabled selected>Select a work arrangement</option>
+      <option value="hybrid">Hybrid</option>
+      <option value="in-person">In person</option>
+      <option value="online">Online</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="employment-type">Employment type</label>
+    <select id="employment-type" name="employment_type">
+      <option value="" disabled selected>Select an employment type</option>
+      <option value="part-time">Part-time</option>
+      <option value="full-time">Full-time</option>
+      <option value="contract">Contract</option>
+    </select>
+  </div>
+</div>
 
-        <div class="field">
-          <label for="headline">Professional headline</label>
-          <input type="text" id="headline" name="headline" placeholder="Software engineering student" maxlength="150">
-        </div>
-        <div class="field">
-          <label for="pref-work-arrangement">Preferred work arrangement</label>
+<div class="row">
+  <div class="field">
+    <label for="skills">Skills (separate with commas)</label>
+    <input type="text" id="skills" name="skills" placeholder="Java, JavaScript, HTML, CSS">
+  </div>
+  <div class="field">
+    <label for="portfolio">Portfolio or LinkedIn URL</label>
+    <input type="url" id="portfolio" name="portfolio" placeholder="https://...">
+  </div>
+</div>
 
-          <select id="pref-work-arrangement" name="pref_work_arrangement">
-            <option value="" disabled selected>Select a work arrangement</option>
-            <option value="hybrid">Hybrid</option>
-            <option value="in-person">In person</option>
-            <option value="online">Online</option>
-          </select>
-        </div>
+<div class="field">
+  <label for="bio">About you</label>
+  <textarea id="bio" name="bio" rows="4" maxlength="2000" placeholder="Tell employers about yourself."></textarea>
+  <small id="bio-char-counter">2000 characters left</small>
+</div>
 
-        <div class="field">
-          <label for="employment-type">Employment type</label>
+<div class="field">
+  <label for="education">Education</label>
+  <textarea id="education" name="education" rows="3" maxlength="2000" placeholder="School, program, and graduation year"></textarea>
+</div>
 
-          <select id="employment-type" name="employment_type">
-            <option value="" disabled selected>Select an employment type</option>
-            <option value="part-time">Part-time</option>
-            <option value="full-time">Full-time</option>
-            <option value="contract">Contract</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="bio">About you</label>
-          <textarea id="bio" name="bio" rows="4" maxlength="2000"
-            placeholder="Tell employers about yourself."></textarea>
-          <small id="bio-char-counter">2000 characters left</small>
-        </div>
+<div class="field">
+  <label for="experience">Experience</label>
+  <textarea id="experience" name="experience" rows="4" maxlength="3000" placeholder="Jobs, internships, or projects"></textarea>
+</div>
 
-        <div class="field">
-          <label for="skills">Skills (separate with commas)</label>
-          <input type="text" id="skills" name="skills" placeholder="Java, JavaScript, HTML, CSS">
-        </div>
-
-        <div class="field">
-          <label for="education">Education</label>
-          <textarea id="education" name="education" rows="3" maxlength="2000"
-            placeholder="School, program, and graduation year"></textarea>
-        </div>
-
-        <div class="field">
-          <label for="experience">Experience</label>
-          <textarea id="experience" name="experience" rows="4" maxlength="3000"
-            placeholder="Jobs, internships, or projects"></textarea>
-        </div>
-
-        <div class="field">
-          <label for="portfolio">Portfolio or LinkedIn URL</label>
-          <input type="url" id="portfolio" name="portfolio" placeholder="https://...">
-        </div>
-
-
-/* RESUME UPLOAD */
         <div class="field">
           <label for="resume">Resume (PDF or Word, 5 MB max)</label>
           <p id="resume-status">No resume has been uploaded yet.</p>
@@ -131,29 +120,11 @@
             </label>
           </div>
 
-          <button type="button" id="delete-resume" class="secondary" hidden>Delete resume</button>
+          <button type="button" id="delete-resume" hidden>Delete resume</button>
           <p id="resume-message" role="status"></p>
         </div>
 
-        /* RESUME UPLOAD *
-<div class="field">
-  <label for="resume">Resume (PDF)</label>
 
-  <div class="resume-upload">
-    <input
-      type="file"
-      id="resume"
-      name="resume"
-      accept=".pdf"
-    >
-    <label for="resume" class="resume-upload-label">
-      <span class="resume-icon">↑</span>
-      <span class="resume-title">Upload your resume</span>
-      <span class="resume-hint">PDF</span>
-    </label>
-  </div>
-</div>
-        <p id="profile-message" class="form-message" role="status"></p>
 
         <button type="submit">Save changes</button>
       </form>
@@ -164,12 +135,20 @@
     </main>
   </div>
 
+<!-- Pop-up message -->
+<dialog id="message-dialog">
+  <form method="dialog">
+    <p id="message-text"></p>
+    <button value="ok">OK</button>
+  </form>
+</dialog>
+
   // Confirmation before deleting the resume 
   <dialog id="delete-dialog">
     <form method="dialog">
       <p>Delete your resume?</p>
       <button value="cancel" class="secondary">Cancel</button>
-      <button value="delete">Yes, delete</button>
+     <button value="delete" class="delete-button">Yes, delete</button>
     </form>
   </dialog>
 
@@ -184,7 +163,14 @@
     const resumeMessage = document.querySelector("#resume-message");
     const deleteButton = document.querySelector("#delete-resume");
     const deleteDialog = document.querySelector("#delete-dialog");
+// Show a pop-up message in the middle of the screen
+const messageDialog = document.querySelector("#message-dialog");
+const messageText = document.querySelector("#message-text");
 
+function showMessage(text) {
+  messageText.textContent = text;
+  messageDialog.showModal();
+}
     const user = JSON.parse(sessionStorage.getItem("currentUser"));
 
     if (!user) {
@@ -232,7 +218,7 @@
       });
 
       const result = await response.json();
-      message.textContent = result.message;
+      showMessage(result.message);
     });
 
     // Upload or replace the resume as soon as a file is picked

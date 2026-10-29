@@ -19,6 +19,7 @@ input[type="email"],
 input[type="password"],
 input[type="tel"],
 input[type="url"],
+select,
 textarea {
   width: 100%;
   padding: 11px 12px;
@@ -29,7 +30,18 @@ textarea {
   border-radius: 0;
   transition: transform 0.12s, box-shadow 0.12s;
 }
+/* Dropdown arrow */
+select {
+  cursor: pointer;
+}
 
+/* same lift/shadow as the text inputs */
+select:focus,
+textarea:focus {
+  outline: none;
+  transform: translate(-3px, -3px);
+  box-shadow: 5px 5px 0 var(--cobalt);
+}
 input:focus {
   outline: none;
   transform: translate(-3px, -3px);
@@ -99,4 +111,26 @@ textarea {
 textarea:focus-visible {
   outline: 2px solid var(--cobalt);
   outline-offset: 2px;
+}
+dialog {
+   width: 90%;          /* keeps it a steady size on any screen */
+  max-width: 440px;    
+  padding: 36px 32px;  
+  text-align: center;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--cobalt);
+}
+dialog::backdrop { background: rgba(21, 23, 42, 0.6); }
+dialog p { margin: 0 0 20px; font-weight: 600; }
+
+/* Cancel button in the delete confirmation box */
+button.secondary {
+  background: transparent;
+  color: inherit;
+  border: 1px solid currentColor;
+}
+
+button.delete-button:hover {
+  background: var(--error);
 }
