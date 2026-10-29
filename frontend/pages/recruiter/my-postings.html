@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My postings | Career Connect</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/recruiter.css">
+</head>
+
+<body class="recruiter-page">
+
+  <!-- header -->
+  <header class="app-header">
+    <nav class="app-nav">
+      <a href="../../../index.html" class="app-logo">Career Connect</a>
+      <div class="app-links">
+        <a href="my-postings.html" class="app-link" aria-current="page">My postings</a>
+        <a href="../create-job-posting.html" class="btn-post">Post a job</a>
+        <a href="../auth/login.html" class="app-link app-link-muted" id="sign-out">Sign out</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="dash">
+    <p class="eyebrow" id="recruiter-name"></p>
+    <h1>My postings</h1>
+
+    <!-- summary/statistics -->
+    <section class="stats">
+      <div class="stat">
+        <p class="stat-value">1</p>
+        <p class="stat-label">Live postings</p>
+      </div>
+      <div class="stat">
+        <p class="stat-value">401</p>
+        <p class="stat-label">Current applicants</p>
+      </div>
+    </section>
+
+    <!-- filter by status -->
+    <div class="filters">
+      <button type="button" class="filter" aria-pressed="true">All <span class="count">3</span></button>
+      <button type="button" class="filter" aria-pressed="false">Published <span class="count">1</span></button>
+      <button type="button" class="filter" aria-pressed="false">Drafts <span class="count">1</span></button>
+      <button type="button" class="filter" aria-pressed="false">Closed <span class="count">1</span></button>
+    </div>
+
+    <!-- postings: these are only examples and will be replaced by real postings when the page is connected to the backend -->
+    <ul class="postings">
+
+      <!-- published -->
+      <li class="posting">
+        <div class="posting-body">
+          <div class="posting-top">
+            <span class="badge badge-published">Published</span>
+            <span class="posting-id">A-002</span>
+          </div>
+          <h2 class="posting-title">Junior Front-End Developer</h2>
+          <p class="posting-meta">Scranton, PA | Hybrid | Full-time</p>
+          <dl class="posting-facts">
+            <div><dt>Applicants</dt><dd>401</dd></div>
+            <div><dt>Deadline</dt><dd>Oct 13, 2026</dd></div>
+            <div><dt>Posted</dt><dd>Oct 6, 2026</dd></div>
+          </dl>
+        </div>
+        <div class="posting-actions">
+          <a href="../create-job-posting.html" class="action-btn">Edit</a>
+          <button type="button" class="action-btn action-btn-danger">Close posting</button>
+          <button type="button" class="action-btn">View applicants</button>
+        </div>
+      </li>
+
+      <!-- draft -->
+      <li class="posting posting-draft">
+        <div class="posting-body">
+          <div class="posting-top">
+            <span class="badge badge-draft">Draft</span>
+            <span class="posting-id posting-id-none">No ID until published</span>
+          </div>
+          <h2 class="posting-title">QA Tester</h2>
+          <p class="posting-meta">Scranton, PA | On-site | Full-time</p>
+          <dl class="posting-facts">
+            <div><dt>Applicants</dt><dd>–</dd></div>
+            <div><dt>Deadline</dt><dd>No deadline</dd></div>
+            <div><dt>Last edited</dt><dd>Oct 8, 2026</dd></div>
+          </dl>
+        </div>
+        <div class="posting-actions">
+          <a href="../create-job-posting.html" class="action-btn">Finish draft</a>
+        </div>
+      </li>
+
+      <!-- closed -->
+      <li class="posting posting-closed">
+        <div class="posting-body">
+          <div class="posting-top">
+            <span class="badge badge-closed">Closed</span>
+            <span class="posting-id">A-001</span>
+          </div>
+          <h2 class="posting-title">IT Support Technician</h2>
+          <p class="posting-meta">Scranton, PA | On-site | Part-time</p>
+          <dl class="posting-facts">
+            <div><dt>Applicants</dt><dd>0</dd></div>
+            <div><dt>Deadline</dt><dd>Oct 5, 2026</dd></div>
+            <div><dt>Closed</dt><dd>Oct 6, 2026</dd></div>
+          </dl>
+        </div>
+        <div class="posting-actions">
+          <a href="../create-job-posting.html" class="action-btn">Edit</a>
+          <button type="button" class="action-btn">Reopen</button>
+          <button type="button" class="action-btn">View applicants</button>
+        </div>
+      </li>
+
+    </ul>
+  </main>
+
+<script>
+  //  Signed-in recruiter 
+  // The login page saved the user in sessionStorage.
+  let user = null;
+  try {
+    user = JSON.parse(sessionStorage.getItem("currentUser"));
+  } catch {
+    sessionStorage.removeItem("currentUser");
+  }
+
+  // Signed-out user go to login.
+  if (!user || !user.id) {
+    window.location.replace("../auth/login.html");
+  } else {
+    // Show the recruiter's name above "My postings"
+    document.getElementById("recruiter-name").textContent =
+      user.first_name + " " + user.last_name;
+  }
+
+  // Signing out clears memory of user and we go back to login page
+  document.getElementById("sign-out").addEventListener("click", () => {
+    sessionStorage.removeItem("currentUser");
+  });
+</script>
+
+</body>
+</html>
