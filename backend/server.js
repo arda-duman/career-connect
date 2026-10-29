@@ -1,6 +1,8 @@
+
 const path = require("path");
 
 const User = require("./models/User");
+const jobPostingRoutes = require("./job_postings");
 
 require("dotenv").config({
     path: path.join(__dirname, ".env")
@@ -9,6 +11,7 @@ require("dotenv").config({
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
+const resumeRoutes = require("./resumeUpload");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -20,6 +23,9 @@ app.use(cors({
 
 // Read JSON sent by the frontend
 app.use(express.json());
+
+// Register job posting routes
+app.use("/job-postings", jobPostingRoutes);
 
 // Test route
 app.get("/", (req, res) => {
@@ -110,6 +116,191 @@ app.post("/login", async (req, res) => {
         });
     }
 });
+app.use("/job-postings", require("./job_postings"));
+
+// ===== Job applications (Feature 3) =====
+const Application = require("./models/Application");
+const JobPosting = require("./models/job_posting");
+
+const isObjectId = (v) => typeof v === "string" && /^[a-f0-9]{24}$/i.test(v);
+
+// Applications stay open through the whole deadline day.
+const isPastDeadline = (job) =>
+  job.deadline && Date.now() >= new Date(job.deadline).getTime() + 24 * 60 * 60 * 1000;
+
+// Submit an application.
+// Body: { userId, jobId, coverLetter, answers: ["yes", "3", ...] }
+// jobId is the posting's _id; answers[i] answers screeningQuestions[i].
+app.post("/applications", async (req, res) => {
+  try {
+    const { userId, jobId, coverLetter = "", answers = [] } = req.body;
+
+    const user = isObjectId(userId) ? await User.findById(userId) : null;
+    if (!user) {
+      return res.status(401).json({ message: "Please sign in before applying." });
+    }
+
+    const job = isObjectId(jobId) ? await JobPosting.findById(jobId) : null;
+    if (!job || job.status !== "published") {
+      return res.status(404).json({ message: "This job posting was not found." });
+    }
+    if (isPastDeadline(job)) {
+      return res.status(400).json({ message: "The deadline for this job has passed." });
+    }
+
+    const existing = await Application.findOne({ job: job._id, applicant: user._id });
+    if (existing) {
+      return res.status(409).json({
+        message: `You have already applied to this job (${existing.applicationId}).`,
+      });
+    }
+
+    // Check every screening question.
+    const savedAnswers = [];
+    for (const [i, question] of (job.screeningQuestions || []).entries()) {
+      const answer = String(answers[i] ?? "").trim();
+
+      if (!answer && question.required) {
+        return res.status(400).json({ message: `Please answer: "${question.text}"` });
+      }
+      if (answer && question.type === "yesno" && !["yes", "no"].includes(answer)) {
+        return res.status(400).json({ message: `"${question.text}" must be yes or no.` });
+      }
+      if (answer && question.type === "number" && Number.isNaN(Number(answer))) {
+        return res.status(400).json({ message: `"${question.text}" must be a number.` });
+      }
+      savedAnswers.push({ question: question.text, answer });
+    }
+
+    // Cover letter follows the posting's setting: required / optional / off.
+    const coverSetting = (job.documents && job.documents.coverLetter) || "optional";
+    const letter = coverSetting === "off" ? "" : String(coverLetter).trim();
+    if (coverSetting === "required" && !letter) {
+      return res.status(400).json({ message: "A cover letter is required for this job." });
+    }
+
+    const application = await Application.create({
+      job: job._id,
+      applicant: user._id,
+      coverLetter: letter,
+      answers: savedAnswers,
+    });
+
+    res.status(201).json({
+      message: "Your application was submitted.",
+      application: {
+        applicationId: application.applicationId,
+        status: application.status,
+        submittedAt: application.createdAt,
+        job: { title: job.title, company: job.company },
+      },
+    });
+  } catch (error) {
+    // Two submits at the same moment: the unique index stops the second one.
+    if (error.code === 11000) {
+      return res.status(409).json({ message: "You have already applied to this job." });
+    }
+    console.error(error);
+    res.status(500).json({ message: "Could not submit your application." });
+  }
+});
+
+// All applications of one user, newest first.
+app.get("/applications/user/:userId", async (req, res) => {
+  try {
+    if (!isObjectId(req.params.userId)) {
+      return res.status(400).json({ message: "Invalid user." });
+    }
+    const applications = await Application.find({ applicant: req.params.userId })
+      .sort({ createdAt: -1 })
+      .populate("job", "title company location postingId");
+
+    res.json({ applications });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Could not load your applications." });
+  }
+});
+
+// Change an application's status (the recruiter dashboard will use this).
+// Body: { status, note }
+app.patch("/applications/:id/status", async (req, res) => {
+  try {
+    const { status, note } = req.body;
+    if (!Application.STATUSES.includes(status)) {
+      return res.status(400).json({
+        message: `Status must be one of: ${Application.STATUSES.join(", ")}.`,
+      });
+    }
+
+    const application = isObjectId(req.params.id)
+      ? await Application.findById(req.params.id)
+      : null;
+    if (!application) {
+      return res.status(404).json({ message: "Application not found." });
+    }
+
+    if (application.status !== status) {
+      application.setStatus(status, note);
+      await application.save();
+    }
+    res.json({ message: "Status updated.", application });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Could not update the status." });
+  }
+});
+
+// Get a user's profile (without the password or the resume file itself)
+app.get("/profile/:id", async (req, res) => {
+    try {
+        const user = await User.findById(req.params.id).select("-password -resume.data");
+        res.json({ user });
+    } catch (error) {
+        res.status(500).json({ message: "Could not load the profile." });
+    }
+});
+
+// Save a user's profile
+app.put("/profile/:id", async (req, res) => {
+    try {
+        const profile = req.body || {};
+        delete profile.password; // the password can't be changed from this page
+
+        // First name, last name and email are mandatory
+        const { first_name, last_name, email } = profile;
+
+        if (
+            typeof first_name !== "string" || !first_name.trim() ||
+            typeof last_name !== "string" || !last_name.trim() ||
+            typeof email !== "string" || !email.trim()
+        ) {
+            return res.status(400).json({
+                message: "First name, last name and email are required."
+            });
+        }
+
+        profile.first_name = first_name.trim();
+        profile.last_name = last_name.trim();
+        profile.email = email.trim().toLowerCase(); // same format as sign-up and login
+
+        // "Java, HTML" -> ["Java", "HTML"]
+        profile.skills = (profile.skills || "")
+            .split(",")
+            .map((skill) => skill.trim())
+            .filter((skill) => skill !== "");
+
+        const user = await User.findByIdAndUpdate(req.params.id, profile, { returnDocument: "after" })
+            .select("-password -resume.data");
+
+        res.json({ message: "Profile saved!", user });
+    } catch (error) {
+        res.status(500).json({ message: "Could not save the profile." });
+    }
+});
+
+// Resume routes (upload, delete, open) are in resumeUpload.js
+app.use("/profile", resumeRoutes);
 
 // Connect to MongoDB before starting Express
 async function startServer() {

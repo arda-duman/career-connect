@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Connect - Job Details</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Archivo:wght@400;500;600&display=swap"
+     rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <!-- Job page styles are built in here, so no extra CSS file is needed -->
+    <style>
+        /* --- JOB SEEKER PAGE ---
+           Loads after homepage.css. Reuses its hero, features, feature-card and cta,
+           and only adds what the job postings need. Uses the same variables
+           (--cobalt, --ink, --muted, --sun, --display) from style.css. */
+
+
+        /* --- SEARCH BARS (hero + posting ID) --- */
+        .job-search {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 10px;
+          margin: 0 0 28px;
+        }
+
+        .job-search input {
+          flex: 1 1 200px;
+          min-width: 0;
+          padding: 12px 14px;
+          font: inherit;
+          color: var(--ink);
+          background: #fff;
+          border: 2px solid var(--ink);
+        }
+
+        .job-search input:focus-visible {
+          outline: 3px solid var(--sun);
+          outline-offset: 2px;
+        }
+
+        .search-btn {
+          padding: 12px 22px;
+          font: inherit;
+          font-weight: 700;
+          color: var(--ink);
+          background: var(--sun);
+          border: 2px solid var(--ink);
+          cursor: pointer;
+        }
+
+        .search-btn:hover { filter: brightness(0.95); }
+
+        .id-search {
+          flex: 1 1 360px;
+          max-width: 520px;
+          margin: 0;
+        }
+
+        /* Hidden labels for screen readers */
+        .visually-hidden {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip: rect(0 0 0 0);
+          white-space: nowrap;
+        }
+
+
+        /* --- POSTINGS HEADER --- */
+        .jobs-header {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: baseline;
+          justify-content: space-between;
+          gap: 12px;
+        }
+
+        .jobs-header h2 { margin-bottom: 8px; }
+
+        .clear-btn {
+          padding: 0;
+          font: inherit;
+          font-weight: 600;
+          color: var(--cobalt);
+          background: none;
+          border: none;
+          text-decoration: underline;
+          text-underline-offset: 4px;
+          cursor: pointer;
+        }
+
+        .job-status {
+          margin: 0 0 24px;
+          color: var(--muted);
+        }
+
+
+        /* --- JOB CARDS (on top of .feature-card) --- */
+        .job-card {
+          display: flex;
+          flex-direction: column;
+        }
+
+        .job-id {
+          align-self: flex-start;
+          margin-bottom: 10px;
+          font-size: 0.8rem;
+          font-weight: 600;
+          letter-spacing: 0.04em;
+          color: var(--muted);
+        }
+
+        .feature-card .job-company {
+          margin: 0 0 12px;
+          font-weight: 600;
+          color: var(--cobalt);
+        }
+
+        .job-tags {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+          margin-bottom: 14px;
+        }
+
+        .job-tag {
+          padding: 3px 10px;
+          font-size: 0.85rem;
+          border: 1.5px solid var(--ink);
+        }
+
+        .feature-card .job-preview { margin-bottom: 16px; }
+
+        .job-details { margin-top: auto; }
+
+        .job-details summary {
+          font-weight: 700;
+          color: var(--cobalt);
+          cursor: pointer;
+        }
+
+        .job-details h4 {
+          margin: 16px 0 4px;
+          font-family: var(--display);
+        }
+
+        .feature-card .job-details p { margin: 0 0 8px; }
+
+        .pre-line { white-space: pre-line; }
+
+
+        /* --- CATEGORY FILTERS (hero) --- */
+        .job-filters {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 12px 20px;
+        }
+
+        .job-filters label {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+          font-size: 0.9rem;
+          font-weight: 600;
+          color: #d6daff;
+        }
+
+        .job-filters select {
+          min-width: 180px;
+          padding: 10px 12px;
+          font: inherit;
+          font-weight: 500;
+          color: var(--ink);
+          background: #fff;
+          border: 2px solid var(--ink);
+          cursor: pointer;
+        }
+
+        .job-filters select:focus-visible {
+          outline: 3px solid var(--sun);
+          outline-offset: 2px;
+        }
+
+
+        /* --- "View details" link on cards --- */
+        .job-link {
+          margin-top: auto;
+          font-weight: 700;
+          text-underline-offset: 4px;
+        }
+
+
+        /* --- JOB DETAILS PAGE --- */
+        .back-link {
+          display: inline-block;
+          margin-bottom: 28px;
+          font-weight: 600;
+          text-underline-offset: 4px;
+        }
+
+        .job-detail {
+          padding: 32px;
+          background: #fff;
+          border: 2px solid var(--ink);
+          border-left: 8px solid var(--cobalt);
+        }
+
+        .job-detail h1 {
+          margin: 0 0 6px;
+          font-family: var(--display);
+          font-weight: 700;
+          font-size: clamp(1.6rem, 3vw, 2.1rem);
+          line-height: 1.15;
+        }
+
+        .job-detail .job-company {
+          margin: 0 0 16px;
+          font-size: 1.1rem;
+          font-weight: 600;
+          color: var(--cobalt);
+        }
+
+        .job-detail .job-tags { margin-bottom: 8px; }
+
+        .job-detail h2 {
+          margin: 28px 0 8px;
+          font-family: var(--display);
+          font-weight: 700;
+          font-size: 1.2rem;
+        }
+
+        .job-detail p { margin: 0 0 8px; }
+
+        .job-detail ol { margin: 0; padding-left: 20px; }
+
+        .job-apply {
+          margin-top: 32px;
+          padding: 20px 22px;
+          background: var(--paper);
+          border: 2px solid var(--ink);
+        }
+
+        .job-apply h2 { margin-top: 0; }
+
+        @media (max-width: 560px) {
+          .job-detail { padding: 22px 18px; }
+          .job-filters select { min-width: 0; width: 100%; }
+          .job-filters label { flex: 1 1 100%; }
+        }
+
+        /* --- COMPACT DETAILS PAGE --- */
+        main.page { max-width: 720px; padding-top: 32px; padding-bottom: 48px; }
+        .back-link { margin-bottom: 16px; font-size: 0.9rem; }
+        .job-detail { padding: 22px 24px; border-left-width: 6px; font-size: 0.95rem; }
+        .job-detail .job-id { margin-bottom: 6px; font-size: 0.75rem; }
+        .job-detail h1 { margin: 0 0 2px; font-size: 1.45rem; }
+        .job-detail .job-company { margin: 0 0 10px; font-size: 1rem; }
+        .job-detail .job-tags { gap: 6px; margin-bottom: 4px; }
+        .job-tag { padding: 2px 8px; font-size: 0.78rem; }
+        .job-detail h2 { margin: 18px 0 4px; font-size: 1rem; }
+        .job-detail p { margin: 0 0 6px; }
+        .job-detail ol { padding-left: 18px; }
+        .job-apply { margin-top: 20px; padding: 14px 16px; border-width: 1.5px; }
+        .job-apply h2 { margin: 0 0 6px; }
+        .job-apply p { margin: 0 0 4px; }
+    </style>
+</head>
+<body>
+
+    <!-- nav bar (signed-in job seeker) -->
+    <header class="header">
+        <nav class="nav">
+            <a class="logo" href="seekerhomepage.html">Career Connect</a>
+            <div class="nav-links">
+                <span class="login" id="user-name"></span>
+                <a class="btn" href="auth/login.html" id="logout">Log out</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="page">
+        <a class="back-link" href="seekerhomepage.html">← Back to all jobs</a>
+
+        <p id="status" class="job-status" aria-live="polite">Loading posting...</p>
+
+        <!-- Filled in by the script below -->
+        <article id="job" class="job-detail" hidden>
+            <span id="job-id" class="job-id"></span>
+            <h1 id="job-title"></h1>
+            <p id="job-company" class="job-company"></p>
+            <div id="job-tags" class="job-tags"></div>
+
+            <div id="job-sections"></div>
+
+            <aside id="job-apply" class="job-apply"></aside>
+        </article>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 Career Connect. All rights reserved.</p>
+    </footer>
+
+<script>
+    const API_URL = "http://localhost:3000/job-postings";
+
+    function el(tag, text, className) {
+        const element = document.createElement(tag);
+        if (text) element.textContent = text;
+        if (className) element.className = className;
+        return element;
+    }
+
+    function formatSalary(salary) {
+        if (!salary || (salary.min == null && salary.max == null)) return null;
+        const money = (n) => "$" + Number(n).toLocaleString();
+        let text;
+        if (salary.min != null && salary.max != null) text = money(salary.min) + " - " + money(salary.max);
+        else if (salary.min != null) text = "From " + money(salary.min);
+        else text = "Up to " + money(salary.max);
+        return salary.period ? text + " / " + salary.period : text;
+    }
+
+    function formatDate(date) {
+        if (!date) return null;
+        return new Date(date).toLocaleDateString("en-CA", { year: "numeric", month: "long", day: "numeric" });
+    }
+
+    // "full-time" -> "Full-time", "onsite" -> "On-site"
+    function prettyLabel(value) {
+        if (!value) return null;
+        const special = { onsite: "On-site", "on-site": "On-site", remote: "Remote", hybrid: "Hybrid" };
+        if (special[value.toLowerCase()]) return special[value.toLowerCase()];
+        return value.charAt(0).toUpperCase() + value.slice(1);
+    }
+
+    function addSection(container, heading, text) {
+        if (!text) return;
+        const body = Array.isArray(text) ? text.join("\n") : text;
+        container.appendChild(el("h2", heading));
+        container.appendChild(el("p", body, "pre-line"));
+    }
+
+    function showJob(job) {
+        document.title = job.title + " - Career Connect";
+        document.getElementById("job-id").textContent = job.postingId || "";
+        document.getElementById("job-title").textContent = job.title;
+        document.getElementById("job-company").textContent = job.company;
+
+        const tags = document.getElementById("job-tags");
+        [job.location, prettyLabel(job.workplace), prettyLabel(job.employmentType), formatSalary(job.salary)]
+            .filter(Boolean)
+            .forEach(text => tags.appendChild(el("span", text, "job-tag")));
+
+        const sections = document.getElementById("job-sections");
+        addSection(sections, "Job description", job.description);
+        addSection(sections, "Requirements", job.requirements);
+
+        // Screening questions the recruiter will ask
+        if (job.screeningQuestions && job.screeningQuestions.length) {
+            sections.appendChild(el("h2", "Screening questions"));
+            const ol = el("ol");
+            job.screeningQuestions.forEach(q => ol.appendChild(el("li", q.text)));
+            sections.appendChild(ol);
+        }
+
+        // How to apply box
+        const apply = document.getElementById("job-apply");
+        apply.appendChild(el("h2", "How to apply"));
+
+        if (job.deadline) apply.appendChild(el("p", "Apply by " + formatDate(job.deadline)));
+
+        // Each document is saved as "required", "optional" or "off"
+        if (job.documents) {
+            const names = { cv: "CV", coverLetter: "Cover letter", transcript: "Transcript" };
+            const required = [];
+            const optional = [];
+            Object.keys(names).forEach(key => {
+                if (job.documents[key] === "required") required.push(names[key]);
+                if (job.documents[key] === "optional") optional.push(names[key]);
+            });
+            if (required.length) apply.appendChild(el("p", "Required: " + required.join(", ")));
+            if (optional.length) apply.appendChild(el("p", "Optional: " + optional.join(", ")));
+        }
+
+        if (job.contactEmail) {
+            const p = el("p", "Contact: ");
+            const mail = el("a", job.contactEmail);
+            mail.href = "mailto:" + job.contactEmail;
+            p.appendChild(mail);
+            apply.appendChild(p);
+        }
+
+                // Apply button -> apply form on applications.html
+        const applyBtn = el("a", "Apply now", "btn");
+        applyBtn.href = "auth/jobs/applications.html?job=" + encodeURIComponent(job.postingId);
+        applyBtn.style.display = "inline-block";
+        applyBtn.style.marginTop = "12px";
+        apply.appendChild(applyBtn);
+
+        document.getElementById("status").hidden = true;
+        document.getElementById("job").hidden = false;
+    }
+
+    // Reads ?id=A-000000001 from the URL and loads it with his GET /job-postings/:postingId
+    async function loadJob() {
+        const status = document.getElementById("status");
+        const id = new URLSearchParams(window.location.search).get("id");
+
+        if (!id) {
+            status.textContent = "No posting selected. Go back and choose a job.";
+            return;
+        }
+
+        try {
+            const res = await fetch(API_URL + "/" + encodeURIComponent(id));
+            const data = await res.json();
+            if (!res.ok) {
+                status.textContent = data.message || "Couldn't load this posting.";
+                return;
+            }
+            showJob(data.posting);
+        } catch (err) {
+            status.textContent = "Couldn't load this posting. Is the server running?";
+            console.error(err);
+        }
+    }
+
+    // --- Signed-in user (same as job_seeker.html) ---
+    try {
+        const user = JSON.parse(localStorage.getItem("user"));
+        if (user && user.first_name) {
+            document.getElementById("user-name").textContent = "Hi, " + user.first_name;
+        }
+    } catch (err) {}
+
+    document.getElementById("logout").addEventListener("click", () => {
+        try { localStorage.removeItem("user"); } catch (err) {}
+    });
+
+    loadJob();
+</script>
+</body>
+</html>

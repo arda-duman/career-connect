@@ -1,0 +1,41 @@
+Meeting Minutes — October 1, 2026
+
+Type: Weekly team meeting
+Present: All
+
+Suggested agenda
+Sprint 2 planning: break features into user stories and tasks
+Confirm everyone is able to connect to database
+
+Discussion
+Assign owners for profile/resume, job search, applications, recruiter dashboard
+Discuss whether job seekers and recruiters should register separately or share one account. Iphi suggested one registration for both, then redirecting users to a different page based on account type.
+Created homepage.css
+Discuss wether job postings should link out to the company’s own application site -> No.
+
+Decisions
+Alice :
+1. User Profile and Resume Management
+o Allow job seekers to create and edit their professional profile.
+o Allow users to upload, replace, and manage resumes.
+o Display uploaded resumes and profile information.
+
+Iphi :
+2. Job Search and Job Listing Interface
+o Display available job opportunities.
+o Provide search and filtering capabilities based on keywords, location, or category.
+o Allow users to view detailed job descriptions.
+
+Fred : 
+3. Job Application Submission and Tracking
+o Allow job seekers to apply for a job posting.
+o Track application status (Applied, Under Review, Interview, Offered, Rejected).
+o Provide confirmation of successful application submission.
+
+Arda and Amine :
+4. Recruiter Dashboard and Posting Management (start in Sprint 2, complete in Sprint 3)
+o Allow recruiters to create and manage job postings.
+o Display applications received for a posting. 
+
+
+

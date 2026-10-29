@@ -1,86 +1,73 @@
+AI Usage Log – Sprint 1
 
-This browser is out of date Some things in Claude may not work well here. You can update this browser, or use another one.
-Claude finished the response
-SOEN341_CareerConnect_Project_Sprint1.pdf
-pdf
+Team Member: Amine Elmoudarrib
+AI Tool Used: Claude (Anthropic), Claude Opus 5.5
+Date: September 27, 2026
 
-this is my first sprint for my semester project
+Task 1.1: Understand Sprint 1 Requirements and Plan Approach
 
-Reviewing a semester project's first sprint documentation.
-Reviewing a semester project's first sprint documentation.
-Sprint 1 is mostly about setup and planning, and one thing matters before anything else: this conversation counts as AI usage. Anything I help you with has to go in your personal AI_Log PDF (task, purpose, prompt/response or chat link, what you kept or changed, and so on). Save the chat link now so you don't have to reconstruct it later.
+Purpose of AI Use: Research and project planning
 
-A few things stand out in the brief:
+Chat Link or Prompt/Response: Chat link: [paste link]
+Prompt (with the project PDF "SOEN341_CareerConnect_Project_Sprint1.pdf" attached): "this is my first sprint for my semester project"
 
-Where the points are. User stories (3) and sprint planning (3) are 6 of the 15 points, and the AI log is another 2. The demo is only 1 point, so two working basic features, such as registration/login and profile or resume upload, are enough. They don't need to be polished.
+AI-Suggested Content: The AI summarized the Sprint 1 requirements and pointed out which rubric categories carry the most weight (User Stories and Sprint Planning, 6/15 points combined). It noted that the TA grades repository activity during lab reviews, not only the written submission. It explained that the AI-generated user stories and the team-generated user stories must be kept separate, and that the team-generated section must be the team's own work. It recommended choosing the GenAI feature and original feature early because they affect the tech stack. It also proposed an order of work: repo setup, process definition, user stories and issues, sprint plan, the two demo features, then ongoing minutes and AI logs.
 
-The submission is small, but the lab review isn't. You only hand in a cover page, the README, and the repo link. The TA grades what's in the repo and what you can explain: commits, PRs, issues with labels, minutes, and the AI log. Steady activity through the sprint looks much better than a big push the night before.
+Validation: [Describe how you checked this, e.g., compared the AI's summary against the assignment PDF and rubric, discussed the proposed order of work with the team at the meeting on (date).]
 
-The user story exercise has a deliberate structure. You need to prompt an AI for 10 user stories and log that exactly. Your team then needs its own brainstorm for stories the AI didn't suggest, kept in a separate section titled "Team-Generated User Stories and Features." I can generate the 10 AI stories for your log. I shouldn't write your team-generated ones, though. If I did, they'd be AI content labeled as team work, which is exactly what the instructors say they'll check. The originality of that section is graded, so the team should do that part on its own.
+Decision: Accepted
 
-Decide the GenAI feature and the original feature early. You need at least one GenAI feature, such as resume feedback or job matching, plus one original feature. The GenAI choice affects your stack, since you'll use either an external API or a local model, so it's worth settling in Sprint 1 even though you won't build it yet.
+Reflection: I just gave the AI the assignment
 
-A rough order that works well:
+Responsible Person: Amine Elmoudarrib
 
-Set up the repo, invite the team, and create the project board and folders (docs, minutes, AI_Log/<name>, sprints).
-Write the process definition (branching, PR/review rules, Definition of Ready, Definition of Done) so everyone follows it from the first commit.
-Write user stories and create issues with labels.
-Write the sprint plan and the Appendix A work plan.
-Build the two demo features through PRs.
-Keep minutes and the AI log up to date as you go.
-Where would you like to start? I can help with things like choosing a tech stack, a README template, a branching and PR process, or running the "10 AI user stories" prompt for your log.
+Task 1.2: Learn What User Stories Are
 
-what are user stories?
+Purpose of AI Use: Research and learning (requirements concepts)
 
-A user story is a short description of something the system should do, written from the point of view of the person who wants it. Instead of a technical spec like "implement a POST /signup endpoint," it describes who needs something, what they need, and why:
+Chat Link or Prompt/Response: Chat link: [paste link]
+Prompt: "what are user stories?"
 
-As a [type of user], I want [some goal] so that [some benefit].
+AI-Suggested Content: The AI explained the user story template ("As a [user], I want [goal] so that [benefit]") using the example from Appendix B of the assignment. It explained the difference between user stories and tasks, and suggested tracking stories and tasks as linked GitHub issues with labels. It introduced acceptance criteria, with an example for the account creation story, and described the INVEST criteria for well-written stories.
 
-Your brief's Appendix B has one:
+Validation: [e.g., compared the explanation with course lecture notes and the assignment's Appendix B example.]
 
-As a job seeker, I want to create an account so that I can access platform features.
+Decision: Accepted
 
-Each part does a job. The user ("job seeker") tells you whose needs you're serving. CareerConnect has at least two kinds of user, job seekers and recruiters, and they want different things. The goal ("create an account") says what the user wants to do, not how the system does it. The benefit ("access platform features") explains why it matters, which helps the team prioritize and make design decisions.
+Reflection: I wasnt sure what user stories were so i made claude give me a small brief explanation
 
-User stories vs. tasks. A story describes value to a user. Tasks are the technical steps developers take to deliver it. In your appendix, the story is split into tasks: design the database schema, build the signup API, build the registration form. On GitHub, that usually means one issue for the story, labeled "user-story," and separate linked issues or a checklist for the tasks, each assigned to someone.
+Responsible Person: Amine Elmoudarrib
 
-Acceptance criteria. Good stories include conditions that must be true for the story to count as done. For the account story, these might be:
+Task 1.3: Environment Configuration for Local MongoDB
 
-The user can register with an email and password.
-The system rejects an email that's already registered.
-The password must meet minimum length rules.
-These make stories testable, and TAs often look for them.
+Purpose of AI Use: Development environment setup and debugging
 
-What makes a story good. A common checklist is INVEST: a story should be Independent, Negotiable, Valuable, Estimable, Small, and Testable. The most common mistake is writing stories that are too big or vague, like "As a user, I want a good dashboard." A better story is specific, finishable within a sprint, and easy to check.
+Chat Link or Prompt/Response: Chat link: [paste link]
+Prompt: "do i need to put in a personal key into the .env example file to run mongodb locally"
 
-For your project, you need at least 15 stories as GitHub issues with labels and tasks assigned to team members. This explanation counts as AI use, so log it (purpose: learning or research).
+AI-Suggested Content: The AI explained that .env.example should contain only placeholder values and be committed to the repo, while .env holds real values and is added to .gitignore. It said a local MongoDB install needs no credentials by default and suggested MONGODB_URI=mongodb://localhost:27017/careerconnect. For MongoDB Atlas, it suggested a placeholder connection string format and gave placeholder examples for a JWT secret and an AI API key. It warned that any key accidentally pushed to GitHub must be revoked or rotated.
 
-do i need to put in a personal key into the .env example file to run mongodb locally
+Validation: [e.g., tested the local connection string by running the backend and confirming it connected; checked that .env is listed in .gitignore; compared with MongoDB documentation.]
 
-No. A .env.example file should never contain real keys or passwords. It's a template that gets committed to GitHub so teammates know which variables they need. It holds placeholder values only.
+Decision: Accepted 
 
-The usual setup has two files. .env.example is committed to the repo and contains variable names with placeholder or safe default values. .env is not committed; add it to .gitignore. Each teammate copies the example (cp .env.example .env) and fills in their own values.
+Reflection: I was trying to register an account into the web app and see it on the mongo db as a registered account
 
-For local MongoDB, you usually don't need a key at all. A local MongoDB install has no authentication by default, so the connection string is just:
+Responsible Person: Amine Elmoudarrib
 
-MONGODB_URI=mongodb://localhost:27017/careerconnect
-That line is safe to leave as-is in .env.example, since it's the same for everyone running locally.
+Task 1.4: Draft the AI Usage Log
 
-If you're using MongoDB Atlas (cloud) instead, the connection string includes a username and password, so the example file should only show the format:
+Purpose of AI Use: Documentation writing
 
-MONGODB_URI=mongodb+srv://<username>:<password>@<cluster-url>/careerconnect
-Each person puts their real credentials in their own .env.
+Chat Link or Prompt/Response: Chat link: [paste link]
+Prompt: "give me the ai log of this chat, including the prompt right now. match the format given in the assignment"
 
-The same rule applies to other secrets you'll add later, like a JWT secret for login or an API key for your GenAI feature:
+AI-Suggested Content: The AI drafted this AI Usage Log in the assignment's required format. It recorded the four prompts from the session verbatim and summarized each response. It left the Validation, Decision, and Reflection fields blank for the team member to complete, because those must describe the member's own verification and judgment.
 
-JWT_SECRET=replace_with_a_long_random_string
-OPENAI_API_KEY=your_api_key_here
-If a real key ever gets pushed to GitHub, removing it in a later commit isn't enough, because it stays in the history. Revoke or rotate the key right away.
+Validation: [e.g., checked each entry against the actual chat and the "Required Log Entry Format" section of the assignment; corrected any inaccurate summaries.]
 
-(Log this one too, under debugging/setup.)
+Decision: [Accepted / Modified before use / Rejected]
 
+Reflection: [Your own words.]
 
-
-
-Claude is AI and can make mistakes. Please double-check responses.
-
+Responsible Person: [Your Name]

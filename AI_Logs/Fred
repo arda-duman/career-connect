@@ -72,3 +72,30 @@ The AI helped identify profile features that support both job seekers and recrui
 Responsible Person:
 Fredy Reddersen
 
+**Task ID/Title:** Redirect Login to Seeker Homepage
+
+**Purpose of AI Use:** Debugging and coding
+
+**Chat Link or Prompt/Response:**
+
+**Prompt:**
+"once i log in, i dont want to be redirected to this tab" (with a screenshot of the profile page), followed by the full code of login.html.
+
+**AI Response:**
+The AI found the redirect at the end of the login handler in frontend/pages/auth/login.html, which sent users to profile-management.html by default. It suggested changing the default to ../seekerhomepage.html and keeping the existing "next" parameter.
+
+**AI-Suggested Content:**
+Change the default redirect to ../seekerhomepage.html, since the seeker homepage is one folder above pages/auth. Keep the "next" parameter so users sent from the applications page still return there, and update the outdated code comment.
+
+**Validation:**
+Checked the folder structure in VS Code to confirm the relative path, then hard-refreshed (Ctrl+F5) on Live Server, logged in, and confirmed it opened the seeker homepage.
+
+**Decision:**
+Accepted.
+
+**Reflection:**
+Relative paths depend on where the current file sits, so moving a redirect target to another folder needs "../". The AI was useful for quickly finding the exact line in a file written by a teammate.
+
+**Responsible Person:**
+Fredy Reddersen
+

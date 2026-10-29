@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -7,296 +8,185 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Archivo:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  >
 
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/components.css">
-  <link rel="stylesheet" href="../../css/auth.css">
-
-  <style>
-    /* ---------- Colors and fonts ---------- */
-    :root {
-      --cobalt:  #2233c4;  /* left panel, main color */
-      --deep:    #121a6b;  /* button hover */
-      --sun:     #ffc83d;  /* one bright accent */
-      --paper:   #f2f1ec;  /* form background */
-      --ink:     #15172a;  /* text */
-      --muted:   #5d6072;
-      --error:   #c4231d;
-
-      --display: "Syne", "Arial Black", system-ui, sans-serif;
-      --body:    "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    }
-
-    * { box-sizing: border-box; }
-
-    html, body { height: 100%; }
-
-    body {
-      margin: 0;
-      background: var(--ink);
-      color: var(--ink);
-      font-family: var(--body);
-      font-size: 16px;
-      line-height: 1.5;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-    }
-
-    /* ---------- Horizontal frame: art on the left, form on the right ---------- */
-    .frame {
-      display: grid;
-      grid-template-columns: 1fr 1.1fr;
-      width: 100%;
-      max-width: 1040px;
-      min-height: 600px;
-      background: var(--paper);
-    }
-
-    /* ---------- Left panel with the name ---------- */
-    .art {
-      position: relative;
-      overflow: hidden;
-      background: var(--cobalt);
-      color: #fff;
-      padding: 48px 44px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .brand {
-      margin: 0;
-      font-family: Arial, Helvetica, sans-serif;
-      font-weight: 700;
-      font-size: 2.25rem;
-      line-height: 1.2;
-    }
-
-    /* ---------- Right panel: the form ---------- */
-    .form-side {
-      padding: 48px 52px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    h2 {
-      margin: 0 0 28px;
-      font-family: var(--display);
-      font-weight: 700;
-      font-size: 1.6rem;
-    }
-
-    .row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-
-    .field { margin-bottom: 18px; }
-
-    label {
-      display: block;
-      margin-bottom: 6px;
-      font-weight: 600;
-      font-size: 0.92rem;
-    }
-
-    /* Square inputs with a hard offset shadow on focus */
-    input[type="text"],
-    input[type="email"],
-    input[type="password"] {
-      width: 100%;
-      padding: 11px 12px;
-      font: inherit;
-      color: var(--ink);
-      background: #fff;
-      border: 2px solid var(--ink);
-      border-radius: 0;
-      transition: transform 0.12s, box-shadow 0.12s;
-    }
-
-    input:focus {
-      outline: none;
-      transform: translate(-3px, -3px);
-      box-shadow: 5px 5px 0 var(--cobalt);
-    }
-
-    input:not(:placeholder-shown):invalid {
-      border-color: var(--error);
-    }
-
-    /* ---------- Checkbox ---------- */
-    .check {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      margin: 6px 0 26px;
-      font-size: 0.93rem;
-    }
-    .check input {
-      width: 18px;
-      height: 18px;
-      margin-top: 3px;
-      accent-color: var(--cobalt);
-    }
-    .check label { margin: 0; font-weight: 400; }
-
-    /* ---------- Button with a cut corner ---------- */
-    button {
-      width: 100%;
-      padding: 15px;
-      font-family: var(--display);
-      font-weight: 700;
-      font-size: 1.05rem;
-      color: #fff;
-      background: var(--cobalt);
-      border: none;
-      border-radius: 0;
-      cursor: pointer;
-      clip-path: polygon(0 0, 100% 0, 100% 62%, calc(100% - 18px) 100%, 0 100%);
-    }
-    button:hover { background: var(--deep); }
-    button:focus-visible {
-      outline: 3px solid var(--sun);
-      outline-offset: 3px;
-      clip-path: none;
-    }
-
-    a { color: var(--cobalt); font-weight: 500; }
-    a:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
-
-    .signin {
-      margin: 22px 0 0;
-      color: var(--muted);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      input { transition: none; }
-      input:focus { transform: none; }
-    }
-
-    /* ---------- Stack vertically on narrow screens ---------- */
-    @media (max-width: 800px) {
-      body { padding: 0; }
-      .frame { grid-template-columns: 1fr; min-height: 100%; }
-      .art { min-height: 240px; padding: 32px 24px; }
-      .form-side { padding: 32px 24px; }
-    }
-    @media (max-width: 460px) {
-      .row { grid-template-columns: 1fr; gap: 0; }
-    }
-  </style>
 </head>
 
 <body>
 
-  <div class="frame">
+ <header class="header">
+  <nav class="nav">
+    <a class="logo" href="../../index.html">Career Connect</a>
+    <div class="nav-links">
+      <a class="login" href="login.html">Log in</a>
+      <a class="btn" href="registration.html" aria-current="page">Sign up</a>
+    </div>
+  </nav>
+</header>
 
-    <section class="art">
-      <p class="brand">Career Connect</p>
-    </section>
 
-    <main class="form-side">
-      <h2>Create your account</h2>
+  <main class="page page-narrow">
+    <h1>Create your account</h1>
 
-      <form action="#" method="post">
-        <div class="row">
-          <div class="field">
-            <label for="first">First name</label>
-            <input type="text" id="first" name="first_name" placeholder=" " autocomplete="given-name" required>
-          </div>
-          <div class="field">
-            <label for="last">Last name</label>
-            <input type="text" id="last" name="last_name" placeholder=" " autocomplete="family-name" required>
-          </div>
-        </div>
 
-        <div class="field">
-          <label for="email">Email</label>
-          <input type="email" id="email" name="email" placeholder=" " autocomplete="email" required>
-        </div>
+<form action="#" method="post">
 
-        <div class="row">
-          <div class="field">
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" placeholder=" " minlength="8" autocomplete="new-password" required>
-          </div>
-          <div class="field">
-            <label for="confirm">Confirm password</label>
-            <input type="password" id="confirm" name="confirm_password" placeholder=" " minlength="8" autocomplete="new-password" required>
-          </div>
-        </div>
+  <div class="row">
+    <div class="field">
+      <label for="first">First name</label>
+      <input
+        type="text"
+        id="first"
+        name="first_name"
+        placeholder=" "
+        autocomplete="given-name"
+        required
+      >
+    </div>
 
-        <div class="check">
-          <input type="checkbox" id="terms" name="terms" required>
-          <label for="terms">I agree to the <a href="#">terms of service</a> and <a href="#">privacy policy</a>.</label>
-        </div>
-
-        <button type="submit">Create account</button>
-      </form>
-
-      <p class="signin">Already have an account? <a href="login.html">Sign in</a></p>
-    </main>
-
+    <div class="field">
+      <label for="last">Last name</label>
+      <input
+        type="text"
+        id="last"
+        name="last_name"
+        placeholder=" "
+        autocomplete="family-name"
+        required
+      >
+    </div>
   </div>
-<script>
-  const form = document.querySelector("form");
-  const button = form.querySelector('button[type="submit"]');
 
-  const message = document.createElement("p");
-  message.setAttribute("role", "status");
-  form.appendChild(message);
+  <div class="field">
+    <label for="email">Email</label>
+    <input
+      type="email"
+      id="email"
+      name="email"
+      placeholder=" "
+      autocomplete="email"
+      required
+    >
+  </div>
 
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    message.textContent = "";
+  <div class="row">
+    <div class="field">
+      <label for="password">Password</label>
+      <input
+        type="password"
+        id="password"
+        name="password"
+        placeholder=" "
+        minlength="8"
+        autocomplete="new-password"
+        required
+      >
+    </div>
 
-    const password = document.querySelector("#password").value;
-    const confirmPassword = document.querySelector("#confirm").value;
+    <div class="field">
+      <label for="confirm">Confirm password</label>
+      <input
+        type="password"
+        id="confirm"
+        name="confirm_password"
+        placeholder=" "
+        minlength="8"
+        autocomplete="new-password"
+        required
+      >
+    </div>
+  </div>
 
-    if (password !== confirmPassword) {
-      message.textContent = "Passwords do not match.";
-      return;
-    }
+  <div class="check">
+    <input
+      type="checkbox"
+      id="terms"
+      name="terms"
+      required
+    >
 
-    const data = {
-      first_name: document.querySelector("#first").value.trim(),
-      last_name: document.querySelector("#last").value.trim(),
-      email: document.querySelector("#email").value.trim(),
-      password: password
-    };
+    <label for="terms">
+      I agree to the
+      <a href="#">terms of service</a>
+      and
+      <a href="#">privacy policy</a>.
+    </label>
+  </div>
 
-    button.disabled = true;
-    message.textContent = "Submitting...";
+  <button type="submit">Create account</button>
 
-    try {
-      const response = await fetch("http://localhost:3000/register", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(data)
-      });
+</form>
 
-      if (!response.ok) {
-        throw new Error(`Registration request failed (${response.status}).`);
+<p class="signin">
+  Already have an account?
+  <a href="login.html">Sign in</a>
+</p>
+
+
+  </main>
+
+  <script>
+    const form = document.querySelector("form");
+    const button = form.querySelector('button[type="submit"]');
+
+    const message = document.createElement("p");
+    message.setAttribute("role", "status");
+    form.appendChild(message);
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      message.textContent = "";
+
+      const password = document.querySelector("#password").value;
+      const confirmPassword = document.querySelector("#confirm").value;
+
+      if (password !== confirmPassword) {
+        message.textContent = "Passwords do not match.";
+        return;
       }
 
-      const result = await response.json();
-      message.textContent = result.message;
-    } catch (error) {
-      message.textContent =
-        "Could not submit the form. Check that the backend is running.";
-      console.error(error);
-    } finally {
-      button.disabled = false;
-    }
-  });
-</script>
-</body>
+      const data = {
+        first_name: document.querySelector("#first").value.trim(),
+        last_name: document.querySelector("#last").value.trim(),
+        email: document.querySelector("#email").value.trim(),
+        password: password
+      };
 
+      button.disabled = true;
+      message.textContent = "Submitting...";
+
+      try {
+        const response = await fetch("http://localhost:3000/register", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(data)
+        });
+        // Read the server's reply first, even if it's an error
+        const result = await response.json();
+        message.textContent = result.message;
+
+        // Clear the form only if the account was created
+        if (response.ok) {
+          form.reset();
+        }
+      } catch (error) {
+        message.textContent =
+          "Could not submit the form. Check that the backend is running.";
+
+        console.error(error);
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+
+</body>
 </html>

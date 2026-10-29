@@ -1,0 +1,318 @@
+**Task ID/Title:** Create and Review the CareerConnect Login Page
+
+**Purpose of AI Use:**
+AI was used for code review and verification. I created the login page by reusing the existing formatting and visual structure from the CareerConnect registration page. I then used AI to verify that the login page was correctly structured and that the frontend code for submitting the login form was connected properly.
+
+**Chat Link or Prompt/Response:**
+No chat link included. I provided the login page code to AI and asked it to review and verify the implementation, including the reused formatting, login form structure, and frontend connection to the backend.
+
+**AI-Suggested Content:**
+The AI reviewed the login page and identified the parts that were reused from the registration page, including:
+
+* The same colors and fonts.
+* The same two-column page layout.
+* The same branding section.
+* The same input and button styling.
+* The same responsive layout.
+* The same general form structure.
+
+The AI also reviewed the login-specific parts, including the email and password fields, Sign in button, registration link, and JavaScript used to send the login information to the backend.
+
+**Validation:**
+I manually reviewed the AI feedback against the original registration page to make sure the formatting was actually reused correctly. I also tested the login page in the browser to verify that the page displayed correctly and that the form behaved as expected.
+
+**Decision:**
+**Accepted with modifications.**
+
+The AI was used primarily as a verification and review tool. I kept the existing formatting from the registration page and made adjustments where needed for the login functionality.
+
+**Reflection:**
+This interaction helped me verify that I was keeping the login page consistent with the existing CareerConnect design while changing only the parts needed for login. It also helped me distinguish between code that was reused from the registration page and code that was specific to the login functionality. AI was useful as a second check rather than as the main source of the implementation.
+
+**Responsible Person:**
+Iphigénie Prud’homme
+-------------------------------------------------------------------------------------------------
+**Task ID/Title:** Configure and Connect the Login Functionality in `server.js`
+
+**Purpose of AI Use:**
+AI was used for backend coding assistance, understanding the Express server structure, and explaining how the login endpoint receives and processes information from the frontend.
+
+**Chat Link or Prompt/Response:**
+No chat link included. AI was prompted to explain the backend code and how the login page should communicate with the Express server. The AI explained the role of the `/login` endpoint, JSON request handling, and the response sent back to the frontend.
+
+**AI-Suggested Content:**
+The AI explained and suggested working with:
+
+* The Express server running on port `3000`.
+* `express.json()` for reading JSON sent by the frontend.
+* The `POST /login` endpoint for receiving login information.
+* Reading the email and password from `req.body`.
+* Looking up the user in MongoDB using the email address.
+* Comparing the submitted credentials with the stored user information.
+* Returning an appropriate response for valid or invalid credentials.
+* Returning user information to the frontend after successful authentication.
+* Using CORS so that the frontend could communicate with the Express backend.
+
+**Validation:**
+The server was run using `node server.js`. The server response was checked to confirm that Express was running. The `/login` endpoint was tested through the login frontend to verify that requests could reach the backend and that the backend returned an appropriate response.
+
+**Decision:**
+**Modified before use.**
+
+The AI was used to understand and troubleshoot the backend rather than copying an entire server implementation without review. The suggestions were adapted to the existing CareerConnect backend and its MongoDB setup.
+
+**Reflection:**
+This interaction helped me understand what happens after the login page sends a request. I learned that the Express server receives the request through the `/login` endpoint, reads the JSON data, checks the user information in MongoDB, and then sends a response back to the frontend. This made the frontend-backend connection easier to understand because I could see what each side was responsible for.
+
+**Responsible Person:**
+Iphigénie Prud’homme
+-------------------------------------------------------------------------------------------------
+**Task ID/Title:** Test and Debug Frontend-to-Backend Server Connection
+
+**Purpose of AI Use:**
+AI was used for debugging, testing guidance, and understanding a communication issue between the frontend and backend. The goal was to determine why the browser was preventing requests from the frontend from reaching the Express server and to verify that the connection worked after the issue was fixed.
+
+**Chat Link or Prompt/Response:**
+No chat link included. AI was prompted about the frontend-to-backend connection and the error preventing communication between the two. AI explained CORS, the difference between the frontend and backend origins, and how to test whether the server was correctly accepting requests.
+
+**AI-Suggested Content:**
+The AI explained that:
+
+* The frontend was running through Live Server at `http://127.0.0.1:5500`.
+* The backend was running at `http://localhost:3000`.
+* Both addresses refer to the local computer, but the browser treats them as different origins.
+* The backend therefore needed a CORS configuration allowing the frontend origin.
+* The Express `cors` package could be used to allow requests from the frontend.
+* `OPTIONS` requests could be used to check the browser's CORS preflight communication.
+* The actual `POST /login` request should then be tested after the CORS issue was fixed.
+
+**Validation:**
+The connection was tested before and after the CORS configuration was changed. Initially, the CORS/preflight request returned a `404` response, showing that the expected request was not being handled correctly.
+
+The backend was then configured to allow:
+
+```js
+app.use(cors({
+    origin: "http://127.0.0.1:5500"
+}));
+```
+
+The connection was tested again. The preflight `OPTIONS` request changed from a `404` response to a `204` response, confirming that the CORS request was being handled successfully.
+
+The login page was then tested again to verify that the frontend could send a request to the backend and receive a response.
+
+**Decision:**
+**Accepted.**
+
+The debugging guidance was used to identify the CORS configuration issue, and the resulting configuration was tested against the actual CareerConnect frontend and backend. The successful test confirmed that the frontend and backend could communicate.
+
+**Reflection:**
+This debugging process helped me understand that a frontend and backend can both be running correctly while communication between them still fails because of browser security rules. I learned how CORS controls which frontend origins can communicate with an Express server. I also learned to test the connection systematically instead of only looking at the frontend code: first check that the server is running, then check the CORS/preflight request, and finally test the actual login request.
+
+The AI assistance was useful for explaining the error and helping identify what to test, but the final solution was verified through actual testing of the CareerConnect application.
+
+**Responsible Person:**
+Iphigénie Prud’homme
+----------------------------------------------------------------------
+**Task ID/Title:** Summarize Team Discussion and Clarify Registration/Login Requirements
+
+**Purpose of AI Use:**
+AI was used for documentation and requirements clarification. The Discord discussion contained several messages about the registration and login frontend, Git branch coordination, the login method, database planning, and task tracking. AI was used to organize these messages into a clear meeting recap so the decisions and next steps could be easily documented.
+
+**Chat Link or Prompt/Response:**
+No chat link included. The Discord meeting messages were provided to AI and AI was asked to summarize the discussion and identify the main decisions, actions, and next steps.
+
+**AI-Suggested Content:**
+The AI organized the discussion into the following points:
+
+* The registration page had been started and pushed to the `feature/user-registration` branch.
+* The existing registration formatting would be reused for the login page to maintain a consistent design.
+* The team discussed whether users should log in using usernames or email addresses.
+* The team agreed that email would be used for login rather than usernames.
+* The registration and login pages were linked together.
+* Team members were asked to create project-board issues and mark their tasks as **In Progress** so the team could track development.
+* MongoDB was discussed as the database being considered/used for the project.
+* The team planned to continue developing the login functionality and other parts of the application.
+
+**Validation:**
+The AI-generated summary was compared directly with the original Discord messages. The names, branch information, decisions, and actions were checked against the conversation to make sure that the summary did not add decisions that were not actually discussed.
+
+**Decision:**
+**Accepted with modifications.**
+
+The AI summary was used as a starting point for documenting the meeting. The information was reviewed against the original Discord conversation and kept focused on the actual discussion rather than treating AI-generated assumptions as team decisions.
+
+**Reflection:**
+This interaction showed how AI can be useful for organizing informal team communication into documentation that is easier to reference later. It helped separate actual decisions, such as using email for login, from general questions and future plans. The original Discord messages remained the source of truth, while AI was used to make the information more concise and organized.
+
+**Responsible Person:**
+Iphigénie Prud’homme
+
+**Task ID/Title:** Connect the Job Seeker Page to the Job Posting Backend
+
+**Purpose of AI Use:**
+AI was used to understand how to connect my job seeker frontend to my teammate's backend (Node.js, Express, MongoDB) and to write the missing backend route. My teammate had created the job posting creation feature on the job_posting branch, with one published test posting in MongoDB. His routes could create a posting and find one posting by ID, but there was no route to list all postings for job seekers.
+
+**Chat Link or Prompt/Response:**
+No chat link included. I shared my teammate's server.js and job_postings.js files and his instructions, and asked how to pull the job posting data from MongoDB into my job seeker page. I also asked for help using GitHub Desktop to bring the job_posting branch into my branch.
+
+**AI-Suggested Content:**
+* An explanation of how the frontend, backend and MongoDB connect, and why the MongoDB connection string must stay in the backend's .env file and not in the frontend.
+* Steps to merge the job_posting branch into my branch using GitHub Desktop, including how to handle merge conflicts.
+* A new GET /job-postings route added to job_postings.js that returns only published postings (drafts stay hidden), sorted newest first, with optional filters for keyword, location, employment type and workplace.
+* Escaping of special characters in search text so searches like "C++" don't break the database query.
+* Troubleshooting help for CORS (opening the page at 127.0.0.1:5500), "Cannot GET" errors, and running the backend and Live Server at the same time.
+
+**Validation:**
+I ran the backend and opened http://localhost:3000/job-postings in the browser. At first it returned "Cannot GET /job-postings", which confirmed the list route was missing. After adding the route and restarting the server, it returned my teammate's test posting as JSON. I also confirmed that the existing route /job-postings/A-000000001 returned the single posting.
+
+**Decision:**
+**Accepted with modifications.**
+
+I added the route on my own branch only, without changing my teammate's existing create and search-by-ID routes. The change still needs to be confirmed with my teammate before merging into main, since Arda may need the same route.
+
+**Reflection:**
+This helped me understand how routes work, the difference between GET and POST, and how the frontend only talks to the backend while the backend talks to MongoDB. I also learned that the backend had to be extended before the frontend could display a list of postings, and that working on a separate branch avoids overwriting teammates' work.
+
+**Responsible Person:**
+Iphigénie Prud'homme
+-------------------------------------------------------------------------------------------------
+
+**Task ID/Title:** Create the Job Seeker Homepage (Job Search and Job Listing Interface)
+
+**Purpose of AI Use:**
+AI was used to generate the job seeker homepage that displays available job postings with search and filtering, based on the requirements: display available job opportunities, provide search and filtering by keyword, location or category, and allow users to view detailed job descriptions.
+
+**Chat Link or Prompt/Response:**
+No chat link included. I shared the existing CareerConnect style.css, homepage.css and index.html so the page would match the existing design, then asked for changes after testing it in the browser.
+
+**AI-Suggested Content:**
+* seekerhomepage.html, reusing the existing homepage structure (blue nav bar, angled blue hero, features section, dark call-to-action band and footer) and the existing colors and fonts.
+* A search bar for keyword and city, plus category dropdowns for job type and workplace that fill in automatically from the real postings.
+* A posting ID lookup that opens that posting's details page.
+* Posting cards showing the title, posting ID, company, city, tags (workplace, job type, salary), a two-line description preview, the time since posting, and a View details button. The whole card is clickable.
+* A signed-in job seeker nav bar (seeker's first name and Log out) instead of Sign in and Register.
+* Use of textContent instead of innerHTML so posting text can't inject HTML into the page.
+
+**Validation:**
+I opened the page with Live Server and confirmed that my teammate's test posting displayed. While testing I found several problems and asked for fixes: the links pointed to the wrong file names (my files are named seekerhomepage.html and jobdetail.html), the CSS file was not loading so the text ran together, the nav still showed Sign in and Register, and the cards needed to be smaller and clearer. Each fix was tested again in the browser.
+
+**Decision:**
+**Accepted with modifications.**
+
+I asked for several changes after testing: renamed file links, relative paths, styles built into the page, a seeker nav bar, removing the Browse jobs link, and a more compact, clearer card layout.
+
+**Reflection:**
+This helped me see how a page can reuse the existing CareerConnect design while adding new features. Most of the problems I found were file path and naming issues, which showed me how relative paths work with Live Server. The AI generated most of the page code; my role was testing it, finding what didn't work, and directing the changes.
+
+**Responsible Person:**
+Iphigénie Prud'homme
+-------------------------------------------------------------------------------------------------
+
+**Task ID/Title:** Create the Job Details Page
+
+**Purpose of AI Use:**
+AI was used to generate a job details page so job seekers can view the full description of a posting, using the existing GET /job-postings/:postingId backend route.
+
+**Chat Link or Prompt/Response:**
+No chat link included. I asked for a way to click a posting and see its full details, then shared the output from the browser when the formatting was wrong.
+
+**AI-Suggested Content:**
+* jobdetail.html, which reads the posting ID from the page address (for example ?id=A-000000001) and loads that posting from the backend.
+* Sections for the job description, requirements, screening questions, and a How to apply box with the deadline, required and optional documents, and the contact email.
+* A fix so documents are shown correctly as Required or Optional based on the saved values ("required", "optional", "off"), after the AI noticed the original code would have wrongly listed the transcript.
+* Readable labels for saved values (for example "onsite" shown as "On-site" and "full-time" as "Full-time").
+* A Back to all jobs link and a more compact layout.
+
+**Validation:**
+I clicked View details on the test posting and confirmed the details page loaded the correct posting from the backend. At first the link gave a "Cannot GET" error because of the file name, and the formatting was broken because the CSS file wasn't loading; both were fixed and retested.
+
+**Decision:**
+**Accepted with modifications.**
+
+I asked for the file names, layout size and formatting to be changed after testing.
+
+**Reflection:**
+This helped me understand how one page can pass information (the posting ID) to another page through the URL, and how the details page uses a different backend route than the listing page. I also learned to check the actual data from the backend, since the document values were different from what the code first expected.
+
+**Responsible Person:**
+Iphigénie Prud'homme
+----------------------------------------------------------------------
+**Task ID/Title:** Create Acceptance Tests for Sprint 1 and Sprint 2 User Stories
+
+**Purpose of AI Use:**
+AI was used for test planning and documentation. The assignment required at least two acceptance tests for each user story from Sprint 1 and Sprint 2, stored as GitHub issues, labeled, and linked to the corresponding user story and tasks. AI was used to write the acceptance tests for each user story and to write the missing tasks for the Resume Upload and Management user story.
+
+**Chat Link or Prompt/Response:**
+No chat link included. Each user story and its tasks were copied from the team's GitHub repository and provided to AI one at a time. AI was asked to write two acceptance tests for each user story in a plain text format that could be pasted directly into GitHub issues.
+
+**AI-Suggested Content:**
+The AI wrote two acceptance tests for each user story, from US-01 (Create an Account) to US-15 (Resume Upload and Management), for a total of 30 tests. Each test included:
+
+* A title and test ID (for example AT-02.1).
+* The linked user story and related tasks.
+* Labels (`acceptance-test`, the user story number, and the sprint).
+* A description, preconditions, test steps, and expected results.
+* One test covering the successful scenario and one covering invalid input, error messages, or edge cases.
+
+The AI also:
+
+* Used the real success and error messages from the backend code for the registration, job posting, and job search tests.
+* Wrote six tasks for the Resume Upload and Management user story, which did not have tasks yet.
+* Explained how to link acceptance test issues to user stories on GitHub, either by mentioning the issue number or by adding the test as a sub-issue.
+* Pointed out that the Resume Upload story was numbered US-14, the same number as the Withdraw a Job Application story, and suggested renumbering it to US-15.
+
+**Validation:**
+Each acceptance test was compared with its original user story and tasks to make sure every task was covered by at least one test and that the tests did not add requirements that were not in the story. The AI also identified features that would currently fail their tests, which were checked against the project code:
+
+* Registration does not have a role field (job seeker or recruiter) or a company field yet (US-01, US-06).
+* The job seeker pages do not have a deadline filter or expired labels yet (US-03).
+* The backend can only edit draft job postings, not published ones (US-11).
+
+**Decision:**
+**Accepted with modifications.**
+
+The AI-generated tests were used as a starting point. The format was changed several times until it could be pasted directly into GitHub issues, the number of tests was limited to two per user story, and the issue numbers, labels, and sprint numbers were adjusted to match the team's repository.
+
+**Reflection:**
+This interaction helped me understand what makes a good acceptance test: clear preconditions, specific steps, and expected results that can be checked, covering both successful and unsuccessful cases. Writing tests for every user story also helped the team see which features are not finished yet or do not fully match their user stories. The user stories in GitHub remained the source of truth, while AI was used to turn them into consistent, testable acceptance criteria.
+
+**Responsible Person:**
+Iphigénie Prud'homme
+----------------------------------------------------------------------
+**Task ID/Title:** Set Up the Continuous Integration Pipeline
+
+**Purpose of AI Use:**
+AI was used to understand what a Continuous Integration (CI) pipeline is and to create one for the CareerConnect repository. The Sprint 2 guidelines required a CI pipeline to be set up and demonstrated in the repository. AI was used to write the GitHub Actions workflow file and a set of automated tests for the pipeline to run.
+
+**Chat Link or Prompt/Response:**
+No chat link included. AI was asked what "Set up and demonstrate a Continuous Integration pipeline in the repository" means, and then asked to set up the pipeline. AI was also asked how to create a separate branch for the CI work and where the CI files needed to be placed in the project.
+
+**AI-Suggested Content:**
+The AI explained that CI means GitHub automatically checks the code every time someone pushes or opens a pull request, and that this is done with GitHub Actions. The AI then created:
+
+* A workflow file (`.github/workflows/ci.yml`) that runs on every push and pull request. It installs the backend dependencies, checks every backend JavaScript file for syntax errors, and runs the automated tests.
+* A test file (`backend/tests/job_postings.test.js`) with 5 automated tests:
+  * The route to create job postings exists (POST /job-postings).
+  * The route to list job postings for job seekers exists (GET /job-postings).
+  * The route to open one posting by its ID exists (GET /job-postings/:postingId).
+  * The list route is defined before the posting ID route, so both work correctly.
+  * The job seeker homepage and job details page exist and call the job postings API.
+
+The tests were designed to run without connecting to MongoDB, so the pipeline does not need the `.env` file and no database password is stored on GitHub.
+
+The AI also explained how to create a `ci-pipeline` branch in GitHub Desktop, where the `.github/workflows` and `backend/tests` folders go in the project, and how to demonstrate the pipeline by making a test fail on purpose and then fixing it.
+
+**Validation:**
+The AI ran the syntax check and the 5 tests on a copy of the project before providing the files, and all 5 tests passed. I added the files to the `ci-pipeline` branch, ran the tests locally with `node --test` to confirm they passed, and pushed the branch. I then checked the Actions tab and the pull request page on GitHub to confirm that the pipeline ran automatically and passed.
+
+**Decision:**
+**Accepted with modifications.**
+
+The AI-generated workflow and tests were used as the base of the CI pipeline. The work was kept on a separate `ci-pipeline` branch and merged into main through a pull request after the team was informed, since only one CI configuration is needed for the whole repository.
+
+**Reflection:**
+This interaction helped me understand how CI works: instead of testing by hand, the repository automatically checks every change and shows a green check or a red X. I also learned that automated tests should not depend on private information like the database password, which is why the tests check the routes and pages without connecting to MongoDB. The pipeline can now be extended with more tests as new features are added.
+
+**Responsible Person:**
+Iphigénie Prud'homme
