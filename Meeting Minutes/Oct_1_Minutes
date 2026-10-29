@@ -10,7 +10,8 @@ Confirm everyone is able to connect to database
 Discussion
 Assign owners for profile/resume, job search, applications, recruiter dashboard
 Discuss whether job seekers and recruiters should register separately or share one account. Iphi suggested one registration for both, then redirecting users to a different page based on account type.
-
+Created homepage.css
+Discuss wether job postings should link out to the company’s own application site -> No.
 Decisions
 Alice :
 1. User Profile and Resume Management
@@ -34,5 +35,6 @@ Arda and Amine :
 4. Recruiter Dashboard and Posting Management (start in Sprint 2, complete in Sprint 3)
 o Allow recruiters to create and manage job postings.
 o Display applications received for a posting. 
-Action items
-User Profile and Resume Management, Job Search and Job Listing Interface, Job Application Submission and Tracking, Recruiter Dashboard and Posting Management
+
+
+
