@@ -4,18 +4,18 @@ Type: Weekly team meeting
 Present: All
 
 Suggested agenda
-Check progress on job posting backend
+Discuss progress
+Everyone's work must connect to DB.
 
 Discussion
-Amine finished the job posting backend:
-
+Finished implementing the job posting backend:
 Created a Counter.js model that tracks how many postings have been created and is linked to each job posting ID.
-Created a job_posting.js model with the posting attributes (company name, job title, etc.), including a “draft” status so recruiters can save a posting and publish it later.
-Created job_postings.js, which uses Express.js to save posting data to MongoDB.
+Create a “draft” job posting status so recruiters can save a posting and publish it later.
 Connect create job posting page to MongoDB and added sample postings in the database.
-
-Progress
 Create job posting is linked to MongoDB (job_posting branch).
 Merge job_posting into main once the small fixes are done.
 Clean up test job postings before the final demo.
-Resume upload draft is completed.
+
+Resume upload & profile management page is complete and linked to DB.
+Will implement a pop-up for when the user clicks Save changes and 
+make the delete resume button smaller and red.  
