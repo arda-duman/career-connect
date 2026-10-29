@@ -1,1 +1,14 @@
+Meeting Minutes — October 15, 2026
 
+Type: Weekly team meeting
+Present: All
+
+Suggested agenda
+Progress check on job postings
+Backend for saving job postings
+
+Discussion
+Continue progress on saving the job postings to the back end, since the job listing page depends on it. 
+
+Decisions
+Backend for saving job postings in MongoDB is needed before the seeker job listing page can show real data.
