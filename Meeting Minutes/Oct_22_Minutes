@@ -17,4 +17,6 @@ Progress
 Create job posting is linked to MongoDB (job_posting branch).
 Merge job_posting into main once the small fixes are done.
 Clean up test job postings before the final demo.
-Resume upload draft is completed.
+Resume upload & profile management page is complete and linked to DB.
+Will implement a pop-up for when the user clicks Save changes and 
+make the delete resume button smaller and red.  
