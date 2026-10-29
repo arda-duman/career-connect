@@ -11,8 +11,6 @@ Finished implementing the job posting backend:
 Created a Counter.js model that tracks how many postings have been created and is linked to each job posting ID.
 Create a “draft” job posting status so recruiters can save a posting and publish it later.
 Connect create job posting page to MongoDB and added sample postings in the database.
-
-Progress
 Create job posting is linked to MongoDB (job_posting branch).
 Merge job_posting into main once the small fixes are done.
 Clean up test job postings before the final demo.
