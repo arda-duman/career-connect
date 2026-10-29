@@ -8,7 +8,8 @@ Progress check on job postings
 Backend for saving job postings
 
 Discussion
-Continue progress on saving the job postings to the back end, since the job listing page depends on it. 
+Continue progress on saving the job postings to the back end, since the job listing page depends on it. \
+User profile page is done, even if the style needs a little fixing.
 
 Decisions
 Backend for saving job postings in MongoDB is needed before the seeker job listing page can show real data.
