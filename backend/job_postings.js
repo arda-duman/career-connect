@@ -131,7 +131,7 @@ router.get("/", async (req, res) => {
 // ===== END OF ADDED PART =====
 // GET /job-postings/A-000000001
 // Finds a published posting by its ID (for the search feature).
-router.get("/:postingId", async (req, res) => {
+router.get("/all", async (req, res) => {
   try {
     const postingId = req.params.postingId.trim().toUpperCase();
     const posting = await JobPosting.findOne({ postingId, status: "published" });
