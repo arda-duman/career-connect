@@ -169,16 +169,14 @@
           },
           body: JSON.stringify(data)
         });
-
-        if (!response.ok) {
-          throw new Error(
-            `Registration request failed (${response.status}).`
-          );
-        }
-
+        // Read the server's reply first, even if it's an error
         const result = await response.json();
-
         message.textContent = result.message;
+
+        // Clear the form only if the account was created
+        if (response.ok) {
+          form.reset();
+        }
       } catch (error) {
         message.textContent =
           "Could not submit the form. Check that the backend is running.";

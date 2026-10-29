@@ -11,6 +11,7 @@ require("dotenv").config({
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
+const resumeRoutes = require("./resumeUpload");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -249,6 +250,57 @@ app.patch("/applications/:id/status", async (req, res) => {
     res.status(500).json({ message: "Could not update the status." });
   }
 });
+
+// Get a user's profile (without the password or the resume file itself)
+app.get("/profile/:id", async (req, res) => {
+    try {
+        const user = await User.findById(req.params.id).select("-password -resume.data");
+        res.json({ user });
+    } catch (error) {
+        res.status(500).json({ message: "Could not load the profile." });
+    }
+});
+
+// Save a user's profile
+app.put("/profile/:id", async (req, res) => {
+    try {
+        const profile = req.body || {};
+        delete profile.password; // the password can't be changed from this page
+
+        // First name, last name and email are mandatory
+        const { first_name, last_name, email } = profile;
+
+        if (
+            typeof first_name !== "string" || !first_name.trim() ||
+            typeof last_name !== "string" || !last_name.trim() ||
+            typeof email !== "string" || !email.trim()
+        ) {
+            return res.status(400).json({
+                message: "First name, last name and email are required."
+            });
+        }
+
+        profile.first_name = first_name.trim();
+        profile.last_name = last_name.trim();
+        profile.email = email.trim().toLowerCase(); // same format as sign-up and login
+
+        // "Java, HTML" -> ["Java", "HTML"]
+        profile.skills = (profile.skills || "")
+            .split(",")
+            .map((skill) => skill.trim())
+            .filter((skill) => skill !== "");
+
+        const user = await User.findByIdAndUpdate(req.params.id, profile, { returnDocument: "after" })
+            .select("-password -resume.data");
+
+        res.json({ message: "Profile saved!", user });
+    } catch (error) {
+        res.status(500).json({ message: "Could not save the profile." });
+    }
+});
+
+// Resume routes (upload, delete, open) are in resumeUpload.js
+app.use("/profile", resumeRoutes);
 
 // Connect to MongoDB before starting Express
 async function startServer() {
