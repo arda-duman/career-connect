@@ -1,0 +1,337 @@
+/* --- recruiter page styles --- */
+
+body.recruiter-page {
+  min-height: 100vh;
+  background: var(--paper);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+
+/* --- header/nav --- */
+.app-header {
+  background: var(--paper);
+  border-bottom: 2px solid var(--ink);
+}
+
+.app-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 18px 24px;
+}
+
+.app-logo {
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 700;
+  font-size: 1.4rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.app-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 22px;
+}
+
+.app-link {
+  padding: 4px 0;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+.app-link:hover { color: var(--cobalt); }
+
+/* underline under current page */
+.app-link[aria-current="page"] { border-bottom-color: var(--cobalt); }
+
+/* grey sign out button */
+.app-link-muted { color: var(--muted); }
+
+/* blue post a job button */
+.btn-post {
+  display: inline-block;
+  padding: 10px 20px;
+  font-family: var(--display);
+  font-weight: 700;
+  color: #fff;
+  background: var(--cobalt);
+  text-decoration: none;
+}
+.btn-post:hover { background: var(--deep); }
+
+
+/* --- dashboard/page --- */
+.dash {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 48px 24px 72px;
+}
+
+/* small line above title */
+.eyebrow {
+  margin: 0 0 6px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.dash h1 {
+  margin: 0 0 32px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(2rem, 4.5vw, 2.8rem);
+  line-height: 1.05;
+}
+
+
+/* --- SUMMARY TILES --- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  max-width: 560px;
+  margin: 0 0 40px;
+}
+
+.stat {
+  padding: 20px 22px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--cobalt);
+}
+
+.stat-value {
+  margin: 0;
+  font-family: var(--body);
+  font-weight: 600;
+  font-size: 2rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+  margin: 8px 0 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+
+/* --- different statuses --- */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 24px;
+}
+
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--ink);
+  cursor: pointer;
+}
+.filter:hover { border-color: var(--cobalt); }
+
+/* selected filter (blue highlight) */
+.filter[aria-pressed="true"] {
+  color: #fff;
+  background: var(--cobalt);
+  border-color: var(--cobalt);
+}
+
+.count {
+  min-width: 1.7em;
+  padding: 0 6px;
+  font-size: 0.82rem;
+  text-align: center;
+  color: var(--ink);
+  background: var(--paper);
+}
+.filter[aria-pressed="true"] .count {
+  color: var(--cobalt);
+  background: #fff;
+}
+
+
+/* --- posting templates --- */
+.postings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* left side: text, right side: buttons */
+.posting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px 28px;
+  padding: 20px 22px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-left: 8px solid var(--cobalt);
+}
+.posting-draft { border-left-color: var(--sun); }
+.posting-closed {
+  background: #fafaf7;
+  border-left-color: var(--muted);
+}
+
+.posting-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-bottom: 8px;
+}
+
+.badge {
+  padding: 2px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 2px solid transparent;
+}
+.badge-published { color: #fff; background: var(--cobalt); }
+.badge-draft { color: var(--ink); background: var(--sun); }
+.badge-closed { color: var(--muted); border-color: var(--muted); }
+
+
+.posting-id {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.posting-id-none {
+  font-family: var(--body);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.posting-title {
+  margin: 0 0 2px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.posting-meta {
+  margin: 0 0 14px;
+  color: var(--muted);
+}
+
+/* applicants, deadline, posted/last edited (side by side) */
+.posting-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin: 0;
+}
+.posting-facts dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.posting-facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+
+/* --- template buttons --- */
+.posting-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 170px;
+}
+
+.action-btn {
+  display: inline-block;
+  padding: 9px 16px;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--ink);
+  cursor: pointer;
+}
+.action-btn:hover {
+  color: #fff;
+  background: var(--cobalt);
+  border-color: var(--cobalt);
+}
+
+/* close posting red hover */
+.action-btn-danger:hover {
+  background: var(--error);
+  border-color: var(--error);
+}
+
+.action-btn:disabled,
+.action-btn:disabled:hover {
+  color: var(--ink);
+  background: #fff;
+  border-color: var(--ink);
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+
+/* small screens/phones */
+/* buttons go under text */
+@media (max-width: 720px) {
+  .posting { grid-template-columns: 1fr; }
+
+  .posting-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .action-btn { flex: 1 1 auto; }
+}
+
+/* phones */
+@media (max-width: 480px) {
+  .app-nav { padding: 14px 16px; }
+  .app-logo { font-size: 1.15rem; }
+  .btn-post { padding: 8px 14px; }
+
+  .dash { padding: 32px 16px 56px; }
+  .posting { padding: 16px; }
+
+  .stats { gap: 12px; margin-bottom: 32px; }
+  .stat { padding: 14px 12px; box-shadow: 4px 4px 0 var(--cobalt); }
+  .stat-value { font-size: 1.7rem; }
+  .stat-label { font-size: 0.8rem; }
+}
