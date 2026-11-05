@@ -89,6 +89,7 @@ sessionStorage.setItem("currentUser", JSON.stringify(result.user));
 
 // Both pages are in pages/auth.
 // Go back to the applications page if that's where the user came from.
+
 const next = new URLSearchParams(window.location.search).get("next");
 window.location.href = next && next.startsWith("jobs/") ? next : "../seekerhomepage.html";
         } catch (error) {
@@ -96,7 +97,9 @@ window.location.href = next && next.startsWith("jobs/") ? next : "../seekerhomep
         } finally {
             button.disabled = false;
         }
+        
     });
+    
 </script>
 </body>
 
