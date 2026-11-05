@@ -27,8 +27,7 @@ const userSchema = new mongoose.Schema({
     resume: {
         file_name: String,
         content_type: String,
-        data: Buffer,
-        uploaded_at: Date
+        data: Buffer
     }
 });
 
