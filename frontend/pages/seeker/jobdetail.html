@@ -8,10 +8,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Archivo:wght@400;500;600&display=swap"
-     rel="stylesheet">
+     rel="stylesheet" href="/frontend/css/style.css">
 
-    <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="/frontend/css/style.css">
+    <link rel="stylesheet" href="/frontend/css/components.css">
     <!-- Job page styles are built in here, so no extra CSS file is needed -->
     <style>
         /* --- JOB SEEKER PAGE ---
@@ -398,7 +398,7 @@
 
                 // Apply button -> apply form on applications.html
         const applyBtn = el("a", "Apply now", "btn");
-        applyBtn.href = "auth/jobs/applications.html?job=" + encodeURIComponent(job.postingId);
+        applyBtn.href = "/frontend/pages/auth/jobs/applications.html?job=" + encodeURIComponent(job.postingId);
         applyBtn.style.display = "inline-block";
         applyBtn.style.marginTop = "12px";
         apply.appendChild(applyBtn);

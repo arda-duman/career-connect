@@ -1,33 +1,59 @@
 <!DOCTYPE html>
-  <html lang="en">
+<html lang="en">
 
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Sign in</title>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
-  
+
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/components.css">
 
-  
+  <style>
+    /* "Stay signed in" checkbox.
+       The resets stop the site's general input styles from turning it into a big text box. */
+    .stay-signed-in {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 4px 0 18px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+    }
 
-  </head>
+    .stay-signed-in input[type="checkbox"] {
+      appearance: auto;
+      -webkit-appearance: checkbox;
+      flex: 0 0 auto;
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      padding: 0;
+      border: none;
+      box-shadow: none;
+      accent-color: var(--cobalt);
+      cursor: pointer;
+    }
+  </style>
+</head>
 
-  <body>
+<body>
 
- <header class="header">
-  <nav class="nav">
-    <a class="logo" href="/index.html">Career Connect</a>
-    <div class="nav-links">
-      <a class="login" href="/frontend/pages/auth/login.html" aria-current="page">Sign in</a>
-      <a class="btn" href="/frontend/pages/auth/registration.html">Register</a>
-    </div>
-  </nav>
-</header>
+  <header class="header">
+    <nav class="nav">
+      <a class="logo" href="/index.html">Career Connect</a>
+      <div class="nav-links">
+        <a class="login" href="/frontend/pages/auth/login.html" aria-current="page">Sign in</a>
+        <a class="btn" href="/frontend/pages/auth/registration.html">Register</a>
+      </div>
+    </nav>
+  </header>
 
   <main class="page page-narrow">
     <h1>Sign in</h1>
@@ -43,6 +69,11 @@
         <input type="password" id="password" name="password" placeholder=" " autocomplete="current-password" required>
       </div>
 
+      <label class="stay-signed-in">
+        <input type="checkbox" id="remember" name="remember">
+        Stay signed in
+      </label>
+
       <button type="submit">Sign in</button>
     </form>
 
@@ -53,6 +84,8 @@
   </main>
 
   <script>
+    const HOME_PAGE = "../seeker/seekerhomepage.html";
+
     const form = document.querySelector("form");
     const button = form.querySelector('button[type="submit"]');
 
@@ -60,44 +93,65 @@
     message.setAttribute("role", "status");
     form.appendChild(message);
 
+    // Where to go after signing in: back to the applications page
+    // if that's where the user came from, otherwise the homepage.
+    function nextPage() {
+      const next = new URLSearchParams(window.location.search).get("next");
+      return next && next.startsWith("jobs/") ? next : HOME_PAGE;
+    }
+
+    // Already signed in with "Stay signed in"? Skip the form.
+    try {
+      const savedUser = JSON.parse(localStorage.getItem("user"));
+      if (savedUser) window.location.replace(nextPage());
+    } catch (error) {
+      localStorage.removeItem("user");
+    }
+
     form.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        button.disabled = true;
-        message.textContent = "Checking your account...";
+      event.preventDefault();
+      button.disabled = true;
+      message.textContent = "Checking your account...";
 
-        try {
-            const response = await fetch("http://localhost:3000/login", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    email: document.querySelector("#email").value.trim(),
-                    password: document.querySelector("#password").value
-                })
-            });
+      try {
+        const response = await fetch("http://localhost:3000/login", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            email: document.querySelector("#email").value.trim(),
+            password: document.querySelector("#password").value
+          })
+        });
 
-            const result = await response.json();
+        const result = await response.json();
 
-if (!response.ok) {
-    message.textContent = result.message;
-    return;
-}
-
-// Keep the user details returned by the backend for this tab.
-sessionStorage.setItem("currentUser", JSON.stringify(result.user));
-
-// Both pages are in pages/auth.
-// Go back to the applications page if that's where the user came from.
-const next = new URLSearchParams(window.location.search).get("next");
-window.location.href = next && next.startsWith("jobs/") ? next : "../seekerhomepage.html";
-        } catch (error) {
-            message.textContent = "Could not reach the server. Check that the backend is running.";
-        } finally {
-            button.disabled = false;
+        if (!response.ok) {
+          message.textContent = result.message;
+          return;
         }
+
+        // Clear any old saved login first
+        localStorage.removeItem("user");
+        sessionStorage.removeItem("currentUser");
+
+        if (document.querySelector("#remember").checked) {
+          // Stay signed in: kept even after the browser is closed
+          localStorage.setItem("user", JSON.stringify(result.user));
+        } else {
+          // Normal: forgotten when the browser is closed
+          sessionStorage.setItem("currentUser", JSON.stringify(result.user));
+        }
+
+        window.location.href = nextPage();
+      } catch (error) {
+        message.textContent = "Could not reach the server. Check that the backend is running.";
+      } finally {
+        button.disabled = false;
+      }
     });
-</script>
+  </script>
 </body>
 
-  </html>
+</html>
