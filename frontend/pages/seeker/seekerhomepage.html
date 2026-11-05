@@ -98,10 +98,13 @@
           height: 58px;
         }
 
+        /* Same font as the logo on the rest of the site (style.css .logo) */
         .cc-logo {
-          font-family: var(--c-head);
-          font-size: 1.25rem;
-          font-weight: 800;
+          font-family: Arial, Helvetica, sans-serif;
+          font-size: 1.35rem;
+          font-weight: 700;
+          line-height: 1.2;
+          white-space: nowrap;
           color: var(--c-blue);
           text-decoration: none;
         }
@@ -178,7 +181,7 @@
           margin: -32px auto 10px;
           font-family: var(--c-head);
           font-size: 1.6rem;
-          font-weight: 800;
+          font-weight: 700;
           color: var(--c-ink);
           background: var(--c-sun);
           border: 3px solid var(--c-card);
@@ -191,6 +194,7 @@
           font-size: 1.1rem;
           font-weight: 700;
           line-height: 1.3;
+          overflow-wrap: anywhere;
         }
 
         .cc-role {
@@ -562,6 +566,276 @@
         }
 
 
+        /* ---------- JOB POSTINGS: ONE CARD EACH ---------- */
+        .job-results-head {
+          display: flex;
+          align-items: baseline;
+          justify-content: space-between;
+          gap: 12px;
+          margin: 6px 2px 2px;
+        }
+
+        .job-results-head h2 {
+          margin: 0;
+          font-family: var(--c-head);
+          font-size: 1.15rem;
+          font-weight: 700;
+        }
+
+        .job-results-head .cc-count { margin: 0; }
+
+        .job-cards {
+          display: grid;
+          gap: 12px;
+          margin: 0;
+          padding: 0;
+          list-style: none;
+        }
+
+        .job-card {
+          position: relative;
+          display: grid;
+          gap: 12px;
+          padding: 20px 22px;
+          background: var(--c-card);
+          border: 1px solid var(--c-line);
+          border-left: 5px solid var(--c-blue);
+          border-radius: var(--r);
+          transition: box-shadow 0.15s, border-color 0.15s, transform 0.15s;
+        }
+
+        .job-card:hover {
+          border-color: #c9c8c1;
+          border-left-color: var(--c-blue);
+          box-shadow: 0 6px 18px rgba(21, 23, 42, 0.08);
+          transform: translateY(-1px);
+        }
+
+        /* Outline only for keyboard users, not after a mouse click */
+        .job-card:has(:focus-visible) { outline: 2px solid var(--c-blue); outline-offset: 2px; }
+
+        /* Top: title + company on the left, "new" / posted on the right */
+        .job-top {
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 16px;
+        }
+
+        .job-title {
+          margin: 0;
+          font-family: var(--c-head);
+          font-size: 1.15rem;
+          font-weight: 700;
+          line-height: 1.25;
+        }
+
+        .job-title a {
+          color: var(--c-ink);
+          text-decoration: none;
+        }
+
+        /* Makes the whole card clickable */
+        .job-title a::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          border-radius: var(--r);
+        }
+
+        .job-title a:focus-visible { outline: none; }
+        .job-card:hover .job-title a { color: var(--c-blue); }
+
+        .job-company {
+          margin: 3px 0 0;
+          font-size: 0.98rem;
+          font-weight: 600;
+          color: var(--c-blue);
+        }
+
+        .job-posted {
+          flex-shrink: 0;
+          font-size: 0.82rem;
+          color: var(--c-muted);
+          white-space: nowrap;
+        }
+
+        .job-new {
+          display: inline-block;
+          margin-right: 6px;
+          padding: 1px 8px;
+          font-size: 0.72rem;
+          font-weight: 700;
+          color: var(--c-ink);
+          background: var(--c-sun);
+          border-radius: 999px;
+        }
+
+        /* Key facts with icons */
+        .job-facts {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px 18px;
+          margin: 0;
+          padding: 0;
+          list-style: none;
+          font-size: 0.9rem;
+        }
+
+        .job-fact {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          color: var(--c-ink);
+        }
+
+        .job-fact svg { flex-shrink: 0; color: var(--c-muted); }
+
+        .job-fact.is-pay { font-weight: 600; }
+        .job-fact.is-pay svg { color: var(--c-blue); }
+
+        .job-fact.is-deadline { color: #8a5a00; }
+        .job-fact.is-deadline svg { color: #8a5a00; }
+
+        .job-desc {
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
+          margin: 0;
+          font-size: 0.93rem;
+          line-height: 1.55;
+          color: var(--c-muted);
+        }
+
+        /* Bottom: posting ID + "View details" */
+        .job-bottom {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          padding-top: 12px;
+          border-top: 1px solid var(--c-line);
+        }
+
+        .job-id {
+          font-size: 0.78rem;
+          color: var(--c-muted);
+        }
+
+        .job-cta {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 7px 16px;
+          font-size: 0.88rem;
+          font-weight: 700;
+          color: #fff;
+          background: var(--c-blue);
+          border-radius: 999px;
+          transition: background 0.15s;
+        }
+
+        .job-card:hover .job-cta { background: var(--c-deep); }
+
+        .job-cards .cc-empty {
+          background: var(--c-card);
+          border: 1px solid var(--c-line);
+          border-radius: var(--r);
+        }
+
+        @media (max-width: 600px) {
+          .job-card { padding: 16px; gap: 10px; }
+          .job-top { flex-direction: column; gap: 4px; }
+          .job-facts { gap: 6px 14px; font-size: 0.86rem; }
+        }
+
+
+        /* ---------- MY APPLICATIONS: ONE CARD EACH ---------- */
+
+        /* Left edge colour follows the status */
+        .app-card[data-status="Under Review"] { border-left-color: #e0a100; }
+        .app-card[data-status="Interview"]    { border-left-color: var(--c-blue); }
+        .app-card[data-status="Offered"]      { border-left-color: #2e9a52; }
+        .app-card[data-status="Rejected"]     { border-left-color: var(--c-error); }
+        .app-card[data-status="Under Review"]:hover { border-left-color: #e0a100; }
+        .app-card[data-status="Offered"]:hover      { border-left-color: #2e9a52; }
+        .app-card[data-status="Rejected"]:hover     { border-left-color: var(--c-error); }
+
+        /* Cards whose job was removed can't be clicked, so they don't lift */
+        .app-card:not(.is-link):hover {
+          box-shadow: none;
+          transform: none;
+        }
+
+        .app-card .cc-badge {
+          padding: 4px 12px;
+          font-size: 0.8rem;
+        }
+
+        .app-latest {
+          margin: 0;
+          padding: 10px 12px;
+          font-size: 0.9rem;
+          color: var(--c-ink);
+          background: var(--c-hover);
+          border-radius: 6px;
+        }
+
+        .app-latest strong { font-weight: 700; }
+
+        /* Sits above the clickable card so it can still be opened */
+        .app-history {
+          position: relative;
+          z-index: 1;
+          font-size: 0.88rem;
+        }
+
+        .app-history summary {
+          width: fit-content;
+          font-weight: 600;
+          color: var(--c-blue);
+          cursor: pointer;
+        }
+
+        .app-history summary:hover { text-decoration: underline; }
+
+        .app-history ol {
+          margin: 10px 0 0;
+          padding: 0 0 0 18px;
+          border-left: 2px solid var(--c-line);
+          list-style: none;
+        }
+
+        .app-history li {
+          position: relative;
+          margin: 0 0 10px;
+        }
+
+        /* Dot on the timeline line */
+        .app-history li::before {
+          content: "";
+          position: absolute;
+          top: 7px;
+          left: -24px;
+          width: 10px;
+          height: 10px;
+          background: var(--c-card);
+          border: 2px solid var(--c-blue);
+          border-radius: 50%;
+        }
+
+        .app-history li:last-child::before { background: var(--c-blue); }
+
+        .app-step-status { font-weight: 600; }
+        .app-step-date { color: var(--c-muted); }
+
+        .app-step-note {
+          margin: 2px 0 0;
+          color: var(--c-muted);
+        }
+
+
         /* ---------- APPLICATION STATUS ---------- */
         .cc-badge {
           flex-shrink: 0;
@@ -598,29 +872,68 @@
 
 
         /* ---------- SMALLER SCREENS ---------- */
+        /* Smaller screens: postings come first.
+           Order: tabs → compact search + filters → postings → posting ID box at the bottom.
+           The profile card is hidden (the name is already in the header). */
         @media (max-width: 860px) {
-          .cc-layout { grid-template-columns: 1fr; }
-          .cc-side { position: static; }
-          .cc-tabs { flex-direction: row; padding: 0; border-top: 1px solid var(--c-line); }
+          .cc-layout {
+            grid-template-columns: 1fr;
+            gap: 10px;
+            padding-top: 12px;
+          }
+
+          /* Let the side cards join the main column so they can be reordered */
+          .cc-side { display: contents; }
+          .cc-side > .cc-card:first-child { order: 1; }
+          .cc-main { order: 2; gap: 10px; }
+          .cc-id-card { order: 3; }
+
+          .cc-banner,
+          .cc-profile { display: none; }
+
+          .cc-tabs { flex-direction: row; padding: 0; }
           .cc-tab, .cc-tab:hover, .cc-tab:focus, .cc-tab:active {
             justify-content: center;
             border-left: none;
             border-bottom: 3px solid transparent;
           }
           .cc-tab[aria-selected="true"] { border-bottom-color: var(--c-blue); }
-          .cc-id-card { display: none; }
+
+          /* Compact search card: no big title, just the bar and pills */
+          .cc-search-card { padding: 12px 14px; }
+          .cc-search-card h1,
+          .cc-sub { display: none; }
+          .cc-filters { margin-top: 10px; }
+
+          .cc-results-head { padding: 12px 16px 10px; }
+
+          /* Posting ID box: input and button side by side */
+          .cc-id-card { padding: 12px 14px; }
+          .cc-id-form { grid-template-columns: 1fr auto; }
         }
 
         @media (max-width: 600px) {
-          .cc-wrap { padding: 0 12px; }
-          .cc-user-name { display: none; }
-          .cc-search { flex-direction: column; }
-          .cc-search-input + .cc-search-input { border-left: none; border-top: 2px solid var(--c-ink); }
-          .cc-search-btn, .cc-search-btn:hover, .cc-search-btn:focus, .cc-search-btn:active {
-            padding: 12px;
-            border-left: none;
-            border-top: 2px solid var(--c-ink);
+          .cc-wrap { padding: 0 10px; }
+
+          /* Smaller, lighter logo so it doesn't look stretched on phones */
+          .cc-header-inner { height: 52px; gap: 10px; }
+          .cc-logo { font-size: 1.15rem; }
+          .cc-user { gap: 10px; }
+          .cc-user-name {
+            max-width: 110px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
           }
+          .cc-logout { padding: 5px 12px; font-size: 0.85rem; }
+
+          .cc-tab, .cc-tab:hover, .cc-tab:focus, .cc-tab:active { font-size: 0.85rem; padding: 10px 8px; }
+          .cc-tab svg { display: none; }
+
+          /* Search stays one row: box + small button */
+          .cc-search-input, .cc-search-input:focus { padding: 10px 12px; font-size: 0.95rem; }
+          .cc-search-btn, .cc-search-btn:hover, .cc-search-btn:focus, .cc-search-btn:active { padding: 0 14px; }
+
           .cc-item { padding: 14px 16px; }
         }
     </style>
@@ -633,7 +946,7 @@
             <a class="cc-logo" href="seekerhomepage.html">Career Connect</a>
             <div class="cc-user">
                 <span class="cc-user-name" id="user-name"></span>
-                <a class="cc-logout" href="/frontend/pages/auth/login.html" id="logout">Log out</a>
+                <a class="cc-logout" href="auth/login.html" id="logout">Log out</a>
             </div>
         </div>
     </header>
@@ -707,23 +1020,25 @@
                     </div>
                 </section>
 
-                <section class="cc-card">
-                    <div class="cc-results-head">
+                <!-- Each posting is its own card -->
+                <section class="job-results">
+                    <div class="job-results-head">
                         <h2>Current job postings</h2>
                         <p id="status" class="cc-count" aria-live="polite"></p>
                     </div>
-                    <ul id="job-list" class="cc-list is-clickable"></ul>
+                    <ul id="job-list" class="job-cards"></ul>
                 </section>
             </div>
 
             <!-- TAB 2: MY APPLICATIONS -->
             <div id="panel-apps" class="cc-main" role="tabpanel" aria-labelledby="tab-apps" hidden>
-                <section class="cc-card">
-                    <div class="cc-results-head">
+                <!-- Each application is its own card -->
+                <section class="job-results">
+                    <div class="job-results-head">
                         <h2>My applications</h2>
                         <p id="apps-status" class="cc-count" aria-live="polite"></p>
                     </div>
-                    <ul id="apps-list" class="cc-list"></ul>
+                    <ul id="apps-list" class="job-cards"></ul>
                 </section>
             </div>
         </main>
@@ -849,43 +1164,105 @@
 
     // ---------- JOB POSTINGS ----------
 
-    // One job posting = one row. Clicking it opens the job details page.
+    // "2026-11-02T..." -> "Nov 2, 2026"
+    function formatDate(date) {
+        if (!date) return null;
+        return new Date(date).toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" });
+    }
+
+    // Small line icons used on the job cards (fixed shapes, no user text inside)
+    const ICONS = {
+        location: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+        workplace: '<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-5h6v5"/>',
+        type: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        pay: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
+        deadline: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+        arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>'
+    };
+
+    function icon(name, size = 16) {
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("width", size);
+        svg.setAttribute("height", size);
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "currentColor");
+        svg.setAttribute("stroke-width", "2");
+        svg.setAttribute("stroke-linecap", "round");
+        svg.setAttribute("stroke-linejoin", "round");
+        svg.setAttribute("aria-hidden", "true");
+        svg.innerHTML = ICONS[name];
+        return svg;
+    }
+
+    // One fact on a card: icon + text (e.g. pin + "Montreal")
+    function fact(iconName, text, extraClass) {
+        const item = el("li", null, "job-fact" + (extraClass ? " " + extraClass : ""));
+        item.appendChild(icon(iconName));
+        item.appendChild(el("span", text));
+        return item;
+    }
+
+    // One job posting = one card. Clicking it opens the job details page.
+    //
+    //   Junior Web Developer                    [NEW] 3 days ago
+    //   Northwind Labs
+    //   📍 Montreal   🏢 Hybrid   🕒 Full-time   💵 $55,000 - $65,000 / year   📅 Apply by Nov 30
+    //   Build and maintain web pages for clients using HTML, CSS...
+    //   ─────────────────────────────────────────────────────────
+    //   ID A-000000001                                [View details →]
     function makeJobItem(job) {
-        const item = el("li", null, "cc-item");
+        const card = el("li", null, "job-card");
         const detailUrl = DETAIL_PAGE + "?id=" + encodeURIComponent(job.postingId || "");
 
-        const body = el("div", null, "cc-item-body");
-
-        // Title (links to details)
-        const title = el("h3", null, "cc-item-title");
+        // Top: title + company, posted date on the right
+        const top = el("div", null, "job-top");
+        const titleBox = el("div");
+        const title = el("h3", null, "job-title");
         const link = el("a", job.title);
         link.href = detailUrl;
         title.appendChild(link);
-        body.appendChild(title);
+        titleBox.appendChild(title);
+        if (job.company) titleBox.appendChild(el("p", job.company, "job-company"));
+        top.appendChild(titleBox);
 
-        // Company, then location (workplace)
-        body.appendChild(el("p", job.company, "cc-item-company"));
-        const where = [job.location, prettyLabel(job.workplace) ? "(" + prettyLabel(job.workplace) + ")" : null]
-            .filter(Boolean).join(" ");
-        if (where) body.appendChild(el("p", where, "cc-item-loc"));
-
-        // Tags: salary, job type
-        const tagValues = [formatSalary(job.salary), prettyLabel(job.employmentType)].filter(Boolean);
-        if (tagValues.length) {
-            const tags = el("div", null, "cc-tags");
-            tagValues.forEach(text => tags.appendChild(el("span", text, "cc-tag")));
-            body.appendChild(tags);
+        const posted = formatPosted(job.createdAt);
+        if (posted) {
+            const postedBox = el("span", null, "job-posted");
+            const days = (Date.now() - new Date(job.createdAt)) / 86400000;
+            if (days < 7) postedBox.appendChild(el("span", "New", "job-new"));
+            postedBox.appendChild(document.createTextNode(posted.replace("Posted ", "")));
+            postedBox.title = formatDate(job.createdAt);
+            top.appendChild(postedBox);
         }
+        card.appendChild(top);
+
+        // Key facts with icons
+        const facts = el("ul", null, "job-facts");
+        if (job.location) facts.appendChild(fact("location", job.location));
+        if (job.workplace) facts.appendChild(fact("workplace", prettyLabel(job.workplace)));
+        if (job.employmentType) facts.appendChild(fact("type", prettyLabel(job.employmentType)));
+        const pay = formatSalary(job.salary);
+        if (pay) facts.appendChild(fact("pay", pay, "is-pay"));
+        if (job.deadline) {
+            const deadline = new Date(job.deadline).toLocaleDateString("en-CA", { month: "short", day: "numeric", timeZone: "UTC" });
+            facts.appendChild(fact("deadline", "Apply by " + deadline, "is-deadline"));
+        }
+        if (facts.children.length) card.appendChild(facts);
 
         // Short description (cut to 2 lines by CSS)
-        if (job.description) body.appendChild(el("p", job.description, "cc-snippet"));
+        if (job.description) card.appendChild(el("p", job.description, "job-desc"));
 
-        // Posted date · posting ID
-        const meta = [formatPosted(job.createdAt), job.postingId].filter(Boolean).join(" · ");
-        if (meta) body.appendChild(el("p", meta, "cc-meta"));
+        // Bottom: posting ID + "View details" button
+        const bottom = el("div", null, "job-bottom");
+        bottom.appendChild(el("span", job.postingId ? "ID " + job.postingId : "", "job-id"));
+        const cta = el("span", "View details", "job-cta");
+        cta.appendChild(icon("arrow", 14));
+        cta.setAttribute("aria-hidden", "true");
+        bottom.appendChild(cta);
+        card.appendChild(bottom);
 
-        item.appendChild(body);
-        return item;
+        return card;
     }
 
     // Turns different spellings into one key, so "On-site", "onsite"
@@ -986,6 +1363,94 @@
 
     // ---------- MY APPLICATIONS ----------
 
+    // One application = one card, same look as the job cards.
+    //
+    //   Junior Web Developer                          [Interview]
+    //   Northwind Labs
+    //   📅 Applied Nov 2   📍 Montreal   🏢 Hybrid
+    //   Latest: Interview on Nov 4 — "Bring your portfolio"
+    //   ▸ Status history (3)
+    //   ─────────────────────────────────────────────────
+    //   Application APP-0001                        [View job →]
+    function makeAppItem(app) {
+        const job = app.job;
+        const card = el("li", null, "job-card app-card");
+        card.dataset.status = app.status || "";
+
+        // Top: job title + company, status badge on the right
+        const top = el("div", null, "job-top");
+        const titleBox = el("div");
+        const title = el("h3", null, "job-title");
+        if (job && job.postingId) {
+            const link = el("a", job.title);
+            link.href = DETAIL_PAGE + "?id=" + encodeURIComponent(job.postingId);
+            title.appendChild(link);
+            card.classList.add("is-link");
+        } else {
+            title.textContent = job ? job.title : "Job posting removed";
+        }
+        titleBox.appendChild(title);
+        if (job && job.company) titleBox.appendChild(el("p", job.company, "job-company"));
+        top.appendChild(titleBox);
+
+        if (app.status) {
+            const badge = el("span", app.status, "cc-badge");
+            badge.dataset.status = app.status;
+            top.appendChild(badge);
+        }
+        card.appendChild(top);
+
+        // Key facts with icons
+        const facts = el("ul", null, "job-facts");
+        if (app.createdAt) facts.appendChild(fact("deadline", "Applied " + formatDate(app.createdAt)));
+        if (job && job.location) facts.appendChild(fact("location", job.location));
+        if (job && job.workplace) facts.appendChild(fact("workplace", prettyLabel(job.workplace)));
+        if (job && job.employmentType) facts.appendChild(fact("type", prettyLabel(job.employmentType)));
+        if (facts.children.length) card.appendChild(facts);
+
+        // Latest update, then the full history in a fold-out
+        const history = app.statusHistory || [];
+        if (history.length) {
+            const latest = history[history.length - 1];
+            const latestLine = el("p", null, "app-latest");
+            latestLine.appendChild(el("strong", "Latest: "));
+            latestLine.appendChild(document.createTextNode(
+                latest.status + " on " + formatDate(latest.changedAt) +
+                (latest.note ? " — " + latest.note : "")));
+            card.appendChild(latestLine);
+
+            if (history.length > 1) {
+                const details = el("details", null, "app-history");
+                details.appendChild(el("summary", "Status history (" + history.length + ")"));
+                const steps = el("ol");
+                history.forEach(change => {
+                    const step = el("li");
+                    step.appendChild(el("span", change.status, "app-step-status"));
+                    step.appendChild(el("span",
+                        " · " + new Date(change.changedAt).toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" }),
+                        "app-step-date"));
+                    if (change.note) step.appendChild(el("p", change.note, "app-step-note"));
+                    steps.appendChild(step);
+                });
+                details.appendChild(steps);
+                card.appendChild(details);
+            }
+        }
+
+        // Bottom: application number + "View job" button
+        const bottom = el("div", null, "job-bottom");
+        bottom.appendChild(el("span", app.applicationId ? "Application " + app.applicationId : "", "job-id"));
+        if (card.classList.contains("is-link")) {
+            const cta = el("span", "View job", "job-cta");
+            cta.appendChild(icon("arrow", 14));
+            cta.setAttribute("aria-hidden", "true");
+            bottom.appendChild(cta);
+        }
+        card.appendChild(bottom);
+
+        return card;
+    }
+
     async function loadApplications() {
         const appsList = document.getElementById("apps-list");
         const appsStatus = document.getElementById("apps-status");
@@ -1011,40 +1476,7 @@
             appsStatus.textContent = data.applications.length +
                 (data.applications.length === 1 ? " application" : " applications");
 
-            data.applications.forEach(app => {
-                const item = el("li", null, "cc-item");
-
-                const body = el("div", null, "cc-item-body");
-
-                // Title + status badge
-                const top = el("div", null, "cc-item-top");
-                top.appendChild(el("h3", app.job ? app.job.title : "Job posting removed", "cc-item-title"));
-                const badge = el("span", app.status, "cc-badge");
-                badge.dataset.status = app.status;
-                top.appendChild(badge);
-                body.appendChild(top);
-
-                // Company, then application ID and date
-                if (app.job) body.appendChild(el("p", app.job.company, "cc-item-company"));
-                body.appendChild(el("p",
-                    "Applied " + new Date(app.createdAt).toLocaleDateString("en-CA") + " · " + app.applicationId,
-                    "cc-meta"));
-
-                // Status history, oldest first
-                if (app.statusHistory && app.statusHistory.length) {
-                    const history = el("ol", null, "cc-history");
-                    app.statusHistory.forEach(change => {
-                        history.appendChild(el("li",
-                            change.status + " — " +
-                            new Date(change.changedAt).toLocaleString("en-CA") +
-                            (change.note ? " — " + change.note : "")));
-                    });
-                    body.appendChild(history);
-                }
-
-                item.appendChild(body);
-                appsList.appendChild(item);
-            });
+            data.applications.forEach(app => appsList.appendChild(makeAppItem(app)));
         } catch (err) {
             appsStatus.textContent = "";
             emptyMessage(appsList, "Couldn't load your applications. Is the server running?");
