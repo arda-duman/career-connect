@@ -121,6 +121,17 @@ test("deleting the resume asks for confirmation first", () => {
 
 test("the resume file name is shown as text, not inserted as HTML", () => {
   // A file named <img src=x onerror=alert(1)>.pdf must not run as code
-  assert.match(html, /querySelector\("a"\)\.textContent = fileName/);
-  assert.ok(!/innerHTML[^;]*fileName/.test(html), "fileName is put into innerHTML");
+   assert.match(html, /querySelector\("\.resume-name"\)\.textContent = resume\.file_name/);
+  assert.ok(!/innerHTML[^;]*file_name/.test(html), "the file name is put into innerHTML");
+});
+
+test("the resume section shows the upload date (AT-15.1)", () => {
+  assert.match(html, /class="resume-date"/);
+  assert.match(html, /new Date\(resume\.uploaded_at\)\.toLocaleDateString\(\)/);
+  assert.match(html, /showResume\(profile\.resume\)/);
+  assert.match(html, /showResume\(result\)/);
+});
+
+test("there is a View resume link that opens the saved resume (AT-15.1)", () => {
+  assert.match(html, /id="view-resume">View resume<\/a>/);
 });

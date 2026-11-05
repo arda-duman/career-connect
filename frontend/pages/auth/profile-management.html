@@ -216,10 +216,17 @@
     }
 
     // Show the saved resume, or say there isn't one
-    function showResume(fileName) {
-      if (fileName) {
-        resumeStatus.innerHTML = `Current resume: <a href="${API_URL}/profile/${user.id}/resume" target="_blank"></a>`;
-        resumeStatus.querySelector("a").textContent = fileName;
+       // resume is { file_name, uploaded_at } or nothing
+    function showResume(resume) {
+      if (resume && resume.file_name) {
+        resumeStatus.innerHTML =
+          `Current resume: <strong class="resume-name"></strong> <span class="resume-date"></span> · ` +
+          `<a href="${API_URL}/profile/${user.id}/resume" target="_blank" id="view-resume">View resume</a>`;
+        // textContent, so a file name can never be read as HTML
+        resumeStatus.querySelector(".resume-name").textContent = resume.file_name;
+        resumeStatus.querySelector(".resume-date").textContent = resume.uploaded_at
+          ? "(uploaded " + new Date(resume.uploaded_at).toLocaleDateString() + ")"
+          : "";
         resumeTitle.textContent = "Replace resume";
         deleteButton.hidden = false;
       } else {
@@ -247,7 +254,7 @@
         }
 
         form.elements.skills.value = (profile.skills || []).join(", ");
-        showResume(profile.resume && profile.resume.file_name);
+                showResume(profile.resume);
         updateBioCounter();
       } catch (error) {
         showMessage("Could not load your profile.");
@@ -285,7 +292,7 @@
       });
 
       if (result) {
-        showResume(result.file_name);
+                showResume(result);
       }
     });
 

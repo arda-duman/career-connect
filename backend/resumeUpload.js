@@ -40,11 +40,16 @@ router.put("/:id/resume", (req, res) => {
             const resume = {
                 file_name: req.file.originalname,
                 content_type: req.file.mimetype,
-                data: req.file.buffer
+                                data: req.file.buffer,
+                uploaded_at: new Date()
             };
 
             await User.findByIdAndUpdate(req.params.id, { resume });
-            res.json({ message: "Resume uploaded.", file_name: resume.file_name });
+                       res.json({
+                message: "Resume uploaded.",
+                file_name: resume.file_name,
+                uploaded_at: resume.uploaded_at
+            });
         } catch (error) {
             res.status(500).json({ message: "Could not save the resume." });
         }

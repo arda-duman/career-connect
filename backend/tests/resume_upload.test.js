@@ -17,6 +17,12 @@ const fakeUser = {
   async findByIdAndUpdate(id, update) {
     this.calls.push({ method: "findByIdAndUpdate", id, update });
     if (this.shouldFail) throw new Error("database is down");
+    this.storedUser = this.storedUser || {};
+    if (update.$unset) {
+      for (const field of Object.keys(update.$unset)) delete this.storedUser[field];
+    } else {
+      Object.assign(this.storedUser, update);
+    }
     return {};
   },
 
@@ -91,6 +97,28 @@ test("uploading a PDF saves it to the user and returns the file name", async () 
   assert.strictEqual(update.resume.file_name, "resume.pdf");
   assert.strictEqual(update.resume.content_type, PDF);
   assert.strictEqual(update.resume.data.toString(), "%PDF-1.4 fake pdf");
+});
+
+test("uploading saves and returns the upload date (AT-15.1)", async () => {
+  const startedAt = Date.now();
+  const response = await uploadResume("%PDF", PDF, "resume.pdf");
+  const result = await response.json();
+
+  const saved = fakeUser.calls[0].update.resume.uploaded_at;
+  assert.ok(saved instanceof Date, "uploaded_at was not saved as a date");
+  assert.ok(saved.getTime() >= startedAt && saved.getTime() <= Date.now(), "uploaded_at is not the upload time");
+  assert.strictEqual(new Date(result.uploaded_at).getTime(), saved.getTime(), "the response has a different date");
+});
+
+test("replacing a resume keeps only the new one (AT-15.1)", async () => {
+  await uploadResume("%PDF version 1", PDF, "resume_v1.pdf");
+  await uploadResume("%PDF version 2", PDF, "resume_v2.pdf");
+
+  assert.strictEqual(fakeUser.storedUser.resume.file_name, "resume_v2.pdf");
+
+  const opened = await fetch(`${baseUrl}/user123/resume`);
+  assert.strictEqual(opened.headers.get("content-disposition"), 'inline; filename="resume_v2.pdf"');
+  assert.strictEqual(await opened.text(), "%PDF version 2");
 });
 
 test("Word files (.doc and .docx) are accepted", async () => {
