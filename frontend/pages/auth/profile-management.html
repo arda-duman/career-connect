@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +8,8 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Archivo:wght@400;500;600&display=swap"
+    rel="stylesheet">
 
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/components.css">
@@ -25,98 +27,114 @@
       <h2>Manage your profile</h2>
 
       <form id="profile-form">
+        <!-- Each .row holds two fields side by side -->
         <div class="row">
           <div class="field">
             <label for="first">First name *</label>
-            <input type="text" id="first" name="first_name"
-                   placeholder=" " autocomplete="given-name" required>
+            <input type="text" id="first" name="first_name" placeholder=" " autocomplete="given-name" required>
           </div>
 
           <div class="field">
             <label for="last">Last name *</label>
-            <input type="text" id="last" name="last_name"
-                   placeholder=" " autocomplete="family-name" required>
+            <input type="text" id="last" name="last_name" placeholder=" " autocomplete="family-name" required>
           </div>
-        </div>
-
-        <div class="field">
-          <label for="email">Email *</label>
-          <input type="email" id="email" name="email"
-                 placeholder=" " autocomplete="email" required>
         </div>
 
         <div class="row">
           <div class="field">
-            <label for="phone">Phone number</label>
-            <input type="tel" id="phone" name="phone"
-                   placeholder=" " autocomplete="tel">
+            <label for="email">Email *</label>
+            <input type="email" id="email" name="email" placeholder=" " autocomplete="email" required>
           </div>
 
           <div class="field">
-            <label for="location">City</label>
-            <input type="text" id="location" name="location"
-                   placeholder="Montréal" autocomplete="address-level2">
+            <label for="phone">Phone number</label>
+            <input type="tel" id="phone" name="phone" placeholder=" " autocomplete="tel">
           </div>
         </div>
 
-        <div class="field">
-          <label for="headline">Professional headline</label>
-          <input type="text" id="headline" name="headline"
-                 placeholder="Software engineering student" maxlength="150">
+        <div class="row">
+          <div class="field">
+            <label for="location">City</label>
+            <input type="text" id="location" name="location" placeholder="Montréal" autocomplete="address-level2">
+          </div>
+
+          <div class="field">
+            <label for="headline">Professional headline</label>
+            <input type="text" id="headline" name="headline" placeholder="Software engineering student" maxlength="150">
+          </div>
         </div>
 <div class="field">
     <label for="pref-work-arrangement">Preferred work arrangement</label>
 
-    <select id="pref-work-arrangement" name="pref-work-arrangement">
-        <option value="" disabled selected>Select a work arrangement</option>
-        <option value="hybrid">Hybrid</option>
-        <option value="in-person">In person</option>
-        <option value="online">Online</option>
-    </select>
-</div><div class="field">
-    <label for="employment-type">Employment type</label>
+        <div class="row">
+          <div class="field">
+            <label for="pref-work-arrangement">Preferred work arrangement</label>
+            <select id="pref-work-arrangement" name="pref_work_arrangement">
+              <option value="" disabled selected>Select a work arrangement</option>
+              <option value="hybrid">Hybrid</option>
+              <option value="in-person">In person</option>
+              <option value="online">Online</option>
+            </select>
+          </div>
 
-    <select id="employment-type" name="employment-type">
-        <option value="" disabled selected>Select an employment type</option>
-        <option value="part-time">Part-time</option>
-        <option value="full-time">Full-time</option>
-        <option value="contract">Contract</option>
-    </select>
-</div>
+          <div class="field">
+            <label for="employment-type">Employment type</label>
+            <select id="employment-type" name="employment_type">
+              <option value="" disabled selected>Select an employment type</option>
+              <option value="part-time">Part-time</option>
+              <option value="full-time">Full-time</option>
+              <option value="contract">Contract</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="skills">Skills (separate with commas)</label>
+            <input type="text" id="skills" name="skills" placeholder="Java, JavaScript, HTML, CSS">
+          </div>
+
+          <div class="field">
+            <label for="portfolio">Portfolio or LinkedIn URL</label>
+            <input type="url" id="portfolio" name="portfolio" placeholder="https://...">
+          </div>
+        </div>
+
+        <!-- Larger text boxes take the full width -->
         <div class="field">
           <label for="bio">About you</label>
           <textarea id="bio" name="bio" rows="4" maxlength="2000"
-                    placeholder="Tell employers about yourself."></textarea>
-       <small id="bio-char-counter">2000 characters left</small>
-                  </div>
-
-        <div class="field">
-          <label for="skills">Skills (separate with commas)</label>
-          <input type="text" id="skills" name="skills"
-                 placeholder="Java, JavaScript, HTML, CSS">
+            placeholder="Tell employers about yourself."></textarea>
+          <small id="bio-char-counter">2000 characters left</small>
         </div>
 
         <div class="field">
           <label for="education">Education</label>
-          <textarea id="education" name="education" rows="3"
-                    maxlength="2000"
-                    placeholder="School, program, and graduation year"></textarea>
+          <textarea id="education" name="education" rows="3" maxlength="2000"
+            placeholder="School, program, and graduation year"></textarea>
         </div>
 
         <div class="field">
           <label for="experience">Experience</label>
-          <textarea id="experience" name="experience" rows="4"
-                    maxlength="3000"
-                    placeholder="Jobs, internships, or projects"></textarea>
+          <textarea id="experience" name="experience" rows="4" maxlength="3000"
+            placeholder="Jobs, internships, or projects"></textarea>
         </div>
 
+        <!-- Resume upload -->
         <div class="field">
-          <label for="portfolio">Portfolio or LinkedIn URL</label>
-          <input type="url" id="portfolio" name="portfolio"
-                 placeholder="https://...">
-        </div>
+          <label for="resume">Resume</label>
+          <p id="resume-status">No resume has been uploaded yet.</p>
 
-        <p id="profile-message" class="form-message" role="status"></p>
+          <div class="resume-upload">
+            <input type="file" id="resume" accept=".pdf,.doc,.docx">
+            <label for="resume" class="resume-upload-label">
+              <span class="resume-title" id="resume-title">Upload resume</span>
+              <span class="resume-hint">PDF or Word, 5 MB max</span>
+            </label>
+          </div>
+
+          <button type="button" id="delete-resume" hidden>Delete resume</button>
+        </div>
 
         <button type="submit">Save changes</button>
       </form>
@@ -128,43 +146,176 @@
     </main>
   </div>
 
+  <!-- Confirmation before deleting the resume -->
+  <dialog id="delete-dialog">
+    <form method="dialog">
+      <p>Delete your resume?</p>
+      <div class="dialog-actions">
+        <button value="cancel" class="secondary">Cancel</button>
+        <button value="delete" class="delete-button">Yes, delete</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Pop-up message -->
+  <dialog id="message-dialog">
+    <form method="dialog">
+      <p id="message-text"></p>
+      <div class="dialog-actions">
+        <button value="ok">OK</button>
+      </div>
+    </form>
+  </dialog>
+
   <script>
-  const form = document.querySelector("#profile-form");
-  const message = document.querySelector("#profile-message");
+    const API_URL = "http://localhost:3000";
 
-  let user = null;
+    const form = document.querySelector("#profile-form");
+    const resumeInput = document.querySelector("#resume");
+    const resumeTitle = document.querySelector("#resume-title");
+    const resumeStatus = document.querySelector("#resume-status");
+    const deleteButton = document.querySelector("#delete-resume");
+    const deleteDialog = document.querySelector("#delete-dialog");
+    const messageDialog = document.querySelector("#message-dialog");
+    const messageText = document.querySelector("#message-text");
+    const bio = document.querySelector("#bio");
+    const bioCharCounter = document.querySelector("#bio-char-counter");
 
-  try {
-    user = JSON.parse(sessionStorage.getItem("currentUser"));
-  } catch {
-    sessionStorage.removeItem("currentUser"); /*if parsing currentUser fails, removes invalid currentUser from sessionStorage.*/
-  }
+    // Read the logged-in user (remove it if it's broken)
+    let user = null;
+    try {
+      user = JSON.parse(sessionStorage.getItem("currentUser"));
+    } catch {
+      sessionStorage.removeItem("currentUser");
+    }
 
-  if (!user || !user.id) {
-    window.location.replace("login.html");
-  } else {
-    // Fill in the details saved during registration.
-    form.elements.first_name.value = user.first_name || "";
-    form.elements.last_name.value = user.last_name || "";
-    form.elements.email.value = user.email || "";
-  }
+    if (!user || !user.id) {
+      window.location.replace("login.html");
+    } else {
+      // Fill in the name and email from the login right away
+      form.elements.first_name.value = user.first_name || "";
+      form.elements.last_name.value = user.last_name || "";
+      form.elements.email.value = user.email || "";
+    }
 
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
+    // Show a pop-up message in the middle of the screen with an OK button
+    function showMessage(text) {
+      messageText.textContent = text;
+      messageDialog.showModal();
+    }
 
-    message.textContent =
-      "Changes have not been saved. Profile saving is not connected yet.";
-  });
+    // Send a request and show the server's message as a pop-up
+    async function sendRequest(url, options) {
+      try {
+        const response = await fetch(url, options);
+        const result = await response.json();
+        showMessage(result.message);
+        return response.ok ? result : null;
+      } catch (error) {
+        showMessage("Could not reach the server.");
+        return null;
+      }
+    }
 
-  
-  /*character counter for About me field*/
-  const bio = document.getElementById("bio");
-const bioCharCounter = document.getElementById("bio-char-counter");
+    // Show the saved resume, or say there isn't one
+    function showResume(fileName) {
+      if (fileName) {
+        resumeStatus.innerHTML = `Current resume: <a href="${API_URL}/profile/${user.id}/resume" target="_blank"></a>`;
+        resumeStatus.querySelector("a").textContent = fileName;
+        resumeTitle.textContent = "Replace resume";
+        deleteButton.hidden = false;
+      } else {
+        resumeStatus.textContent = "No resume has been uploaded yet.";
+        resumeTitle.textContent = "Upload resume";
+        deleteButton.hidden = true;
+      }
+    }
 
-bio.addEventListener("input", function () {
-  const remaining = 2000 - bio.value.length;
-  bioCharCounter.textContent = remaining + " characters left";
-});
-</script>
+    function updateBioCounter() {
+      bioCharCounter.textContent = (2000 - bio.value.length) + " characters left";
+    }
+
+    // Load the profile and fill in the form
+    async function loadProfile() {
+      try {
+        const response = await fetch(`${API_URL}/profile/${user.id}`);
+        const result = await response.json();
+        const profile = result.user;
+
+        for (const field of form.elements) {
+          if (field.name && profile[field.name] !== undefined) {
+            field.value = profile[field.name];
+          }
+        }
+
+        form.elements.skills.value = (profile.skills || []).join(", ");
+        showResume(profile.resume && profile.resume.file_name);
+        updateBioCounter();
+      } catch (error) {
+        showMessage("Could not load your profile.");
+      }
+    }
+
+    // Save the profile
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const result = await sendRequest(`${API_URL}/profile/${user.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(Object.fromEntries(new FormData(form)))
+      });
+
+      // Keep the saved login info up to date if the name or email changed
+      if (result) {
+        user.first_name = result.user.first_name;
+        user.last_name = result.user.last_name;
+        user.email = result.user.email;
+        sessionStorage.setItem("currentUser", JSON.stringify(user));
+      }
+    });
+
+    // Upload or replace the resume as soon as a file is picked
+    resumeInput.addEventListener("change", async () => {
+      const data = new FormData();
+      data.append("resume", resumeInput.files[0]);
+      resumeInput.value = "";
+
+      const result = await sendRequest(`${API_URL}/profile/${user.id}/resume`, {
+        method: "PUT",
+        body: data
+      });
+
+      if (result) {
+        showResume(result.file_name);
+      }
+    });
+
+    // Ask before deleting the resume
+    deleteButton.addEventListener("click", () => {
+      deleteDialog.returnValue = "";
+      deleteDialog.showModal();
+    });
+
+    deleteDialog.addEventListener("close", async () => {
+      if (deleteDialog.returnValue !== "delete") {
+        return;
+      }
+
+      const result = await sendRequest(`${API_URL}/profile/${user.id}/resume`, { method: "DELETE" });
+
+      if (result) {
+        showResume(null);
+      }
+    });
+
+    // Character counter for the About you field
+    bio.addEventListener("input", updateBioCounter);
+
+    if (user && user.id) {
+      loadProfile();
+    }
+  </script>
 </body>
+
 </html>
