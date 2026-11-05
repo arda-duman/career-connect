@@ -21,7 +21,7 @@
       <a href="../../../index.html" class="app-logo">Career Connect</a>
       <div class="app-links">
         <a href="my-postings.html" class="app-link" aria-current="page">My postings</a>
-        <a href="../create-job-posting.html" class="btn-post">Post a job</a>
+        <a href="create-job-posting.html" class="btn-post">Post a job</a>
         <a href="../auth/login.html" class="app-link app-link-muted" id="sign-out">Sign out</a>
       </div>
     </nav>
@@ -31,98 +31,34 @@
     <p class="eyebrow" id="recruiter-name"></p>
     <h1>My postings</h1>
 
-    <!-- summary/statistics -->
+    <!-- summary/statistics (filled in from the backend) -->
     <section class="stats">
       <div class="stat">
-        <p class="stat-value">1</p>
+        <p class="stat-value" id="stat-published">–</p>
         <p class="stat-label">Live postings</p>
       </div>
       <div class="stat">
-        <p class="stat-value">401</p>
-        <p class="stat-label">Current applicants</p>
+        <p class="stat-value" id="stat-drafts">–</p>
+        <p class="stat-label">Drafts</p>
       </div>
     </section>
 
     <!-- filter by status -->
     <div class="filters">
-      <button type="button" class="filter" aria-pressed="true">All <span class="count">3</span></button>
-      <button type="button" class="filter" aria-pressed="false">Published <span class="count">1</span></button>
-      <button type="button" class="filter" aria-pressed="false">Drafts <span class="count">1</span></button>
-      <button type="button" class="filter" aria-pressed="false">Closed <span class="count">1</span></button>
+      <button type="button" class="filter" data-filter="all" aria-pressed="true">All <span class="count" id="count-all">0</span></button>
+      <button type="button" class="filter" data-filter="published" aria-pressed="false">Published <span class="count" id="count-published">0</span></button>
+      <button type="button" class="filter" data-filter="draft" aria-pressed="false">Drafts <span class="count" id="count-draft">0</span></button>
     </div>
 
-    <!-- postings: these are only examples and will be replaced by real postings when the page is connected to the backend -->
-    <ul class="postings">
+    <!-- loading, empty and error messages -->
+    <p class="postings-message" id="postings-message" role="status">Loading your postings...</p>
 
-      <!-- published -->
-      <li class="posting">
-        <div class="posting-body">
-          <div class="posting-top">
-            <span class="badge badge-published">Published</span>
-            <span class="posting-id">A-002</span>
-          </div>
-          <h2 class="posting-title">Junior Front-End Developer</h2>
-          <p class="posting-meta">Scranton, PA | Hybrid | Full-time</p>
-          <dl class="posting-facts">
-            <div><dt>Applicants</dt><dd>401</dd></div>
-            <div><dt>Deadline</dt><dd>Oct 13, 2026</dd></div>
-            <div><dt>Posted</dt><dd>Oct 6, 2026</dd></div>
-          </dl>
-        </div>
-        <div class="posting-actions">
-          <a href="../create-job-posting.html" class="action-btn">Edit</a>
-          <button type="button" class="action-btn action-btn-danger">Close posting</button>
-          <button type="button" class="action-btn">View applicants</button>
-        </div>
-      </li>
-
-      <!-- draft -->
-      <li class="posting posting-draft">
-        <div class="posting-body">
-          <div class="posting-top">
-            <span class="badge badge-draft">Draft</span>
-            <span class="posting-id posting-id-none">No ID until published</span>
-          </div>
-          <h2 class="posting-title">QA Tester</h2>
-          <p class="posting-meta">Scranton, PA | On-site | Full-time</p>
-          <dl class="posting-facts">
-            <div><dt>Applicants</dt><dd>–</dd></div>
-            <div><dt>Deadline</dt><dd>No deadline</dd></div>
-            <div><dt>Last edited</dt><dd>Oct 8, 2026</dd></div>
-          </dl>
-        </div>
-        <div class="posting-actions">
-          <a href="../create-job-posting.html" class="action-btn">Finish draft</a>
-        </div>
-      </li>
-
-      <!-- closed -->
-      <li class="posting posting-closed">
-        <div class="posting-body">
-          <div class="posting-top">
-            <span class="badge badge-closed">Closed</span>
-            <span class="posting-id">A-001</span>
-          </div>
-          <h2 class="posting-title">IT Support Technician</h2>
-          <p class="posting-meta">Scranton, PA | On-site | Part-time</p>
-          <dl class="posting-facts">
-            <div><dt>Applicants</dt><dd>0</dd></div>
-            <div><dt>Deadline</dt><dd>Oct 5, 2026</dd></div>
-            <div><dt>Closed</dt><dd>Oct 6, 2026</dd></div>
-          </dl>
-        </div>
-        <div class="posting-actions">
-          <a href="../create-job-posting.html" class="action-btn">Edit</a>
-          <button type="button" class="action-btn">Reopen</button>
-          <button type="button" class="action-btn">View applicants</button>
-        </div>
-      </li>
-
-    </ul>
+    <!-- the recruiter's postings are added here by the script below -->
+    <ul class="postings" id="postings"></ul>
   </main>
 
 <script>
-  //  Signed-in recruiter 
+  //  Signed-in recruiter
   // The login page saved the user in sessionStorage.
   let user = null;
   try {
@@ -144,6 +80,180 @@
   document.getElementById("sign-out").addEventListener("click", () => {
     sessionStorage.removeItem("currentUser");
   });
+
+  // ----- Load the recruiter's postings from the backend -----
+    // ----- Load the recruiter's postings from the backend -----
+  const API_URL = "http://localhost:3000/job-postings";
+
+  const list = document.getElementById("postings");
+  const message = document.getElementById("postings-message");
+  const filterButtons = document.querySelectorAll(".filter");
+
+  let allPostings = [];
+  let currentFilter = "all";
+
+  // Words shown on the card for the values stored in the database
+  const WORKPLACE_LABELS = { onsite: "On-site", hybrid: "Hybrid", remote: "Remote" };
+  const TYPE_LABELS = {
+    "full-time": "Full-time",
+    "part-time": "Part-time",
+    "contract": "Contract",
+    "internship": "Internship"
+  };
+
+  // The deadline is saved as a date only, so read it in UTC
+  // to stop it showing one day early in Toronto.
+  function formatDate(value, dateOnly) {
+    if (!value) return null;
+    const options = { month: "short", day: "numeric", year: "numeric" };
+    if (dateOnly) options.timeZone = "UTC";
+    return new Date(value).toLocaleDateString("en-US", options);
+  }
+
+  // One "Label / value" pair in the facts row of a card
+  function addFact(facts, label, value) {
+    const row = document.createElement("div");
+    const dt = document.createElement("dt");
+    const dd = document.createElement("dd");
+    dt.textContent = label;
+    dd.textContent = value;
+    row.append(dt, dd);
+    facts.appendChild(row);
+  }
+
+  // Builds the card for one posting.
+  // textContent is used everywhere so text typed into a posting can't add HTML to the page.
+  function createCard(posting) {
+    const isDraft = posting.status === "draft";
+
+    const item = document.createElement("li");
+    item.className = isDraft ? "posting posting-draft" : "posting";
+
+    const body = document.createElement("div");
+    body.className = "posting-body";
+
+    // badge + posting ID
+    const top = document.createElement("div");
+    top.className = "posting-top";
+
+    const badge = document.createElement("span");
+    badge.className = isDraft ? "badge badge-draft" : "badge badge-published";
+    badge.textContent = isDraft ? "Draft" : "Published";
+
+    const postingId = document.createElement("span");
+    if (posting.postingId) {
+      postingId.className = "posting-id";
+      postingId.textContent = posting.postingId;
+    } else {
+      postingId.className = "posting-id posting-id-none";
+      postingId.textContent = "No ID until published";
+    }
+    top.append(badge, postingId);
+
+    // title (drafts may not have one yet)
+    const title = document.createElement("h2");
+    title.className = "posting-title";
+    title.textContent = posting.title || "Untitled draft";
+
+    // location | workplace | type
+    const meta = document.createElement("p");
+    meta.className = "posting-meta";
+    meta.textContent = [
+      posting.location,
+      WORKPLACE_LABELS[posting.workplace],
+      TYPE_LABELS[posting.employmentType]
+    ].filter(Boolean).join(" | ");
+
+    // facts row
+    const facts = document.createElement("dl");
+    facts.className = "posting-facts";
+    if (posting.company) addFact(facts, "Company", posting.company);
+    addFact(facts, "Deadline", formatDate(posting.deadline, true) || "No deadline");
+    if (isDraft) {
+      addFact(facts, "Last edited", formatDate(posting.updatedAt));
+    } else {
+      addFact(facts, "Posted", formatDate(posting.createdAt));
+    }
+
+    body.append(top, title, meta, facts);
+
+    // actions
+    const actions = document.createElement("div");
+    actions.className = "posting-actions";
+    const edit = document.createElement("a");
+    edit.className = "action-btn";
+    edit.href = "create-job-posting.html";
+    edit.textContent = isDraft ? "Finish draft" : "Edit";
+    actions.appendChild(edit);
+
+    item.append(body, actions);
+    return item;
+  }
+
+  // Shows the postings that match the selected filter
+  function render() {
+    const shown = currentFilter === "all"
+      ? allPostings
+      : allPostings.filter((posting) => posting.status === currentFilter);
+
+    list.replaceChildren(...shown.map(createCard));
+
+    if (allPostings.length === 0) {
+      message.textContent = "You haven't created any postings yet. Use \"Post a job\" to make your first one.";
+      message.hidden = false;
+    } else if (shown.length === 0) {
+      message.textContent = "No postings match this filter.";
+      message.hidden = false;
+    } else {
+      message.hidden = true;
+    }
+  }
+
+  // Updates the numbers at the top and on the filter buttons
+  function updateCounts() {
+    const published = allPostings.filter((posting) => posting.status === "published").length;
+    const drafts = allPostings.filter((posting) => posting.status === "draft").length;
+
+    document.getElementById("stat-published").textContent = published;
+    document.getElementById("stat-drafts").textContent = drafts;
+    document.getElementById("count-all").textContent = allPostings.length;
+    document.getElementById("count-published").textContent = published;
+    document.getElementById("count-draft").textContent = drafts;
+  }
+
+  // Filter buttons
+  filterButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      currentFilter = button.dataset.filter;
+      filterButtons.forEach((other) => {
+        other.setAttribute("aria-pressed", String(other === button));
+      });
+      render();
+    });
+  });
+
+  async function loadPostings() {
+    try {
+      const response = await fetch(API_URL + "/recruiter/" + encodeURIComponent(user.id));
+      const result = await response.json();
+
+      if (!response.ok) {
+        message.textContent = result.message || "Could not load your postings.";
+        return;
+      }
+
+      allPostings = result.postings || [];
+      updateCounts();
+      render();
+    } catch (error) {
+      message.textContent = "Could not reach the server. Check that the backend is running.";
+    }
+  }
+
+  // Only load when someone is signed in
+  if (user && user.id) {
+    loadPostings();
+  }
 </script>
 
 </body>
