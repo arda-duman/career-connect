@@ -1,300 +1,414 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My applications | Career Connect</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My applications | Career Connect</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="../../../css/style.css">
-  <link rel="stylesheet" href="../../../css/components.css">
-  <link rel="stylesheet" href="../../../css/auth.css">
-
-  <style>
-    input[type="number"],
-    input[type="date"] {
-      width: 100%;
-      padding: 11px 12px;
-      font: inherit;
-      background: #fff;
-      border: 2px solid var(--ink);
-      border-radius: 0;
-    }
-
-    #apply-form .field { margin-bottom: 16px; }
-
-    .card {
-      margin-bottom: 18px;
-      padding: 18px 20px;
-      background: #fff;
-      border: 2px solid var(--ink);
-    }
-    .card h3 { margin: 0 0 4px; font-family: var(--display); }
-    .card p { margin: 0; color: var(--muted); }
-
-    .yesno { display: flex; gap: 18px; }
-    .yesno label { display: flex; align-items: center; gap: 6px; font-weight: 400; }
-
-    .badge {
-      float: right;
-      padding: 2px 10px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      border: 2px solid var(--ink);
-      background: #e7e9fb;
-    }
-    .badge[data-status="Under Review"] { background: #fff1c7; }
-    .badge[data-status="Interview"]    { background: #d9ecff; }
-    .badge[data-status="Offered"]      { background: #d7f2dd; }
-    .badge[data-status="Rejected"]     { background: #fbe0de; color: var(--error); border-color: var(--error); }
-
-    .history { margin: 10px 0 0; padding-left: 20px; font-size: 0.9rem; }
-  </style>
+    <!-- style.css has the shared colour variables; seeker.css styles all the job seeker pages -->
+    <link rel="stylesheet" href="/frontend/css/style.css">
+    <link rel="stylesheet" href="/frontend/css/seeker.css">
 </head>
+<body class="seeker-page">
 
-<!--
-  applications.html?job=A-000000001 -> apply form, then confirmation
-  applications.html                 -> list of my applications and their status
--->
-<body class="profile-page">
-  <div class="frame">
-    <section class="art">
-      <p class="brand">Career Connect</p>
-    </section>
-
-    <main class="form-side">
-      <h2 id="title">My applications</h2>
-
-      <!-- Apply form (only when ?job= is in the URL) -->
-      <form id="apply-form" novalidate hidden>
-        <div class="card">
-          <h3 id="job-title"></h3>
-          <p id="job-meta"></p>
+    <!-- HEADER -->
+    <header class="cc-header">
+        <div class="cc-wrap cc-header-inner">
+            <a class="cc-logo" href="/frontend/pages/seeker/seekerhomepage.html">Career Connect</a>
+            <div class="cc-user">
+                <!-- Avatar + name link to the profile -->
+                <a class="cc-header-profile" href="/frontend/pages/auth/profile-management.html" title="View your profile">
+                    <span class="cc-mini-avatar" id="mini-avatar" aria-hidden="true">?</span>
+                    <span class="cc-user-name" id="user-name">Profile</span>
+                </a>
+                <a class="cc-logout" href="/frontend/pages/auth/login.html" id="logout">Log out</a>
+            </div>
         </div>
+    </header>
 
-        <div id="questions"></div>
+    <div class="cc-wrap cc-layout">
 
-        <div class="field" id="cover-field">
-          <label for="cover-letter" id="cover-label">Cover letter (optional)</label>
-          <textarea id="cover-letter" rows="6" maxlength="5000"></textarea>
-        </div>
+        <!-- LEFT: profile card and the links to each section -->
+        <aside class="cc-side">
+            <div class="cc-card">
+                <div class="cc-banner"></div>
+                <div class="cc-profile">
+                    <a class="cc-profile-link" href="/frontend/pages/auth/profile-management.html">
+                        <div class="cc-avatar" id="avatar" aria-hidden="true">?</div>
+                        <h2 class="cc-welcome" id="welcome">Welcome!</h2>
+                        <p class="cc-role" id="headline">Job seeker</p>
+                    </a>
+                    <a class="cc-profile-btn" href="/frontend/pages/auth/profile-management.html">View profile</a>
+                </div>
 
-        <button type="submit">Submit application</button>
-      </form>
+                <!-- Each section is its own page -->
+                <nav class="cc-tabs" aria-label="Sections">
+                    <a class="cc-tab" href="/frontend/pages/seeker/seekerhomepage.html">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        <span class="tab-long">Current job postings</span><span class="tab-short">Jobs</span>
+                    </a>
+                    <a class="cc-tab" href="/frontend/pages/auth/jobs/applications.html" aria-current="page">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 12l2 2 4-4"/></svg>
+                        <span class="tab-long">My applications</span><span class="tab-short">Applications</span>
+                    </a>
+                    <a class="cc-tab" href="/frontend/pages/seeker/activity.html">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+                        Activity
+                    </a>
+                </nav>
+            </div>
+        </aside>
 
-      <!-- List of applications (when there is no ?job=) -->
-      <div id="list"></div>
+        <!-- RIGHT: unfinished and submitted applications -->
+        <main class="cc-main">
+            <!-- MY APPLICATIONS -->
+            <div class="cc-main">
+                <!-- Applications saved with "Save for later" on the job page -->
+                <section class="job-results" id="drafts-section" hidden>
+                    <div class="job-results-head">
+                        <h2>Unfinished</h2>
+                        <p id="drafts-status" class="cc-count"></p>
+                    </div>
+                    <ul id="drafts-list" class="job-cards"></ul>
+                </section>
 
-      <p id="message" class="form-message" role="status"></p>
+                <!-- Each submitted application is its own card -->
+                <section class="job-results">
+                    <div class="job-results-head">
+                        <h2>My applications</h2>
+                        <p id="apps-status" class="cc-count" aria-live="polite"></p>
+                    </div>
+                    <ul id="apps-list" class="job-cards"></ul>
+                </section>
+            </div>
+        </main>
+    </div>
 
-      <p class="signin">
-        <a href="applications.html">My applications</a> ·
-        <a href="../profile-management.html">Profile</a>
-      </p>
-    </main>
-  </div>
+    <footer class="cc-footer">
+        <p>&copy; 2026 Career Connect. All rights reserved.</p>
+    </footer>
 
+<!-- Shared code (user, helpers, applications list), then this page's own code -->
+<script src="/backend/seeker.js"></script>
 <script>
-  const API = "http://localhost:3000";
-  const jobRef = new URLSearchParams(window.location.search).get("job");
+    // ---------- MY APPLICATIONS ----------
 
-  const form = document.querySelector("#apply-form");
-  const list = document.querySelector("#list");
-  const message = document.querySelector("#message");
-  let job = null;
-
-  let user = null;
-  try {
-    user = JSON.parse(localStorage.getItem("user")) || JSON.parse(sessionStorage.getItem("currentUser"));
-  } catch {
-    sessionStorage.removeItem("currentUser");
-  }
-
-  // Small helper so job text from the database is never inserted as HTML.
-  function el(tag, text, className) {
-    const node = document.createElement(tag);
-    if (text != null) node.textContent = text;
-    if (className) node.className = className;
-    return node;
-  }
-
-  function showCard(title, lines, status) {
-    const card = el("div", null, "card");
-    if (status) {
-      const badge = el("span", status, "badge");
-      badge.dataset.status = status;
-      card.appendChild(badge);
-    }
-    card.appendChild(el("h3", title));
-    lines.filter(Boolean).forEach((line) => card.appendChild(el("p", line)));
-    list.appendChild(card);
-    return card;
-  }
-
-  // ---------- Apply ----------
-  async function loadJob() {
-    document.querySelector("#title").textContent = "Apply for this job";
-
-    try {
-      // Uses the existing GET /job-postings/:postingId route from job_postings.js
-      const response = await fetch(`${API}/job-postings/${encodeURIComponent(jobRef)}`);
-      const result = await response.json();
-
-      if (!response.ok) {
-        message.textContent = result.message;
-        return;
-      }
-      job = result.posting;
-
-      // Open through the whole deadline day (same rule as the server).
-      if (job.deadline && Date.now() >= new Date(job.deadline).getTime() + 24 * 60 * 60 * 1000) {
-        message.textContent = "The deadline for this job has passed.";
-        return;
-      }
-
-      document.querySelector("#job-title").textContent = job.title;
-      document.querySelector("#job-meta").textContent =
-        [job.company, job.location].filter(Boolean).join(" · ") +
-        (job.deadline ? ` · Apply by ${new Date(job.deadline).toLocaleDateString("en-CA", { timeZone: "UTC" })}` : "");
-
-      // One input per screening question.
-      const container = document.querySelector("#questions");
-      job.screeningQuestions.forEach((question, i) => {
-        const field = el("div", null, "field");
-        const label = el("label", question.text + (question.required ? " *" : ""));
-
-        if (question.type === "yesno") {
-          const options = el("div", null, "yesno");
-          ["yes", "no"].forEach((value) => {
-            const option = el("label");
-            const radio = el("input");
-            radio.type = "radio";
-            radio.name = "q" + i;
-            radio.value = value;
-            option.append(radio, value === "yes" ? "Yes" : "No");
-            options.appendChild(option);
-          });
-          field.append(label, options);
-        } else {
-          const input = el("input");
-          input.id = label.htmlFor = "q" + i;
-          input.name = "q" + i;
-          input.type = question.type === "number" ? "number"
-                     : question.type === "date" ? "date" : "text";
-          field.append(label, input);
+    // One application = one card, same look as the job cards.
+    //
+    //   Junior Web Developer                          [Interview]
+    //   Northwind Labs
+    //   📅 Applied Nov 2   📍 Montreal   🏢 Hybrid
+    //   Latest: Interview on Nov 4 — "Bring your portfolio"
+    //   ▸ Status history (3)
+    //   ─────────────────────────────────────────────────
+    //   Application APP-0001                        [View job →]
+    // "yes" -> "Yes", "2026-12-01" -> "Dec 1, 2026", anything else as typed
+    function prettyAnswer(answer, type) {
+        if (answer == null || String(answer).trim() === "") return null;
+        if (type === "yesno" || answer === "yes" || answer === "no") return answer === "yes" ? "Yes" : answer === "no" ? "No" : String(answer);
+        if (type === "date" && /^\d{4}-\d{2}-\d{2}$/.test(answer)) {
+            return new Date(answer + "T00:00:00").toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" });
         }
-        container.appendChild(field);
-      });
-
-      // Cover letter: required / optional / off, as set by the employer.
-      const coverSetting = (job.documents && job.documents.coverLetter) || "optional";
-      if (coverSetting === "off") {
-        document.querySelector("#cover-field").hidden = true;
-      } else if (coverSetting === "required") {
-        document.querySelector("#cover-label").textContent = "Cover letter *";
-      }
-
-      form.hidden = false;
-    } catch (error) {
-      message.textContent = "Could not reach the server. Check that the backend is running.";
+        return String(answer);
     }
-  }
 
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    message.textContent = "";
+    // The full application: answers, cover letter, resume, who it was sent as
+    function makeFullApplication(app) {
+        const job = app.job || {};
+        const box = el("div", null, "app-full");
 
-    const answers = job.screeningQuestions.map((question, i) => {
-      if (question.type === "yesno") {
-        const checked = form.querySelector(`input[name="q${i}"]:checked`);
-        return checked ? checked.value : "";
-      }
-      return form.elements["q" + i].value.trim();
-    });
-
-    const button = form.querySelector("button");
-    button.disabled = true;
-
-    try {
-      const response = await fetch(`${API}/applications`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          userId: user.id,
-          jobId: job._id,
-          coverLetter: document.querySelector("#cover-letter").value,
-          answers
-        })
-      });
-      const result = await response.json();
-
-      if (!response.ok) {
-        message.textContent = result.message;
-        return;
-      }
-
-      // Confirmation
-      const app = result.application;
-      form.hidden = true;
-      document.querySelector("#title").textContent = "Application submitted";
-      showCard(`${app.job.title} at ${app.job.company}`, [
-        `Confirmation number: ${app.applicationId}`,
-        `Submitted: ${new Date(app.submittedAt).toLocaleString("en-CA")}`
-      ], app.status);
-    } catch (error) {
-      message.textContent = "Could not reach the server. Check that the backend is running.";
-    } finally {
-      button.disabled = false;
-    }
-  });
-
-  // ---------- My applications ----------
-  async function loadApplications() {
-    try {
-      const response = await fetch(`${API}/applications/user/${user.id}`);
-      const result = await response.json();
-
-      if (!response.ok) {
-        message.textContent = result.message;
-        return;
-      }
-      if (!result.applications.length) {
-        message.textContent = "You have not applied to any jobs yet.";
-        return;
-      }
-
-      result.applications.forEach((app) => {
-        const title = app.job ? `${app.job.title} at ${app.job.company}` : "Job posting removed";
-        const card = showCard(title, [
-          `${app.applicationId} · Applied ${new Date(app.createdAt).toLocaleDateString("en-CA")}`
-        ], app.status);
-
-        // Status history, oldest first
-        const history = el("ol", null, "history");
-        app.statusHistory.forEach((change) => {
-          history.appendChild(el("li",
-            `${change.status} — ${new Date(change.changedAt).toLocaleString("en-CA")}` +
-            (change.note ? ` — ${change.note}` : "")));
+        // Answers to the employer's questions.
+        // Works with answers as ["yes", "2"] (matched to the job's questions)
+        // or as [{ question, answer }].
+        const questions = job.screeningQuestions || app.screeningQuestions || app.questions || [];
+        const answers = app.answers || [];
+        const rows = answers.map((item, i) => {
+            const isPair = item && typeof item === "object";
+            const question = isPair ? (item.question || item.text) : (questions[i] && questions[i].text);
+            const type = isPair ? item.type : (questions[i] && questions[i].type);
+            const answer = prettyAnswer(isPair ? item.answer : item, type);
+            return [question || "Question " + (i + 1), answer];
         });
-        card.appendChild(history);
-      });
-    } catch (error) {
-      message.textContent = "Could not reach the server. Check that the backend is running.";
-    }
-  }
 
-  if (!user || !user.id) {
-    window.location.replace(
-      "../login.html?next=" + encodeURIComponent("jobs/applications.html" + window.location.search)
-    );
-  } else if (jobRef) {
-    loadJob();
-  } else {
-    loadApplications();
-  }
+        if (rows.length) {
+            const part = el("section", null, "app-part");
+            part.appendChild(el("h4", "Your answers"));
+            const list = el("dl", null, "app-answers");
+            rows.forEach(([question, answer]) => {
+                const row = el("div");
+                row.appendChild(el("dt", question));
+                row.appendChild(el("dd", answer || "Not answered", answer ? "" : "is-empty"));
+                list.appendChild(row);
+            });
+            part.appendChild(list);
+            box.appendChild(part);
+        }
+
+        // Cover letter
+        const cover = (app.coverLetter || "").trim();
+        const coverPart = el("section", null, "app-part");
+        coverPart.appendChild(el("h4", "Cover letter"));
+        coverPart.appendChild(el("p", cover || "No cover letter was sent.", "app-cover" + (cover ? "" : " is-empty")));
+        box.appendChild(coverPart);
+
+        // Resume and who it was sent as (only if the server includes them)
+        const resumeName = (app.resume && (app.resume.file_name || app.resume.fileName)) || app.resumeFileName;
+        const person = app.applicant || app.user || app.profile;
+        const sentAs = person && typeof person === "object"
+            ? [[person.first_name, person.last_name].filter(Boolean).join(" "), person.email].filter(Boolean).join(" · ")
+            : null;
+
+        if (resumeName || sentAs) {
+            const part = el("section", null, "app-part");
+            part.appendChild(el("h4", "Sent with"));
+            const list = el("dl", null, "app-answers");
+            if (sentAs) {
+                const row = el("div");
+                row.appendChild(el("dt", "Your details"));
+                row.appendChild(el("dd", sentAs));
+                list.appendChild(row);
+            }
+            if (resumeName) {
+                const row = el("div");
+                row.appendChild(el("dt", "Resume"));
+                row.appendChild(el("dd", resumeName));
+                list.appendChild(row);
+            }
+            part.appendChild(list);
+            box.appendChild(part);
+        }
+
+        return box;
+    }
+
+    function makeAppItem(app) {
+        const job = app.job;
+        // Not clickable as a whole, so the application text can be read and selected
+        const card = el("li", null, "job-card app-card no-overlay");
+        card.dataset.status = app.status || "";
+
+        // Top: job title + company, status badge on the right
+        const top = el("div", null, "job-top");
+        const titleBox = el("div");
+        const title = el("h3", null, "job-title");
+        if (job && job.postingId) {
+            const link = el("a", job.title);
+            link.href = DETAIL_PAGE + "?id=" + encodeURIComponent(job.postingId);
+            title.appendChild(link);
+            card.classList.add("is-link");
+        } else {
+            title.textContent = job ? job.title : "Job posting removed";
+        }
+        titleBox.appendChild(title);
+        if (job && job.company) titleBox.appendChild(el("p", job.company, "job-company"));
+        top.appendChild(titleBox);
+
+        if (app.status) {
+            const badge = el("span", app.status, "cc-badge");
+            badge.dataset.status = app.status;
+            top.appendChild(badge);
+        }
+        card.appendChild(top);
+
+        // Key facts with icons
+        const facts = el("ul", null, "job-facts");
+        if (app.createdAt) facts.appendChild(fact("deadline", "Applied " + formatDate(app.createdAt)));
+        if (job && job.location) facts.appendChild(fact("location", job.location));
+        if (job && job.workplace) facts.appendChild(fact("workplace", prettyLabel(job.workplace)));
+        if (job && job.employmentType) facts.appendChild(fact("type", prettyLabel(job.employmentType)));
+        if (facts.children.length) card.appendChild(facts);
+
+        // The full application, shown right away
+        card.appendChild(makeFullApplication(app));
+
+        // Latest update, then the full history in a fold-out
+        const history = app.statusHistory || [];
+        if (history.length) {
+            const latest = history[history.length - 1];
+            const latestLine = el("p", null, "app-latest");
+            latestLine.appendChild(el("strong", "Latest: "));
+            latestLine.appendChild(document.createTextNode(
+                latest.status + " on " + formatDate(latest.changedAt) +
+                (latest.note ? " — " + latest.note : "")));
+            card.appendChild(latestLine);
+
+            if (history.length > 1) {
+                const details = el("details", null, "app-history");
+                details.appendChild(el("summary", "Status history (" + history.length + ")"));
+                const steps = el("ol");
+                history.forEach(change => {
+                    const step = el("li");
+                    step.appendChild(el("span", change.status, "app-step-status"));
+                    step.appendChild(el("span",
+                        " · " + new Date(change.changedAt).toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" }),
+                        "app-step-date"));
+                    if (change.note) step.appendChild(el("p", change.note, "app-step-note"));
+                    steps.appendChild(step);
+                });
+                details.appendChild(steps);
+                card.appendChild(details);
+            }
+        }
+
+        // Bottom: application number + "View job" button
+        const bottom = el("div", null, "job-bottom");
+        bottom.appendChild(el("span", app.applicationId ? "Application " + app.applicationId : "", "job-id"));
+        if (card.classList.contains("is-link")) {
+            // A real link here, since the card itself isn't clickable
+            const cta = el("a", "View job", "job-cta");
+            cta.href = DETAIL_PAGE + "?id=" + encodeURIComponent(job.postingId);
+            cta.appendChild(icon("arrow", 14));
+            bottom.appendChild(cta);
+        }
+        card.appendChild(bottom);
+
+        return card;
+    }
+
+    // ---------- UNFINISHED APPLICATIONS (saved with "Save for later") ----------
+    // The job page keeps drafts in this browser:
+    //   localStorage "cc_drafts_<userId>" = { "<postingId>": { title, company, savedAt, ... } }
+
+    function draftDeadlinePassed(deadline) {
+        return deadline && Date.now() >= new Date(deadline).getTime() + 24 * 60 * 60 * 1000;
+    }
+
+    // One unfinished application = one card with Continue and Discard
+    function makeDraftItem(draft) {
+        const closed = draftDeadlinePassed(draft.deadline);
+        const card = el("li", null, "job-card app-card is-link");
+        card.dataset.status = "Unfinished";
+        const continueUrl = DETAIL_PAGE + "?id=" + encodeURIComponent(draft.postingId) + "&apply=1";
+
+        // Top: title + company, badge on the right
+        const top = el("div", null, "job-top");
+        const titleBox = el("div");
+        const title = el("h3", null, "job-title");
+        const link = el("a", draft.title || "Job posting");
+        link.href = continueUrl;
+        title.appendChild(link);
+        titleBox.appendChild(title);
+        if (draft.company) titleBox.appendChild(el("p", draft.company, "job-company"));
+        top.appendChild(titleBox);
+        const badge = el("span", closed ? "Closed" : "Unfinished", "cc-badge");
+        badge.dataset.status = closed ? "Rejected" : "Unfinished";
+        top.appendChild(badge);
+        card.appendChild(top);
+
+        // Facts: when it was saved, where, deadline
+        const facts = el("ul", null, "job-facts");
+        facts.appendChild(fact("type", "Saved " + new Date(draft.savedAt).toLocaleString("en-CA",
+            { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })));
+        if (draft.location) facts.appendChild(fact("location", draft.location));
+        if (draft.deadline) {
+            const deadline = new Date(draft.deadline).toLocaleDateString("en-CA", { month: "short", day: "numeric", timeZone: "UTC" });
+            facts.appendChild(fact("deadline", (closed ? "Closed " : "Apply by ") + deadline, "is-deadline"));
+        }
+        card.appendChild(facts);
+
+        // How far along: questions answered + cover letter
+        const answered = (draft.answers || []).filter(Boolean).length;
+        const total = (draft.answers || []).length;
+        const progress = [];
+        if (total) progress.push(answered + " of " + total + " questions answered");
+        if (draft.coverLetter && draft.coverLetter.trim()) progress.push("cover letter started");
+        if (Object.keys(draft.profileEdits || {}).length) progress.push("profile changes not saved yet");
+        if (progress.length) {
+            const line = el("p", null, "app-latest");
+            line.appendChild(el("strong", "Progress: "));
+            line.appendChild(document.createTextNode(progress.join(" · ")));
+            card.appendChild(line);
+        }
+
+        // Bottom: Discard + Continue
+        const bottom = el("div", null, "job-bottom");
+        const discard = el("button", "Discard", "draft-discard");
+        discard.type = "button";
+        discard.addEventListener("click", () => {
+            if (!confirm("Discard your unfinished application for " + (draft.title || "this job") + "?")) return;
+            const drafts = loadDrafts();
+            delete drafts[draft.postingId];
+            writeDrafts(drafts);
+            renderDrafts(new Set());
+        });
+        bottom.appendChild(discard);
+
+        const cta = el("span", closed ? "View job" : "Continue", "job-cta");
+        cta.appendChild(icon("arrow", 14));
+        cta.setAttribute("aria-hidden", "true");
+        bottom.appendChild(cta);
+        card.appendChild(bottom);
+
+        return card;
+    }
+
+    // Shows the Unfinished section. appliedIds = jobs already submitted (their drafts are removed).
+    function renderDrafts(appliedIds) {
+        const section = document.getElementById("drafts-section");
+        const listEl = document.getElementById("drafts-list");
+        if (!user || !(user.id || user._id)) { section.hidden = true; return 0; }
+
+        const drafts = loadDrafts();
+        let changed = false;
+        appliedIds.forEach(id => {
+            if (drafts[id]) { delete drafts[id]; changed = true; }
+        });
+        if (changed) writeDrafts(drafts);
+
+        const list = Object.values(drafts).sort((a, b) => new Date(b.savedAt) - new Date(a.savedAt));
+        listEl.innerHTML = "";
+        list.forEach(draft => listEl.appendChild(makeDraftItem(draft)));
+        section.hidden = list.length === 0;
+        document.getElementById("drafts-status").textContent =
+            list.length + (list.length === 1 ? " saved for later" : " saved for later");
+        return list.length;
+    }
+
+    async function loadApplications() {
+        const appsList = document.getElementById("apps-list");
+        const appsStatus = document.getElementById("apps-status");
+        const userId = user && (user.id || user._id);
+
+        appsList.innerHTML = "";
+        if (!userId) {
+            emptyMessage(appsList, "Log in to see your applications.");
+            return;
+        }
+
+        // Show saved drafts right away (they don't need the server)
+        renderDrafts(new Set());
+
+        appsStatus.textContent = "Loading...";
+        try {
+            const data = { applications: await fetchApplications() };
+
+            // Remove drafts for jobs that were submitted since
+            renderDrafts(new Set(data.applications
+                .map(app => app.job && app.job.postingId)
+                .filter(Boolean)));
+
+            if (!data.applications.length) {
+                appsStatus.textContent = "";
+                emptyMessage(appsList, "You haven't submitted any applications yet.");
+                return;
+            }
+            appsStatus.textContent = data.applications.length +
+                (data.applications.length === 1 ? " application" : " applications");
+
+            data.applications.forEach(app => appsList.appendChild(makeAppItem(app)));
+        } catch (err) {
+            appsStatus.textContent = "";
+            emptyMessage(appsList, "Couldn't load your applications. Is the server running?");
+            console.error(err);
+        }
+    }
+
+
+        loadApplications();
 </script>
 </body>
 </html>

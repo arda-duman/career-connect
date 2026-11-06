@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity | Career Connect</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- style.css has the shared colour variables; seeker.css styles all the job seeker pages -->
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/seeker.css">
+</head>
+<body class="seeker-page">
+
+    <!-- HEADER -->
+    <header class="cc-header">
+        <div class="cc-wrap cc-header-inner">
+            <a class="cc-logo" href="seekerhomepage.html">Career Connect</a>
+            <div class="cc-user">
+                <!-- Avatar + name link to the profile -->
+                <a class="cc-header-profile" href="../auth/profile-management.html" title="View your profile">
+                    <span class="cc-mini-avatar" id="mini-avatar" aria-hidden="true">?</span>
+                    <span class="cc-user-name" id="user-name">Profile</span>
+                </a>
+                <a class="cc-logout" href="../auth/login.html" id="logout">Log out</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="cc-wrap cc-layout">
+
+        <!-- LEFT: profile card and the links to each section -->
+        <aside class="cc-side">
+            <div class="cc-card">
+                <div class="cc-banner"></div>
+                <div class="cc-profile">
+                    <a class="cc-profile-link" href="/frontend/pages/auth/profile-management.html">
+                        <div class="cc-avatar" id="avatar" aria-hidden="true">?</div>
+                        <h2 class="cc-welcome" id="welcome">Welcome!</h2>
+                        <p class="cc-role" id="headline">Job seeker</p>
+                    </a>
+                    <a class="cc-profile-btn" href="/frontend/pages/auth/profile-management.html">View profile</a>
+                </div>
+
+                <!-- Each section is its own page -->
+                <nav class="cc-tabs" aria-label="Sections">
+                    <a class="cc-tab" href="/frontend/pages/seeker/seekerhomepage.html">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        <span class="tab-long">Current job postings</span><span class="tab-short">Jobs</span>
+                    </a>
+                    <a class="cc-tab" href="/frontend/pages/auth/jobs/applications.html">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 12l2 2 4-4"/></svg>
+                        <span class="tab-long">My applications</span><span class="tab-short">Applications</span>
+                    </a>
+                    <a class="cc-tab" href="/frontend/pages/seeker/activity.html" aria-current="page">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+                        Activity
+                    </a>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- RIGHT: job-search numbers -->
+        <main class="cc-main">
+            <!-- ACTIVITY (job-search numbers, worked out from the applications) -->
+            <div class="cc-main">
+                <div class="job-results-head">
+                    <h2>Your job search</h2>
+                    <p class="cc-count" id="activity-status" aria-live="polite"></p>
+                </div>
+
+                <div id="activity-body" hidden>
+                    <!-- Headline numbers -->
+                    <div class="kpi-row" id="kpi-row"></div>
+
+                    <!-- Applications sent per week -->
+                    <section class="cc-card chart-card">
+                        <div class="chart-head">
+                            <div>
+                                <h3>Applications sent per week</h3>
+                                <p class="chart-sub" id="chart-sub">Last 12 weeks</p>
+                            </div>
+                            <button type="button" class="cc-link" id="table-toggle" aria-expanded="false">View as table</button>
+                        </div>
+                        <div class="chart" id="week-chart"></div>
+                        <div class="chart-tip" id="chart-tip" role="status" hidden></div>
+                        <table class="chart-table" id="week-table" hidden>
+                            <thead><tr><th scope="col">Week of</th><th scope="col">Applications</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </section>
+
+                    <!-- Where applications stand -->
+                    <section class="cc-card chart-card">
+                        <div class="chart-head">
+                            <div>
+                                <h3>Where your applications stand</h3>
+                                <p class="chart-sub">Current status of every application</p>
+                            </div>
+                        </div>
+                        <ul class="status-bars" id="status-bars"></ul>
+                    </section>
+                </div>
+
+                <div class="cc-card" id="activity-empty" hidden>
+                    <p class="cc-empty" id="activity-empty-text"></p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <footer class="cc-footer">
+        <p>&copy; 2026 Career Connect. All rights reserved.</p>
+    </footer>
+
+<!-- Shared code (user, helpers, applications list), then this page's own code -->
+<script src="/backend/seeker.js"></script>
+<script>
+    // ---------- ACTIVITY (job-search numbers) ----------
+    // Everything here is worked out from the same applications list as "My applications".
+
+    const DECIDED = ["Interview", "Offered", "Rejected"];       // the employer got back to you
+    const STATUS_ORDER = ["Submitted", "Under Review", "Interview", "Offered", "Rejected"];
+    const DAY = 24 * 60 * 60 * 1000;
+
+    // Monday 00:00 of the week a date is in
+    function startOfWeek(date) {
+        const d = new Date(date);
+        d.setHours(0, 0, 0, 0);
+        d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+        return d;
+    }
+
+    function shortDate(date) {
+        return date.toLocaleDateString("en-CA", { month: "short", day: "numeric" });
+    }
+
+    function appliedOn(app) {
+        return new Date(app.createdAt || app.submittedAt);
+    }
+
+    // When the employer first got back to you (interview, offer or rejection), or null
+    function firstResponse(app) {
+        const change = (app.statusHistory || []).find(c => DECIDED.includes(c.status));
+        return change ? new Date(change.changedAt) : null;
+    }
+
+    function reachedInterview(app) {
+        return app.status === "Interview" || app.status === "Offered" ||
+            (app.statusHistory || []).some(c => c.status === "Interview");
+    }
+
+    function kpiTile(label, value, sub) {
+        const tile = el("div", null, "cc-card kpi");
+        tile.appendChild(el("p", label, "kpi-label"));
+        tile.appendChild(el("p", String(value), "kpi-value"));
+        if (sub) tile.appendChild(el("p", sub, "kpi-sub"));
+        return tile;
+    }
+
+    function renderKpis(apps) {
+        const row = document.getElementById("kpi-row");
+        row.innerHTML = "";
+
+        const thisWeekStart = startOfWeek(new Date());
+        const lastWeekStart = new Date(thisWeekStart.getTime() - 7 * DAY);
+        const thisWeek = apps.filter(a => appliedOn(a) >= thisWeekStart).length;
+        const lastWeek = apps.filter(a => appliedOn(a) >= lastWeekStart && appliedOn(a) < thisWeekStart).length;
+
+        const heardBack = apps.filter(a => DECIDED.includes(a.status) || (a.statusHistory || []).some(c => DECIDED.includes(c.status)));
+        const rate = apps.length ? Math.round((heardBack.length / apps.length) * 100) : 0;
+        const waits = heardBack
+            .map(a => { const r = firstResponse(a); return r ? (r - appliedOn(a)) / DAY : null; })
+            .filter(days => days != null && days >= 0);
+        const avgWait = waits.length ? Math.round(waits.reduce((s, d) => s + d, 0) / waits.length) : null;
+
+        const interviews = apps.filter(reachedInterview).length;
+        const offers = apps.filter(a => a.status === "Offered").length;
+        const drafts = Object.keys(loadDrafts()).length;
+
+        const diff = thisWeek - lastWeek;
+        const weekSub = diff === 0 ? "Same as last week"
+            : (diff > 0 ? "+" : "−") + Math.abs(diff) + " vs last week";
+
+        row.appendChild(kpiTile("Applications sent", apps.length,
+            drafts ? drafts + " unfinished" : "All time"));
+        row.appendChild(kpiTile("This week", thisWeek, weekSub));
+        row.appendChild(kpiTile("Response rate", rate + "%",
+            heardBack.length + " of " + apps.length + " heard back" +
+            (avgWait != null ? " · avg " + avgWait + (avgWait === 1 ? " day" : " days") : "")));
+        row.appendChild(kpiTile("Interviews", interviews,
+            apps.length ? Math.round((interviews / apps.length) * 100) + "% of applications" : ""));
+        row.appendChild(kpiTile("Offers", offers, offers ? "Congratulations!" : "Keep going"));
+    }
+
+    // Applications per week for the last 12 weeks (oldest first)
+    function weeklyCounts(apps) {
+        const current = startOfWeek(new Date());
+        const weeks = [];
+        for (let i = 11; i >= 0; i--) {
+            const start = new Date(current.getTime() - i * 7 * DAY);
+            // Daylight saving can shift by an hour, so snap back to Monday 00:00
+            weeks.push({ start: startOfWeek(new Date(start.getTime() + 12 * 60 * 60 * 1000)), count: 0 });
+        }
+        apps.forEach(app => {
+            const week = startOfWeek(appliedOn(app)).getTime();
+            const slot = weeks.find(w => w.start.getTime() === week);
+            if (slot) slot.count++;
+        });
+        return weeks;
+    }
+
+    // Round the top of the axis up to a clean number with 3-4 gridlines
+    function niceScale(max) {
+        if (max <= 4) return { top: Math.max(max, 1) <= 2 ? 2 : 4, step: 1 };
+        const step = Math.ceil(max / 4);
+        return { top: step * Math.ceil(max / step), step };
+    }
+
+    function renderWeekChart(apps) {
+        const weeks = weeklyCounts(apps);
+        const chart = document.getElementById("week-chart");
+        const tip = document.getElementById("chart-tip");
+        chart.innerHTML = "";
+
+        const max = Math.max(0, ...weeks.map(w => w.count));
+        const { top, step } = niceScale(max);
+        const total = weeks.reduce((s, w) => s + w.count, 0);
+        document.getElementById("chart-sub").textContent =
+            "Last 12 weeks · " + total + (total === 1 ? " application" : " applications");
+
+        // Plot area with gridlines and y-axis numbers
+        const plot = el("div", null, "chart-plot");
+        for (let value = 0; value <= top; value += step) {
+            const line = el("div", null, "chart-grid" + (value === 0 ? " is-base" : ""));
+            line.style.bottom = (value / top) * 100 + "%";
+            line.appendChild(el("span", String(value), "chart-tick"));
+            plot.appendChild(line);
+        }
+
+        const cols = el("div", null, "chart-cols");
+        const labels = el("div", null, "chart-xlabels");
+        const lastIndex = weeks.length - 1;
+        const maxIndex = weeks.findIndex(w => w.count === max && max > 0);
+
+        weeks.forEach((week, i) => {
+            const end = new Date(week.start.getTime() + 6 * DAY);
+            const range = shortDate(week.start) + " – " + shortDate(end);
+            const text = week.count + (week.count === 1 ? " application" : " applications");
+
+            const col = el("div", null, "chart-col");
+            col.tabIndex = 0;
+            col.setAttribute("aria-label", "Week of " + range + ": " + text);
+
+            if (week.count > 0) {
+                const bar = el("div", null, "chart-bar" + (i === lastIndex ? " is-current" : ""));
+                bar.style.height = (week.count / top) * 100 + "%";
+                // Label only this week's bar and the highest week
+                if (i === lastIndex || i === maxIndex) bar.appendChild(el("span", String(week.count), "chart-value"));
+                col.appendChild(bar);
+            }
+
+            const show = () => {
+                tip.textContent = "";
+                tip.appendChild(el("strong", text));
+                tip.appendChild(el("span", (i === lastIndex ? "This week · " : "") + range));
+                tip.hidden = false;
+                const colBox = col.getBoundingClientRect();
+                const cardBox = chart.parentElement.getBoundingClientRect();
+                const barTop = week.count ? col.lastChild.getBoundingClientRect().top : plot.getBoundingClientRect().bottom;
+                tip.style.left = (colBox.left - cardBox.left + colBox.width / 2) + "px";
+                tip.style.top = (barTop - cardBox.top - 8) + "px";
+                col.classList.add("is-hover");
+            };
+            const hide = () => { tip.hidden = true; col.classList.remove("is-hover"); };
+            col.addEventListener("mouseenter", show);
+            col.addEventListener("focus", show);
+            col.addEventListener("mouseleave", hide);
+            col.addEventListener("blur", hide);
+            cols.appendChild(col);
+
+            // Date under every other week, and always "This week" under the last one
+            // (on phones only every 4th date shows, so they don't run together)
+            const isLast = i === lastIndex;
+            const label = el("span", isLast ? "This week" : (i % 2 === 1 ? "" : shortDate(week.start)),
+                "chart-xlabel" + (!isLast && (i % 4 !== 0 || i > lastIndex - 3) ? " is-minor" : ""));
+            labels.appendChild(label);
+        });
+
+        plot.appendChild(cols);
+        chart.appendChild(plot);
+        chart.appendChild(labels);
+
+        // Same numbers as a table
+        const body = document.querySelector("#week-table tbody");
+        body.innerHTML = "";
+        weeks.slice().reverse().forEach(week => {
+            const row = el("tr");
+            row.appendChild(el("td", shortDate(week.start) + (week === weeks[lastIndex] ? " (this week)" : "")));
+            row.appendChild(el("td", String(week.count)));
+            body.appendChild(row);
+        });
+    }
+
+    document.getElementById("table-toggle").addEventListener("click", (event) => {
+        const table = document.getElementById("week-table");
+        const showTable = table.hidden;
+        table.hidden = !showTable;
+        document.getElementById("week-chart").hidden = showTable;
+        event.currentTarget.textContent = showTable ? "View as chart" : "View as table";
+        event.currentTarget.setAttribute("aria-expanded", showTable);
+    });
+
+    function renderStatusBars(apps) {
+        const list = document.getElementById("status-bars");
+        list.innerHTML = "";
+
+        const counts = {};
+        apps.forEach(app => {
+            const status = app.status || "Submitted";
+            counts[status] = (counts[status] || 0) + 1;
+        });
+        const statuses = STATUS_ORDER.filter(s => counts[s])
+            .concat(Object.keys(counts).filter(s => !STATUS_ORDER.includes(s)));
+
+        statuses.forEach(status => {
+            const share = Math.round((counts[status] / apps.length) * 100);
+            const row = el("li", null, "status-row");
+            row.appendChild(el("span", status, "status-name"));
+            const track = el("span", null, "status-track");
+            const fill = el("span", null, "status-fill");
+            fill.style.width = share + "%";
+            track.appendChild(fill);
+            row.appendChild(track);
+            row.appendChild(el("span", counts[status] + " · " + share + "%", "status-count"));
+            row.title = status + ": " + counts[status] + " of " + apps.length + " applications";
+            list.appendChild(row);
+        });
+    }
+
+    async function loadActivity() {
+        const status = document.getElementById("activity-status");
+        const body = document.getElementById("activity-body");
+        const empty = document.getElementById("activity-empty");
+        const emptyText = document.getElementById("activity-empty-text");
+
+        if (!user || !(user.id || user._id)) {
+            emptyText.textContent = "Log in to see your activity.";
+            empty.hidden = false;
+            return;
+        }
+
+        status.textContent = "Loading...";
+        try {
+            const apps = await fetchApplications();
+            status.textContent = "";
+
+            if (!apps.length) {
+                const drafts = Object.keys(loadDrafts()).length;
+                emptyText.textContent = "Once you apply to jobs, your activity shows up here." +
+                    (drafts ? " You have " + drafts + " unfinished application" + (drafts === 1 ? "" : "s") + " in My applications." : "");
+                empty.hidden = false;
+                body.hidden = true;
+                return;
+            }
+
+            empty.hidden = true;
+            body.hidden = false;
+            renderKpis(apps);
+            renderWeekChart(apps);
+            renderStatusBars(apps);
+        } catch (err) {
+            status.textContent = "";
+            emptyText.textContent = "Couldn't load your activity. Is the server running?";
+            empty.hidden = false;
+            console.error(err);
+        }
+    }
+
+
+        loadActivity();
+</script>
+</body>
+</html>
