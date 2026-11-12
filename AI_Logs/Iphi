@@ -316,3 +316,11 @@ This interaction helped me understand how CI works: instead of testing by hand, 
 
 **Responsible Person:**
 Iphigénie Prud'homme
+----------------------------------------------------------------------------
+The AI-generated code was used to update the seeker homepage (`seekerhomepage.html`). It added a "Welcome, [name]!" heading that uses the signed-in user's first name, and two tabs, "Current Job Postings" and "My Applications", so job seekers can switch between browsing postings and checking their application status without leaving the page. The AI also helped fix the broken stylesheet links that caused the page to load with no formatting. The AI's suggestion for the Log out link (`../auth/login.html`) was incorrect because the `auth` folder is inside `pages`, so I corrected it back to `auth/login.html`.
+
+**Reflection:**
+This interaction helped me understand how relative paths work: a link is always read from the folder the current page is in, so files in different folders need `../` to go up a level. I also learned that the "MIME type ('text/html')" error means the server sent back an error page instead of the CSS file, which usually means the path is wrong. Building the tabs showed me how one page can show and hide sections with JavaScript instead of loading a new page. Checking the AI's suggestions against our actual folder structure was important, since one of its fixes would have broken the Log out button.
+
+**Responsible Person:**
+Iphigénie Prud'homme

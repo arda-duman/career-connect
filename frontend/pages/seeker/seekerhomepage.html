@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find a job | Career Connect</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- style.css has the shared colour variables; seeker.css styles all the job seeker pages -->
+    <link rel="stylesheet" href="/frontend/css/style.css">
+    <link rel="stylesheet" href="/frontend/css/seeker.css">
+</head>
+<body class="seeker-page">
+
+    <!-- HEADER -->
+    <header class="cc-header">
+        <div class="cc-wrap cc-header-inner">
+            <a class="cc-logo" href="seekerhomepage.html">Career Connect</a>
+            <div class="cc-user">
+                <!-- Avatar + name link to the profile -->
+                <a class="cc-header-profile" href="../auth/profile-management.html" title="View your profile">
+                    <span class="cc-mini-avatar" id="mini-avatar" aria-hidden="true">?</span>
+                    <span class="cc-user-name" id="user-name">Profile</span>
+                </a>
+                <a class="cc-logout" href="../auth/login.html" id="logout">Log out</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="cc-wrap cc-layout">
+
+        <!-- LEFT: profile card and the links to each section -->
+        <aside class="cc-side">
+            <div class="cc-card">
+                <div class="cc-banner"></div>
+                <div class="cc-profile">
+                    <a class="cc-profile-link" href="../auth/profile-management.html">
+                        <div class="cc-avatar" id="avatar" aria-hidden="true">?</div>
+                        <h2 class="cc-welcome" id="welcome">Welcome!</h2>
+                        <p class="cc-role" id="headline">Job seeker</p>
+                    </a>
+                    <a class="cc-profile-btn" href="../auth/profile-management.html">View profile</a>
+                </div>
+
+                <!-- Each section is its own page -->
+                <nav class="cc-tabs" aria-label="Sections">
+                    <a class="cc-tab" href="seekerhomepage.html" aria-current="page">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        <span class="tab-long">Current job postings</span><span class="tab-short">Jobs</span>
+                    </a>
+                    <a class="cc-tab" href="/frontend/pages/auth/jobs/applications.html">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 12l2 2 4-4"/></svg>
+                        <span class="tab-long">My applications</span><span class="tab-short">Applications</span>
+                    </a>
+                    <a class="cc-tab" href="/frontend/pages/seeker/activity.html">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+                        Activity
+                    </a>
+                </nav>
+            </div>
+
+            <div class="cc-card cc-id-card">
+                <h2>Have a posting ID?</h2>
+                <form id="id-form" class="cc-id-form">
+                    <label class="visually-hidden" for="posting-id">Posting ID</label>
+                    <input id="posting-id" class="cc-input" type="text" placeholder="A-000000001">
+                    <button type="submit" class="cc-btn cc-btn-outline">Search</button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- RIGHT: current job postings -->
+        <main class="cc-main">
+            <!-- JOB POSTINGS -->
+            <div class="cc-main">
+
+                <section class="cc-card cc-search-card">
+                    <h1>Find your next job</h1>
+                    <p class="cc-sub">Browse current openings posted by recruiters on Career Connect.</p>
+
+                    <form id="search-form" class="cc-search" role="search">
+                        <label class="visually-hidden" for="keyword">Keyword</label>
+                        <input id="keyword" class="cc-search-input" type="text" placeholder="Job title, company or keyword">
+
+                        <button type="submit" class="cc-search-btn">Search</button>
+                    </form>
+
+                    <!-- Filter pills: options are filled in from the postings -->
+                    <div class="cc-filters">
+                        <label class="visually-hidden" for="employment-type">Job type</label>
+                        <select id="employment-type" class="cc-pill">
+                            <option value="">Job type</option>
+                        </select>
+
+                        <label class="visually-hidden" for="workplace">Workplace</label>
+                        <select id="workplace" class="cc-pill">
+                            <option value="">Workplace</option>
+                        </select>
+
+                        <button type="button" id="show-all" class="cc-link">Clear filters</button>
+                    </div>
+                </section>
+
+                <!-- Each posting is its own card -->
+                <section class="job-results">
+                    <div class="job-results-head">
+                        <h2>Current job postings</h2>
+                        <p id="status" class="cc-count" aria-live="polite"></p>
+                    </div>
+                    <ul id="job-list" class="job-cards"></ul>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <footer class="cc-footer">
+        <p>&copy; 2026 Career Connect. All rights reserved.</p>
+    </footer>
+
+<!-- Shared code (user, helpers, applications list), then this page's own code -->
+<script src="/backend/seeker.js"></script>
+<script>
+    const list = document.getElementById("job-list");
+    const statusText = document.getElementById("status");
+    const typeSelect = document.getElementById("employment-type");
+    const workplaceSelect = document.getElementById("workplace");
+
+
+    // ---------- JOB POSTINGS ----------
+
+    // One job posting = one card. Clicking it opens the job details page.
+    //
+    //   Junior Web Developer                    [NEW] 3 days ago
+    //   Northwind Labs
+    //   📍 Montreal   🏢 Hybrid   🕒 Full-time   💵 $55,000 - $65,000 / year   📅 Apply by Nov 30
+    //   Build and maintain web pages for clients using HTML, CSS...
+    //   ─────────────────────────────────────────────────────────
+    //   ID A-000000001                                [View details →]
+    function makeJobItem(job) {
+        const card = el("li", null, "job-card");
+        const detailUrl = DETAIL_PAGE + "?id=" + encodeURIComponent(job.postingId || "");
+
+        // Top: title + company, posted date on the right
+        const top = el("div", null, "job-top");
+        const titleBox = el("div");
+        const title = el("h3", null, "job-title");
+        const link = el("a", job.title);
+        link.href = detailUrl;
+        title.appendChild(link);
+        titleBox.appendChild(title);
+        if (job.company) titleBox.appendChild(el("p", job.company, "job-company"));
+        top.appendChild(titleBox);
+
+        const posted = formatPosted(job.createdAt);
+        if (posted) {
+            const postedBox = el("span", null, "job-posted");
+            const days = (Date.now() - new Date(job.createdAt)) / 86400000;
+            if (days < 7) postedBox.appendChild(el("span", "New", "job-new"));
+            postedBox.appendChild(document.createTextNode(posted.replace("Posted ", "")));
+            postedBox.title = formatDate(job.createdAt);
+            top.appendChild(postedBox);
+        }
+        card.appendChild(top);
+
+        // Key facts with icons
+        const facts = el("ul", null, "job-facts");
+        if (job.location) facts.appendChild(fact("location", job.location));
+        if (job.workplace) facts.appendChild(fact("workplace", prettyLabel(job.workplace)));
+        if (job.employmentType) facts.appendChild(fact("type", prettyLabel(job.employmentType)));
+        const pay = formatSalary(job.salary);
+        if (pay) facts.appendChild(fact("pay", pay, "is-pay"));
+        if (job.deadline) {
+            const deadline = new Date(job.deadline).toLocaleDateString("en-CA", { month: "short", day: "numeric", timeZone: "UTC" });
+            facts.appendChild(fact("deadline", "Apply by " + deadline, "is-deadline"));
+        }
+        if (facts.children.length) card.appendChild(facts);
+
+        // Short description (cut to 2 lines by CSS)
+        if (job.description) card.appendChild(el("p", job.description, "job-desc"));
+
+        // Bottom: posting ID + "View details" button
+        const bottom = el("div", null, "job-bottom");
+        bottom.appendChild(el("span", job.postingId ? "ID " + job.postingId : "", "job-id"));
+        const cta = el("span", "View details", "job-cta");
+        cta.appendChild(icon("arrow", 14));
+        cta.setAttribute("aria-hidden", "true");
+        bottom.appendChild(cta);
+        card.appendChild(bottom);
+
+        return card;
+    }
+
+    // Turns different spellings into one key, so "On-site", "onsite"
+    // and "on site" all count as the same option: "onsite"
+    function filterKey(value) {
+        return (value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    }
+
+    // Adds any new job types / workplaces from the results to the pills (no duplicates)
+    function addFilterOptions(jobs) {
+        [[typeSelect, "employmentType"], [workplaceSelect, "workplace"]].forEach(([select, field]) => {
+            const existing = new Set([...select.options].map(o => o.value));
+            jobs.forEach(job => {
+                const key = filterKey(job[field]);
+                if (key && !existing.has(key)) {
+                    existing.add(key);
+                    select.appendChild(new Option(prettyLabel(job[field]), key));
+                }
+            });
+        });
+    }
+
+    // Does this job match the job type and workplace pills?
+    function matchesPills(job) {
+        const typeOk = !typeSelect.value || filterKey(job.employmentType) === typeSelect.value;
+        const workplaceOk = !workplaceSelect.value || filterKey(job.workplace) === workplaceSelect.value;
+        return typeOk && workplaceOk;
+    }
+
+    // Highlights a pill when its filter is in use
+    function updatePills() {
+        typeSelect.classList.toggle("is-active", typeSelect.value !== "");
+        workplaceSelect.classList.toggle("is-active", workplaceSelect.value !== "");
+    }
+
+    function showJobs(jobs) {
+        list.innerHTML = "";
+        if (jobs.length === 0) {
+            statusText.textContent = "0 results";
+            emptyMessage(list, "No postings match your search.");
+            return;
+        }
+        statusText.textContent = jobs.length + (jobs.length === 1 ? " result" : " results");
+        jobs.forEach(job => list.appendChild(makeJobItem(job)));
+    }
+
+    // Does this job match every word typed in the search bar?
+    // Checks the title, company, city, job type, workplace and description.
+    function matchesSearch(job, searchText) {
+        const words = searchText.toLowerCase().split(/\s+/).filter(Boolean);
+        if (!words.length) return true;
+
+        const jobText = [
+            job.title, job.company, job.location, job.postingId,
+            job.employmentType, job.workplace, job.description
+        ].filter(Boolean).join(" ").toLowerCase();
+
+        return words.every(word => jobText.includes(word));
+    }
+
+    // The postings from the last server request, kept so typing can filter them instantly
+    let allJobs = [];
+
+    // Does this job's posting ID contain what's typed in the posting ID box?
+    function matchesId(job, idText) {
+        const typed = idText.toLowerCase();
+        if (!typed) return true;
+        return (job.postingId || "").toLowerCase().includes(typed);
+    }
+
+    // Shows only the saved postings that match the search bar, the posting ID box and the pills
+    function filterShownJobs() {
+        updatePills();
+        const searchText = document.getElementById("keyword").value.trim();
+        const idText = document.getElementById("posting-id").value.trim();
+        showJobs(allJobs.filter(job =>
+            matchesSearch(job, searchText) && matchesId(job, idText) && matchesPills(job)));
+    }
+
+    // Gets all postings from the server once; all filtering happens here on the page
+    async function loadJobs() {
+        statusText.textContent = "Loading...";
+
+        try {
+            const res = await fetch(API_URL);
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message);
+            allJobs = data.postings;
+            addFilterOptions(allJobs);
+            filterShownJobs();
+        } catch (err) {
+            statusText.textContent = "";
+            emptyMessage(list, "Couldn't load postings. Is the server running?");
+            console.error(err);
+        }
+    }
+
+
+    // ---------- EVENTS ----------
+
+    // Posting ID box: Enter / the button just filters the list and stays on this page
+    document.getElementById("id-form").addEventListener("submit", e => {
+        e.preventDefault();
+        filterShownJobs();
+    });
+
+    // Search button / Enter: refresh from the server
+    document.getElementById("search-form").addEventListener("submit", e => {
+        e.preventDefault();
+        loadJobs();
+    });
+
+    // Live search: every letter typed hides the jobs that no longer match
+    document.getElementById("keyword").addEventListener("input", () => {
+        filterShownJobs();
+    });
+
+    // Live posting ID search: same idea, but only looks at the posting ID
+    document.getElementById("posting-id").addEventListener("input", () => {
+        filterShownJobs();
+    });
+
+    // Filter pills apply right away
+    typeSelect.addEventListener("change", filterShownJobs);
+    workplaceSelect.addEventListener("change", filterShownJobs);
+
+    document.getElementById("show-all").addEventListener("click", () => {
+        document.getElementById("keyword").value = "";
+        document.getElementById("posting-id").value = "";
+        typeSelect.value = "";
+        workplaceSelect.value = "";
+        filterShownJobs();
+    });
+
+    loadJobs();
+</script>
+</body>
+</html>

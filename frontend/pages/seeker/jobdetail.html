@@ -1,0 +1,2123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job details | Career Connect</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Only style.css is loaded (relative path, works with any server setup), for the shared colour variables.
+         Everything on this page uses its own classes (same as the seeker homepage). -->
+    <link rel="stylesheet" href="/frontend/css/style.css">
+
+    <style>
+        /* Our colours (from style.css), with backups in case a variable is missing */
+        .seeker-page {
+          --c-blue:  var(--cobalt, #2233c4);
+          --c-deep:  var(--deep, #121a6b);
+          --c-ink:   var(--ink, #15172a);
+          --c-sun:   var(--sun, #ffc83d);
+          --c-muted: var(--muted, #5d6072);
+          --c-error: var(--error, #c4231d);
+          --c-head:  var(--display, "Syne", sans-serif);
+
+          --c-page:  #f4f3ef;
+          --c-card:  #ffffff;
+          --c-line:  #e3e2dc;
+          --c-soft:  #eef0fc;
+          --c-hover: #f7f7f4;
+          --r:       10px;
+        }
+
+        body.seeker-page {
+          margin: 0;
+          font-family: "Archivo", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+          font-size: 16px;
+          line-height: 1.6;
+          color: var(--c-ink);
+          background: var(--c-page);
+        }
+
+        .seeker-page *,
+        .seeker-page *::before,
+        .seeker-page *::after { box-sizing: border-box; }
+
+        .seeker-page * { letter-spacing: normal; font-stretch: normal; }
+
+        .seeker-page [hidden] { display: none !important; }
+
+        .seeker-page :focus-visible {
+          outline: 2px solid var(--c-blue);
+          outline-offset: 2px;
+        }
+
+        .visually-hidden {
+          position: absolute !important;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip: rect(0 0 0 0);
+          white-space: nowrap;
+        }
+
+        .cc-wrap {
+          width: 100%;
+          max-width: 1128px;
+          margin: 0 auto;
+          padding: 0 20px;
+        }
+
+        .cc-card {
+          background: var(--c-card);
+          border: 1px solid var(--c-line);
+          border-radius: var(--r);
+        }
+
+
+        /* ---------- HEADER (same as the homepage) ---------- */
+        .cc-header {
+          position: sticky;
+          top: 0;
+          z-index: 10;
+          background: var(--c-card);
+          border-bottom: 1px solid var(--c-line);
+        }
+
+        .cc-header-inner {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          height: 58px;
+        }
+
+        .cc-logo {
+          font-family: Arial, Helvetica, sans-serif;
+          font-size: 1.35rem;
+          font-weight: 700;
+          line-height: 1.2;
+          white-space: nowrap;
+          color: var(--c-blue);
+          text-decoration: none;
+        }
+
+        .cc-user {
+          display: flex;
+          align-items: center;
+          gap: 16px;
+          font-size: 0.9rem;
+        }
+
+        .cc-user-name {
+          max-width: 160px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          color: var(--c-muted);
+          text-decoration: none;
+        }
+
+        a.cc-user-name:hover { color: var(--c-ink); text-decoration: underline; }
+
+        .cc-logout {
+          padding: 6px 16px;
+          font-weight: 600;
+          color: var(--c-blue);
+          text-decoration: none;
+          border: 1px solid var(--c-blue);
+          border-radius: 999px;
+          transition: background 0.15s;
+        }
+
+        .cc-logout:hover { background: var(--c-soft); }
+
+
+        /* ---------- PAGE ---------- */
+        .detail-page {
+          padding-top: 20px;
+          padding-bottom: 64px;
+        }
+
+        .back-link {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          margin-bottom: 14px;
+          font-size: 0.92rem;
+          font-weight: 600;
+          color: var(--c-blue);
+          text-decoration: none;
+        }
+
+        .back-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+        .page-message {
+          margin: 0;
+          padding: 28px 24px;
+          color: var(--c-muted);
+          text-align: center;
+        }
+
+        .job { display: grid; gap: 14px; }
+
+
+        /* ---------- TOP CARD: title, company, facts, Apply ---------- */
+        .job-hero {
+          display: grid;
+          gap: 16px;
+          padding: 24px 26px;
+          border-left: 5px solid var(--c-blue);
+        }
+
+        .job-hero-top {
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 20px;
+        }
+
+        .job-title {
+          margin: 0;
+          font-family: var(--c-head);
+          font-size: clamp(1.4rem, 3vw, 1.8rem);
+          font-weight: 700;
+          line-height: 1.2;
+        }
+
+        .job-company {
+          margin: 4px 0 0;
+          font-size: 1.05rem;
+          font-weight: 600;
+          color: var(--c-blue);
+        }
+
+        .job-posted {
+          margin: 2px 0 0;
+          font-size: 0.85rem;
+          color: var(--c-muted);
+          white-space: nowrap;
+        }
+
+        .job-facts {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px 20px;
+          margin: 0;
+          padding: 0;
+          list-style: none;
+          font-size: 0.93rem;
+        }
+
+        .job-fact {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+        }
+
+        .job-fact svg { flex-shrink: 0; color: var(--c-muted); }
+        .job-fact.is-pay { font-weight: 600; }
+        .job-fact.is-pay svg { color: var(--c-blue); }
+        .job-fact.is-deadline,
+        .job-fact.is-deadline svg { color: #8a5a00; }
+
+        .hero-actions {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 12px;
+        }
+
+
+        /* ---------- BUTTONS ---------- */
+        .btn-apply,
+        .btn-apply:hover,
+        .btn-apply:focus,
+        .btn-apply:active {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          margin: 0;
+          padding: 12px 26px;
+          font: inherit;
+          font-family: var(--c-head);
+          font-size: 1rem;
+          font-weight: 700;
+          color: var(--c-ink);
+          background: var(--c-sun);
+          border: 2px solid var(--c-ink);
+          border-radius: 0;
+          box-shadow: none;
+          transform: none;
+          cursor: pointer;
+          transition: box-shadow 0.15s, transform 0.15s;
+        }
+
+        .btn-apply:hover {
+          box-shadow: 3px 3px 0 var(--c-ink);
+          transform: translate(-1px, -1px);
+        }
+
+        .btn-apply[disabled] {
+          color: var(--c-muted);
+          background: var(--c-hover);
+          border-color: var(--c-line);
+          box-shadow: none;
+          transform: none;
+          cursor: default;
+        }
+
+        .btn-primary,
+        .btn-primary:hover,
+        .btn-primary:focus,
+        .btn-primary:active {
+          margin: 0;
+          padding: 12px 26px;
+          font: inherit;
+          font-size: 0.98rem;
+          font-weight: 700;
+          color: #fff;
+          background: var(--c-blue);
+          border: none;
+          border-radius: 999px;
+          box-shadow: none;
+          transform: none;
+          cursor: pointer;
+          transition: background 0.15s;
+        }
+
+        .btn-primary:hover { background: var(--c-deep); }
+        .btn-primary[disabled] { opacity: 0.6; cursor: default; }
+
+        .btn-outline,
+        .btn-outline:hover,
+        .btn-outline:focus,
+        .btn-outline:active {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          margin: 0;
+          padding: 8px 16px;
+          font: inherit;
+          font-size: 0.88rem;
+          font-weight: 700;
+          color: var(--c-blue);
+          background: var(--c-card);
+          border: 1px solid var(--c-blue);
+          border-radius: 999px;
+          box-shadow: none;
+          transform: none;
+          cursor: pointer;
+          transition: background 0.15s;
+        }
+
+        .btn-outline:hover { background: var(--c-soft); }
+
+        .btn-text,
+        .btn-text:hover,
+        .btn-text:focus,
+        .btn-text:active {
+          margin: 0;
+          padding: 11px 12px;
+          font: inherit;
+          font-size: 0.95rem;
+          font-weight: 600;
+          color: var(--c-muted);
+          background: none;
+          border: none;
+          box-shadow: none;
+          cursor: pointer;
+        }
+
+        .btn-text:hover { color: var(--c-ink); text-decoration: underline; }
+
+        /* "You applied" / "Closed" note next to the button */
+        .apply-note {
+          margin: 0;
+          font-size: 0.92rem;
+          color: var(--c-muted);
+        }
+
+        .apply-note strong { color: var(--c-ink); }
+        .apply-note a { font-weight: 600; color: var(--c-blue); }
+
+
+        /* ---------- MAIN AREA: two columns ---------- */
+        .detail-grid {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) 300px;
+          gap: 14px;
+          align-items: start;
+        }
+
+        .main-col { display: grid; gap: 14px; min-width: 0; }
+
+        .side-col {
+          position: sticky;
+          top: 78px;
+          display: grid;
+          gap: 14px;
+        }
+
+        /* While applying: wider side column that scrolls on its own,
+           so the job description stays in view next to the form */
+        .is-applying .detail-grid { grid-template-columns: minmax(0, 1fr) 380px; }
+
+        .is-applying .side-col {
+          max-height: calc(100vh - 96px);
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          padding-right: 2px;
+        }
+
+        .side-label {
+          display: none;
+          margin: 0;
+          font-size: 0.78rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          color: var(--c-muted);
+        }
+
+        .is-applying .side-label { display: block; }
+
+        .is-applying .job-body { padding: 20px; }
+        .is-applying .job-body h2 { font-size: 1.02rem; }
+        .is-applying .job-text { font-size: 0.92rem; }
+
+        /* Phone "Show job description" button (only shown while applying on small screens) */
+        .desc-toggle { display: none; }
+
+
+        /* ---------- JOB DESCRIPTION ---------- */
+        .job-body { padding: 24px 26px; }
+
+        .job-body h2 {
+          margin: 0 0 10px;
+          font-family: var(--c-head);
+          font-size: 1.15rem;
+          font-weight: 700;
+        }
+
+        .job-body h2:not(:first-child) { margin-top: 26px; }
+
+        .job-text {
+          margin: 0;
+          font-size: 0.98rem;
+          line-height: 1.7;
+          white-space: pre-line;
+          overflow-wrap: anywhere;
+        }
+
+        .job-list {
+          margin: 0;
+          padding-left: 20px;
+          line-height: 1.7;
+        }
+
+        .job-list li::marker { color: var(--c-blue); }
+
+        .skill-tags {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+
+        .skill-tag {
+          padding: 4px 12px;
+          font-size: 0.85rem;
+          font-weight: 600;
+          color: var(--c-deep);
+          background: var(--c-soft);
+          border-radius: 999px;
+        }
+
+        /* Side cards */
+        .side-card { padding: 20px; }
+
+        .side-card h2 {
+          margin: 0 0 12px;
+          font-size: 0.95rem;
+          font-weight: 700;
+        }
+
+        .side-list { margin: 0; }
+
+        .side-list div {
+          padding: 10px 0;
+          border-top: 1px solid var(--c-line);
+        }
+
+        .side-list div:first-child { border-top: none; padding-top: 0; }
+
+        .side-list dt {
+          font-size: 0.78rem;
+          font-weight: 600;
+          color: var(--c-muted);
+        }
+
+        .side-list dd {
+          margin: 2px 0 0;
+          font-size: 0.93rem;
+          font-weight: 600;
+        }
+
+        .side-list dd a {
+          color: var(--c-blue);
+          overflow-wrap: anywhere;
+        }
+
+
+        /* ---------- APPLICATION FORM ---------- */
+        .apply-panel {
+          scroll-margin-top: 76px;
+          padding: 24px 26px;
+          border-top: 4px solid var(--c-sun);
+        }
+
+        .apply-head {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: baseline;
+          justify-content: space-between;
+          gap: 8px;
+          margin: 0 0 4px;
+        }
+
+        .apply-head h2 {
+          margin: 0;
+          font-family: var(--c-head);
+          font-size: 1.3rem;
+          font-weight: 700;
+        }
+
+        .apply-sub {
+          margin: 0 0 22px;
+          font-size: 0.9rem;
+          color: var(--c-muted);
+        }
+
+        .apply-step {
+          margin: 0 0 24px;
+          padding: 0 0 24px;
+          border-bottom: 1px solid var(--c-line);
+        }
+
+        .apply-step h3 {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          margin: 0 0 4px;
+          font-size: 1.02rem;
+          font-weight: 700;
+        }
+
+        .step-hint {
+          margin: 0 0 16px 36px;
+          font-size: 0.85rem;
+          color: var(--c-muted);
+        }
+
+        .step-num {
+          display: grid;
+          flex-shrink: 0;
+          place-items: center;
+          width: 26px;
+          height: 26px;
+          font-size: 0.82rem;
+          font-weight: 700;
+          color: #fff;
+          background: var(--c-blue);
+          border-radius: 50%;
+        }
+
+        .row {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 0 14px;
+        }
+
+        .q-field { margin: 0 0 16px; }
+
+        .q-label {
+          display: block;
+          margin: 0 0 6px;
+          font-size: 0.92rem;
+          font-weight: 600;
+        }
+
+        .q-required { color: var(--c-error); }
+
+        .q-input,
+        .q-input:focus {
+          width: 100%;
+          max-width: 100%;
+          margin: 0;
+          padding: 10px 12px;
+          font: inherit;
+          font-size: 0.95rem;
+          color: var(--c-ink);
+          background: var(--c-card);
+          border: 1px solid #c9c8c1;
+          border-radius: 6px;
+          box-shadow: none;
+          outline: none;
+        }
+
+        .q-input:focus {
+          border-color: var(--c-blue);
+          box-shadow: 0 0 0 1px var(--c-blue);
+        }
+
+        .q-input::placeholder { color: #9a9ca8; }
+
+        select.q-input {
+          appearance: none;
+          -webkit-appearance: none;
+          padding-right: 36px;
+          background: var(--c-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235d6072' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 14px center;
+          cursor: pointer;
+        }
+
+        .q-input[type="number"],
+        .q-input[type="date"] { max-width: 240px; }
+
+        textarea.q-input { resize: vertical; line-height: 1.55; }
+        #cover-letter { min-height: 160px; }
+
+        .q-hint {
+          display: block;
+          margin-top: 4px;
+          font-size: 0.8rem;
+          color: var(--c-muted);
+        }
+
+        .q-count { text-align: right; }
+
+        .skill-preview {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+          margin-top: 8px;
+        }
+
+        .skill-preview:empty { display: none; }
+
+        /* Fold-out for the longer profile parts */
+        .more-profile {
+          margin: 4px 0 0;
+          border: 1px solid var(--c-line);
+          border-radius: 8px;
+        }
+
+        .more-profile summary {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          padding: 12px 14px;
+          font-size: 0.92rem;
+          font-weight: 700;
+          cursor: pointer;
+          list-style: none;
+        }
+
+        .more-profile summary::-webkit-details-marker { display: none; }
+
+        .more-profile summary::after {
+          content: "";
+          width: 10px;
+          height: 10px;
+          border-right: 2px solid var(--c-muted);
+          border-bottom: 2px solid var(--c-muted);
+          transform: rotate(45deg) translateY(-3px);
+          transition: transform 0.2s;
+        }
+
+        .more-profile[open] summary::after { transform: rotate(-135deg) translateY(-3px); }
+
+        .more-profile summary:hover { background: var(--c-hover); }
+
+        .more-sub {
+          font-size: 0.82rem;
+          font-weight: 500;
+          color: var(--c-muted);
+        }
+
+        .more-body { padding: 4px 14px 2px; }
+
+        .q-yesno { display: flex; gap: 10px; }
+
+        .q-choice {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          padding: 8px 18px;
+          font-size: 0.95rem;
+          font-weight: 500;
+          background: var(--c-card);
+          border: 1px solid #c9c8c1;
+          border-radius: 999px;
+          cursor: pointer;
+        }
+
+        .q-choice:has(input:checked) {
+          color: var(--c-blue);
+          background: var(--c-soft);
+          border-color: var(--c-blue);
+        }
+
+        .q-choice input {
+          appearance: auto;
+          width: 16px;
+          height: 16px;
+          margin: 0;
+          padding: 0;
+          border: none;
+          box-shadow: none;
+          accent-color: var(--c-blue);
+        }
+
+        .q-field.has-error .q-input,
+        .q-field.has-error .q-choice,
+        .resume-box.has-error { border-color: var(--c-error); }
+
+        .q-error {
+          margin: 6px 0 0;
+          font-size: 0.85rem;
+          font-weight: 600;
+          color: var(--c-error);
+        }
+
+        /* Resume */
+        .resume-box {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 14px 16px;
+          background: var(--c-hover);
+          border: 1px dashed #c9c8c1;
+          border-radius: 8px;
+        }
+
+        .resume-file {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          min-width: 0;
+        }
+
+        .resume-icon {
+          display: grid;
+          flex-shrink: 0;
+          place-items: center;
+          width: 40px;
+          height: 40px;
+          color: var(--c-blue);
+          background: var(--c-soft);
+          border-radius: 8px;
+        }
+
+        .resume-name {
+          margin: 0;
+          font-weight: 600;
+          overflow-wrap: anywhere;
+        }
+
+        .resume-name a { color: var(--c-blue); }
+        .resume-name.is-missing { color: #8a5a00; }
+
+        .resume-sub {
+          margin: 0;
+          font-size: 0.82rem;
+          color: var(--c-muted);
+        }
+
+        #resume:focus-visible + .btn-outline {
+          outline: 2px solid var(--c-blue);
+          outline-offset: 2px;
+        }
+
+        .apply-actions {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 8px;
+        }
+
+        .btn-save,
+        .btn-save:hover,
+        .btn-save:focus,
+        .btn-save:active { padding: 11px 20px; font-size: 0.95rem; }
+
+        /* "Restored your unfinished application" banner */
+        .draft-banner {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: space-between;
+          gap: 4px 12px;
+          margin: -8px 0 22px;
+          padding: 10px 6px 10px 14px;
+          font-size: 0.9rem;
+          background: #fff7df;
+          border: 1px solid #f1d98c;
+          border-radius: 8px;
+        }
+
+        .draft-banner .btn-text,
+        .draft-banner .btn-text:hover { padding: 6px 8px; font-size: 0.85rem; }
+
+        .apply-save-note {
+          margin: 10px 0 0;
+          font-size: 0.82rem;
+          color: var(--c-muted);
+        }
+
+        .apply-message {
+          margin: 12px 0 0;
+          font-size: 0.92rem;
+          font-weight: 600;
+          color: var(--c-error);
+        }
+
+        .apply-message:empty { display: none; }
+
+        /* Small "saved" / "uploaded" message */
+        .toast {
+          position: fixed;
+          left: 50%;
+          top: 72px;
+          z-index: 20;
+          max-width: calc(100% - 32px);
+          padding: 12px 18px;
+          font-size: 0.92rem;
+          font-weight: 600;
+          color: #fff;
+          background: var(--c-ink);
+          border-radius: 8px;
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+          transform: translate(-50%, -12px);
+          opacity: 0;
+          pointer-events: none;
+          transition: opacity 0.2s, transform 0.2s;
+        }
+
+        .toast.is-shown { opacity: 1; transform: translate(-50%, 0); }
+        .toast.is-error { background: var(--c-error); }
+
+
+        /* ---------- CONFIRMATION ---------- */
+        .apply-done {
+          scroll-margin-top: 76px;
+          display: flex;
+          gap: 16px;
+          padding: 22px 26px;
+          background: #eef8f1;
+          border: 1px solid #bfe3cb;
+          border-left: 5px solid #2e9a52;
+        }
+
+        .done-icon {
+          display: grid;
+          flex-shrink: 0;
+          place-items: center;
+          width: 40px;
+          height: 40px;
+          color: #fff;
+          background: #2e9a52;
+          border-radius: 50%;
+        }
+
+        .apply-done h2 {
+          margin: 0 0 4px;
+          font-family: var(--c-head);
+          font-size: 1.2rem;
+          font-weight: 700;
+        }
+
+        .apply-done p { margin: 0 0 4px; font-size: 0.95rem; }
+        .apply-done a { font-weight: 600; color: var(--c-blue); }
+
+
+        /* ---------- SMALLER SCREENS ---------- */
+        @media (max-width: 900px) {
+          .detail-grid,
+          .is-applying .detail-grid { grid-template-columns: 1fr; }
+
+          .side-col { position: static; }
+
+          /* While applying on a small screen: the description folds away above the form */
+          .is-applying .side-col {
+            max-height: none;
+            overflow: visible;
+            order: -1;
+          }
+
+          .is-applying .side-col:not(.is-shown) { display: none; }
+
+          .is-applying .desc-toggle {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+          }
+        }
+
+        @media (max-width: 600px) {
+          .cc-wrap { padding: 0 12px; }
+          .cc-header-inner { height: 52px; }
+          .cc-logo { font-size: 1.15rem; }
+          .cc-user { gap: 10px; }
+          .cc-user-name { max-width: 110px; }
+          .cc-logout { padding: 5px 12px; font-size: 0.85rem; }
+
+          .job-hero, .apply-panel, .job-body { padding: 18px 16px; }
+          .job-hero-top { flex-direction: column; gap: 6px; }
+          .btn-apply { width: 100%; justify-content: center; }
+          .apply-done { padding: 18px 16px; }
+          .row { grid-template-columns: 1fr; }
+          .step-hint { margin-left: 0; }
+          .q-yesno { flex-wrap: wrap; }
+          .apply-actions .btn-primary { width: 100%; }
+        }
+    </style>
+</head>
+<body class="seeker-page">
+
+    <!-- HEADER -->
+    <header class="cc-header">
+        <div class="cc-wrap cc-header-inner">
+            <a class="cc-logo" href="/frontend/pages/seeker/seekerhomepage.html">Career Connect</a>
+            <div class="cc-user">
+                <a class="cc-user-name" id="user-name" href="/frontend/pages/auth/profile-management.html"></a>
+                <a class="cc-logout" href="/frontend/pages/auth/login.html" id="logout">Log out</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="cc-wrap detail-page" id="page">
+        <a class="back-link" href="/frontend/pages/seeker/seekerhomepage.html">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+            Back to jobs
+        </a>
+
+        <!-- Loading / error message -->
+        <div class="cc-card" id="page-box">
+            <p class="page-message" id="page-message">Loading job...</p>
+        </div>
+
+        <article class="job" id="job" hidden>
+
+            <!-- TOP CARD -->
+            <section class="cc-card job-hero">
+                <div class="job-hero-top">
+                    <div>
+                        <h1 class="job-title" id="job-title"></h1>
+                        <p class="job-company" id="job-company"></p>
+                    </div>
+                    <p class="job-posted" id="job-posted"></p>
+                </div>
+
+                <ul class="job-facts" id="job-facts"></ul>
+
+                <div class="hero-actions">
+                    <button type="button" class="btn-apply" id="apply-btn" aria-controls="apply-form">Apply now</button>
+                    <p class="apply-note" id="apply-note" hidden></p>
+                </div>
+            </section>
+
+            <!-- CONFIRMATION (after submitting) -->
+            <section class="cc-card apply-done" id="apply-done" hidden tabindex="-1">
+                <div class="done-icon" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+                </div>
+                <div>
+                    <h2>Application submitted!</h2>
+                    <p id="done-number"></p>
+                    <p id="done-date"></p>
+                    <p><a href="/frontend/pages/auth/jobs/applications.html">Track it in My applications</a></p>
+                </div>
+            </section>
+
+            <div class="detail-grid">
+
+                <!-- LEFT: job description, or the application form while applying -->
+                <div class="main-col" id="main-col">
+
+                    <!-- Phones only, while applying -->
+                    <button type="button" class="btn-outline desc-toggle" id="desc-toggle" aria-expanded="false">
+                        Show job description
+                    </button>
+
+                    <form class="cc-card apply-panel" id="apply-form" novalidate hidden>
+                        <div class="apply-head">
+                            <h2>Apply for this job</h2>
+                            <button type="button" class="btn-text" id="close-btn">Cancel</button>
+                        </div>
+                        <p class="apply-sub">Check your details, answer the questions, and send. Fields marked <span class="q-required">*</span> are required.</p>
+
+                        <!-- Shown when an unfinished application was restored -->
+                        <div class="draft-banner" id="draft-banner" hidden>
+                            <span id="draft-banner-text"></span>
+                            <button type="button" class="btn-text" id="discard-draft-btn">Discard and start over</button>
+                        </div>
+
+                        <!-- STEP 1: the whole profile, editable -->
+                        <section class="apply-step" id="profile-step">
+                            <h3><span class="step-num">1</span> Your profile</h3>
+                            <p class="step-hint">Filled in from your profile. Anything you change here is saved to your profile when you submit.</p>
+
+                            <div class="row">
+                                <div class="q-field">
+                                    <label class="q-label" for="p-first">First name <span class="q-required">*</span></label>
+                                    <input class="q-input" id="p-first" name="first_name" autocomplete="given-name">
+                                </div>
+                                <div class="q-field">
+                                    <label class="q-label" for="p-last">Last name <span class="q-required">*</span></label>
+                                    <input class="q-input" id="p-last" name="last_name" autocomplete="family-name">
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="q-field">
+                                    <label class="q-label" for="p-email">Email <span class="q-required">*</span></label>
+                                    <input class="q-input" type="email" id="p-email" name="email" autocomplete="email">
+                                </div>
+                                <div class="q-field">
+                                    <label class="q-label" for="p-phone">Phone number</label>
+                                    <input class="q-input" type="tel" id="p-phone" name="phone" autocomplete="tel" placeholder="514-555-0123">
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="q-field">
+                                    <label class="q-label" for="p-location">City</label>
+                                    <input class="q-input" id="p-location" name="location" placeholder="Montréal" autocomplete="address-level2">
+                                </div>
+                                <div class="q-field">
+                                    <label class="q-label" for="p-headline">Professional headline</label>
+                                    <input class="q-input" id="p-headline" name="headline" maxlength="150" placeholder="Software engineering student">
+                                </div>
+                            </div>
+
+                            <div class="q-field">
+                                <label class="q-label" for="p-skills">Skills</label>
+                                <input class="q-input" id="p-skills" name="skills" placeholder="Java, JavaScript, HTML, CSS">
+                                <small class="q-hint">Separate skills with commas.</small>
+                                <div class="skill-preview" id="skill-preview" aria-hidden="true"></div>
+                            </div>
+
+                            <details class="more-profile" id="more-profile">
+                                <summary>
+                                    <span>Experience, education and more</span>
+                                    <span class="more-sub" id="more-sub"></span>
+                                </summary>
+                                <div class="more-body">
+                                    <div class="q-field">
+                                        <label class="q-label" for="p-experience">Experience</label>
+                                        <textarea class="q-input" id="p-experience" name="experience" rows="4" maxlength="3000" placeholder="Jobs, internships, or projects"></textarea>
+                                    </div>
+                                    <div class="q-field">
+                                        <label class="q-label" for="p-education">Education</label>
+                                        <textarea class="q-input" id="p-education" name="education" rows="3" maxlength="2000" placeholder="School, program, and graduation year"></textarea>
+                                    </div>
+                                    <div class="q-field">
+                                        <label class="q-label" for="p-bio">About you</label>
+                                        <textarea class="q-input" id="p-bio" name="bio" rows="3" maxlength="2000" placeholder="Tell employers about yourself."></textarea>
+                                    </div>
+                                    <div class="q-field">
+                                        <label class="q-label" for="p-portfolio">Portfolio or LinkedIn URL</label>
+                                        <input class="q-input" type="url" id="p-portfolio" name="portfolio" placeholder="https://...">
+                                    </div>
+                                    <div class="row">
+                                        <div class="q-field">
+                                            <label class="q-label" for="p-arrangement">Preferred work arrangement</label>
+                                            <select class="q-input" id="p-arrangement" name="pref_work_arrangement">
+                                                <option value="">Not specified</option>
+                                                <option value="hybrid">Hybrid</option>
+                                                <option value="in-person">In person</option>
+                                                <option value="online">Online</option>
+                                            </select>
+                                        </div>
+                                        <div class="q-field">
+                                            <label class="q-label" for="p-type">Employment type</label>
+                                            <select class="q-input" id="p-type" name="employment_type">
+                                                <option value="">Not specified</option>
+                                                <option value="part-time">Part-time</option>
+                                                <option value="full-time">Full-time</option>
+                                                <option value="contract">Contract</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </details>
+                        </section>
+
+                        <!-- STEP 2: resume -->
+                        <section class="apply-step">
+                            <h3><span class="step-num">2</span> Resume</h3>
+                            <p class="step-hint">Uploading here also updates the resume on your profile.</p>
+
+                            <div class="resume-box" id="resume-box">
+                                <div class="resume-file">
+                                    <div class="resume-icon" aria-hidden="true">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg>
+                                    </div>
+                                    <div>
+                                        <p class="resume-name" id="resume-name">Checking...</p>
+                                        <p class="resume-sub">PDF or Word, 5 MB max</p>
+                                    </div>
+                                </div>
+                                <div>
+                                    <input type="file" id="resume" class="visually-hidden" accept=".pdf,.doc,.docx">
+                                    <label for="resume" class="btn-outline" id="resume-btn">Upload resume</label>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- STEP 3: employer's questions -->
+                        <section class="apply-step" id="questions-step">
+                            <h3><span class="step-num" id="q-num">3</span> Questions from the employer</h3>
+                            <p class="step-hint">Only for this application.</p>
+                            <div id="questions"></div>
+                        </section>
+
+                        <!-- STEP 4: cover letter -->
+                        <section class="apply-step" id="cover-step">
+                            <h3><span class="step-num" id="cover-num">4</span> Cover letter</h3>
+                            <p class="step-hint" id="cover-hint">Optional. Only for this application.</p>
+                            <div class="q-field" id="cover-field">
+                                <label class="visually-hidden" for="cover-letter">Cover letter</label>
+                                <textarea class="q-input" id="cover-letter" rows="7" maxlength="5000"
+                                          placeholder="Tell the employer why you're a good fit for this job."></textarea>
+                                <small class="q-hint q-count" id="cover-count">5000 characters left</small>
+                            </div>
+                        </section>
+
+                        <div class="apply-actions">
+                            <button type="submit" class="btn-primary" id="submit-btn">Submit application</button>
+                            <button type="button" class="btn-outline btn-save" id="save-draft-btn">Save for later</button>
+                            <button type="button" class="btn-text" id="cancel-btn">Cancel</button>
+                        </div>
+                        <p class="apply-save-note" id="apply-save-note" hidden>Your profile changes will be saved when you submit.</p>
+                        <p class="apply-message" id="apply-message" role="alert"></p>
+                    </form>
+
+                    <!-- Job description: shown here normally, moved to the side while applying -->
+                    <section class="cc-card job-body" id="job-body"></section>
+                </div>
+
+                <!-- RIGHT: details (and the description while applying) -->
+                <aside class="side-col" id="side-col">
+                    <p class="side-label">The job you're applying for</p>
+
+                    <div class="cc-card side-card">
+                        <h2>Job details</h2>
+                        <dl class="side-list" id="side-list"></dl>
+                    </div>
+
+                    <!-- Filled in automatically from any extra fields (email, phone, website...) -->
+                    <div class="cc-card side-card" id="contact-box" hidden>
+                        <h2>Contact and more</h2>
+                        <dl class="side-list" id="contact-list"></dl>
+                    </div>
+                </aside>
+            </div>
+        </article>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+    // Backend: server.js runs on port 3000
+    const API = "http://localhost:3000";
+    const LOGIN_PAGE = "../auth/login.html";
+
+    const postingId = new URLSearchParams(window.location.search).get("id");
+
+    const page = document.getElementById("page");
+    const applyBtn = document.getElementById("apply-btn");
+    const applyNote = document.getElementById("apply-note");
+    const form = document.getElementById("apply-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const applyMessage = document.getElementById("apply-message");
+    const coverLetter = document.getElementById("cover-letter");
+    const mainCol = document.getElementById("main-col");
+    const sideCol = document.getElementById("side-col");
+    const jobBody = document.getElementById("job-body");
+    const descToggle = document.getElementById("desc-toggle");
+
+    // Profile fields in the form (same names as the profile page and the server)
+    const PROFILE_FIELDS = [
+        "first_name", "last_name", "email", "phone", "location", "headline", "skills",
+        "experience", "education", "bio", "portfolio", "pref_work_arrangement", "employment_type"
+    ];
+
+    let job = null;            // the posting from the server
+    let savedProfile = {};     // the profile as it was loaded (to see what changed)
+    let hasResume = false;
+    let coverSetting = "optional";
+
+
+    // ---------- HELPERS ----------
+
+    // Creates an element with plain text (safe: posting text can't inject HTML)
+    function el(tag, text, className) {
+        const element = document.createElement(tag);
+        if (text != null && text !== "") element.textContent = text;
+        if (className) element.className = className;
+        return element;
+    }
+
+    function link(text, href) {
+        const a = el("a", text);
+        a.href = href;
+        return a;
+    }
+
+    function formatSalary(salary) {
+        if (!salary || (salary.min == null && salary.max == null)) return null;
+        const money = (n) => "$" + Number(n).toLocaleString();
+        let text;
+        if (salary.min != null && salary.max != null) text = money(salary.min) + " - " + money(salary.max);
+        else if (salary.min != null) text = "From " + money(salary.min);
+        else text = "Up to " + money(salary.max);
+        return salary.period ? text + " / " + salary.period : text;
+    }
+
+    // "full-time" -> "Full-time", "onsite" -> "On-site"
+    function prettyLabel(value) {
+        if (!value) return null;
+        const special = { onsite: "On-site", "on-site": "On-site", remote: "Remote", hybrid: "Hybrid" };
+        if (special[value.toLowerCase()]) return special[value.toLowerCase()];
+        return value.charAt(0).toUpperCase() + value.slice(1);
+    }
+
+    function formatDate(date, options) {
+        return new Date(date).toLocaleDateString("en-CA",
+            Object.assign({ month: "short", day: "numeric", year: "numeric" }, options));
+    }
+
+    function formatPosted(date) {
+        if (!date) return null;
+        const days = Math.floor((Date.now() - new Date(date)) / 86400000);
+        if (days <= 0) return "Posted today";
+        if (days === 1) return "Posted yesterday";
+        if (days < 30) return "Posted " + days + " days ago";
+        return "Posted " + formatDate(date);
+    }
+
+    // Open through the whole deadline day (same rule as the server)
+    function deadlinePassed(deadline) {
+        return deadline && Date.now() >= new Date(deadline).getTime() + 24 * 60 * 60 * 1000;
+    }
+
+    // Small line icons (fixed shapes, no user text inside)
+    const ICONS = {
+        location: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+        workplace: '<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-5h6v5"/>',
+        type: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        pay: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
+        deadline: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'
+    };
+
+    function icon(name) {
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("width", "16");
+        svg.setAttribute("height", "16");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "currentColor");
+        svg.setAttribute("stroke-width", "2");
+        svg.setAttribute("stroke-linecap", "round");
+        svg.setAttribute("stroke-linejoin", "round");
+        svg.setAttribute("aria-hidden", "true");
+        svg.innerHTML = ICONS[name];
+        return svg;
+    }
+
+    function fact(iconName, text, extraClass) {
+        const item = el("li", null, "job-fact" + (extraClass ? " " + extraClass : ""));
+        item.appendChild(icon(iconName));
+        item.appendChild(el("span", text));
+        return item;
+    }
+
+    function showPageMessage(text) {
+        document.getElementById("page-message").textContent = text;
+        document.getElementById("page-box").hidden = false;
+        document.getElementById("job").hidden = true;
+    }
+
+    let toastTimer = null;
+    function showToast(text, isError) {
+        const toast = document.getElementById("toast");
+        toast.textContent = text;
+        toast.classList.toggle("is-error", !!isError);
+        toast.classList.add("is-shown");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("is-shown"), 3500);
+    }
+
+
+    // ---------- SIGNED-IN USER ----------
+    // "Stay signed in" keeps the user in localStorage, otherwise sessionStorage.
+    // Remember which, so profile changes are saved back to the same place.
+    let user = null;
+    let userStore = null;
+    let userKey = null;
+    try {
+        if (localStorage.getItem("user")) {
+            user = JSON.parse(localStorage.getItem("user"));
+            userStore = localStorage;
+            userKey = "user";
+        } else if (sessionStorage.getItem("currentUser")) {
+            user = JSON.parse(sessionStorage.getItem("currentUser"));
+            userStore = sessionStorage;
+            userKey = "currentUser";
+        }
+    } catch (err) {
+        user = null;
+    }
+
+    function showUserName() {
+        document.getElementById("user-name").textContent =
+            user && user.first_name ? "Hi, " + user.first_name : "";
+    }
+    showUserName();
+
+    document.getElementById("logout").addEventListener("click", () => {
+        try {
+            localStorage.removeItem("user");
+            sessionStorage.removeItem("currentUser");
+        } catch (err) {}
+    });
+
+
+    // ---------- SHOW THE JOB ----------
+
+    function renderJob() {
+        document.title = job.title + " | Career Connect";
+        document.getElementById("job-title").textContent = job.title;
+        document.getElementById("job-company").textContent = job.company || "";
+        document.getElementById("job-posted").textContent = formatPosted(job.createdAt) || "";
+
+        // Facts with icons
+        const facts = document.getElementById("job-facts");
+        if (job.location) facts.appendChild(fact("location", job.location));
+        if (job.workplace) facts.appendChild(fact("workplace", prettyLabel(job.workplace)));
+        if (job.employmentType) facts.appendChild(fact("type", prettyLabel(job.employmentType)));
+        const pay = formatSalary(job.salary);
+        if (pay) facts.appendChild(fact("pay", pay, "is-pay"));
+        if (job.deadline) {
+            facts.appendChild(fact("deadline",
+                "Apply by " + formatDate(job.deadline, { timeZone: "UTC" }), "is-deadline"));
+        }
+
+        // Description and any extra sections the posting has
+        jobBody.appendChild(el("h2", "About the job"));
+        jobBody.appendChild(el("p", job.description || "No description was provided.", "job-text"));
+
+        addSection(jobBody, "Responsibilities", job.responsibilities);
+        addSection(jobBody, "Requirements", job.requirements || job.qualifications);
+        addSection(jobBody, "Benefits", job.benefits);
+
+        if (Array.isArray(job.skills) && job.skills.length) {
+            jobBody.appendChild(el("h2", "Skills"));
+            const tags = el("div", null, "skill-tags");
+            job.skills.forEach(skill => tags.appendChild(el("span", skill, "skill-tag")));
+            jobBody.appendChild(tags);
+        }
+
+        // Side details
+        const side = document.getElementById("side-list");
+        const rows = [
+            ["Job type", prettyLabel(job.employmentType)],
+            ["Workplace", prettyLabel(job.workplace)],
+            ["Location", job.location],
+            ["Salary", pay],
+            ["Apply by", job.deadline ? formatDate(job.deadline, { timeZone: "UTC" }) : null],
+            ["Posted", job.createdAt ? formatDate(job.createdAt) : null],
+            ["Posting ID", job.postingId]
+        ];
+        rows.filter(([, value]) => value).forEach(([label, value]) => {
+            const row = el("div");
+            row.appendChild(el("dt", label));
+            row.appendChild(el("dd", value));
+            side.appendChild(row);
+        });
+
+        addExtraInfo();
+
+        document.getElementById("page-box").hidden = true;
+        document.getElementById("job").hidden = false;
+    }
+
+    // A section can be a list (array) or a block of text
+    function addSection(parent, heading, content) {
+        if (!content || (Array.isArray(content) && !content.length)) return;
+        parent.appendChild(el("h2", heading));
+        if (Array.isArray(content)) {
+            const list = el("ul", null, "job-list");
+            content.forEach(item => list.appendChild(el("li", item)));
+            parent.appendChild(list);
+        } else {
+            parent.appendChild(el("p", content, "job-text"));
+        }
+    }
+
+
+    // ---------- EXTRA INFO ----------
+    // Shows every other field the posting has (contact email, phone, website,
+    // how to apply, etc.), so nothing from the database gets hidden.
+
+    const SHOWN_OR_INTERNAL = new Set([
+        "_id", "__v", "id", "postingId", "title", "company", "location", "workplace",
+        "employmentType", "salary", "description", "deadline", "createdAt", "updatedAt",
+        "responsibilities", "requirements", "qualifications", "benefits", "skills",
+        "screeningQuestions", "documents", "status", "published", "isPublished", "active",
+        "recruiter", "recruiterId", "employer", "employerId", "userId", "createdBy", "postedBy",
+        "applicants", "applications", "applicationCount", "views"
+    ]);
+
+    // "contactEmail" / "contact_email" -> "Contact email"
+    function humanLabel(key) {
+        const words = key.replace(/_/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().trim();
+        return words.charAt(0).toUpperCase() + words.slice(1);
+    }
+
+    const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const URL_START = /^https?:\/\//i;
+
+    // Email -> mail link, web address -> link
+    function valueNode(value) {
+        const text = String(value).trim();
+        if (typeof value === "string" && EMAIL.test(text)) return link(text, "mailto:" + text);
+        if (typeof value === "string" && URL_START.test(text)) {
+            const a = link(text, text);
+            a.target = "_blank";
+            a.rel = "noopener";
+            return a;
+        }
+        if (typeof value === "boolean") return el("span", value ? "Yes" : "No");
+        if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}T/.test(value)) return el("span", formatDate(value));
+        return el("span", text);
+    }
+
+    function isSimple(value) {
+        return ["string", "number", "boolean"].includes(typeof value) && String(value).trim() !== "";
+    }
+
+    function addExtraInfo() {
+        const contactRows = [];
+        const textBlocks = [];
+
+        Object.entries(job).forEach(([key, value]) => {
+            if (SHOWN_OR_INTERNAL.has(key) || value == null) return;
+
+            // A group like contact: { name, email, phone }
+            if (typeof value === "object" && !Array.isArray(value)) {
+                Object.entries(value).forEach(([innerKey, innerValue]) => {
+                    if (!isSimple(innerValue)) return;
+                    const label = innerKey.toLowerCase().startsWith(key.toLowerCase())
+                        ? humanLabel(innerKey)
+                        : humanLabel(key + " " + innerKey);
+                    contactRows.push([label, innerValue]);
+                });
+                return;
+            }
+
+            if (Array.isArray(value)) {
+                const items = value.filter(isSimple);
+                if (items.length) textBlocks.push([humanLabel(key), items]);
+                return;
+            }
+
+            if (!isSimple(value)) return;
+
+            if (typeof value === "string" && (value.length > 80 || value.includes("\n"))) {
+                textBlocks.push([humanLabel(key), value]);
+            } else {
+                contactRows.push([humanLabel(key), value]);
+            }
+        });
+
+        if (contactRows.length) {
+            const list = document.getElementById("contact-list");
+            contactRows.forEach(([label, value]) => {
+                const row = el("div");
+                row.appendChild(el("dt", label));
+                const dd = el("dd");
+                dd.appendChild(valueNode(value));
+                row.appendChild(dd);
+                list.appendChild(row);
+            });
+            document.getElementById("contact-box").hidden = false;
+        }
+
+        textBlocks.forEach(([heading, content]) => addSection(jobBody, heading, content));
+    }
+
+
+    // ---------- APPLY BUTTON STATES ----------
+
+    function setNote(parts) {
+        applyNote.textContent = "";
+        parts.forEach(part => applyNote.appendChild(part));
+        applyNote.hidden = false;
+    }
+
+    function markAsApplied(dateText, status) {
+        applyBtn.disabled = true;
+        applyBtn.textContent = "Applied";
+        setNote([
+            document.createTextNode("You applied on "),
+            el("strong", dateText),
+            document.createTextNode(status ? " · Status: " : ""),
+            el("strong", status || ""),
+            document.createTextNode(" · "),
+            link("View in My applications", "/frontend/pages/auth/jobs/applications.html")
+        ]);
+    }
+
+    async function checkAlreadyApplied() {
+        try {
+            const res = await fetch(`${API}/applications/user/${encodeURIComponent(user.id)}`);
+            const data = await res.json();
+            if (!res.ok) return;
+            const mine = data.applications.find(app => app.job &&
+                (app.job.postingId === job.postingId || app.job._id === job._id));
+            if (mine) {
+                markAsApplied(formatDate(mine.createdAt), mine.status);
+                return true;
+            }
+        } catch (err) {
+            // Not critical: the server refuses a second application anyway
+        }
+        return false;
+    }
+
+
+    // ---------- OPEN / CLOSE THE APPLICATION ----------
+    // While applying, the form takes the main column and the job
+    // description moves to the side column so it stays visible.
+
+    function openApplication() {
+        page.classList.add("is-applying");
+        form.hidden = false;
+        sideCol.insertBefore(jobBody, sideCol.querySelector(".side-card"));
+        applyBtn.textContent = "Applying...";
+        applyBtn.disabled = true;
+
+        setTimeout(() => {
+            form.scrollIntoView({ behavior: "smooth", block: "start" });
+            document.getElementById("p-first").focus({ preventScroll: true });
+        }, 50);
+    }
+
+    function closeApplication() {
+        page.classList.remove("is-applying");
+        form.hidden = true;
+        mainCol.appendChild(jobBody);
+        sideCol.classList.remove("is-shown");
+        descToggle.setAttribute("aria-expanded", "false");
+        descToggle.textContent = "Show job description";
+        if (!applyBtn.textContent.startsWith("Applied")) {
+            applyBtn.textContent = "Apply now";
+            applyBtn.disabled = false;
+            const draft = getDraft();
+            if (draft) showDraftNote(draft);
+        }
+    }
+
+    applyBtn.addEventListener("click", () => {
+        if (!user || !user.id) {
+            // After signing in, come back to this job with the form open
+            const back = "../seeker/jobdetail.html?id=" + encodeURIComponent(postingId) + "&apply=1";
+            window.location.href = LOGIN_PAGE + "?next=" + encodeURIComponent(back);
+            return;
+        }
+        openApplication();
+    });
+
+    function cancelApplication() {
+        closeApplication();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        applyBtn.focus({ preventScroll: true });
+    }
+
+    document.getElementById("cancel-btn").addEventListener("click", cancelApplication);
+    document.getElementById("close-btn").addEventListener("click", cancelApplication);
+
+    // Phones: show / hide the description above the form
+    descToggle.addEventListener("click", () => {
+        const shown = sideCol.classList.toggle("is-shown");
+        descToggle.setAttribute("aria-expanded", shown);
+        descToggle.textContent = shown ? "Hide job description" : "Show job description";
+    });
+
+
+    // ---------- STEP 1: PROFILE ----------
+
+    function fillProfileFields(profile) {
+        PROFILE_FIELDS.forEach(name => {
+            let value = profile[name];
+            if (name === "skills") value = Array.isArray(value) ? value.join(", ") : (value || "");
+            form.elements[name].value = value == null ? "" : value;
+            savedProfile[name] = form.elements[name].value;
+        });
+        updateSkillPreview();
+        updateMoreSummary();
+
+        // Open the "Experience, education and more" fold-out if it's still empty,
+        // so people notice they can fill it in
+        const moreEmpty = ["experience", "education", "bio"].every(n => !form.elements[n].value.trim());
+        document.getElementById("more-profile").open = moreEmpty;
+    }
+
+    async function loadProfile() {
+        // Start with what the login saved, then fill in the rest from the server
+        fillProfileFields({
+            first_name: user.first_name, last_name: user.last_name, email: user.email
+        });
+
+        try {
+            const res = await fetch(`${API}/profile/${encodeURIComponent(user.id)}`);
+            const data = await res.json();
+            if (!res.ok || !data.user) throw new Error(data.message);
+            fillProfileFields(Object.assign({
+                first_name: user.first_name, last_name: user.last_name, email: user.email
+            }, data.user));
+            showResume(data.user.resume && data.user.resume.file_name);
+        } catch (err) {
+            showResume(null);
+            document.getElementById("resume-name").textContent = "Couldn't check your resume";
+        }
+    }
+
+    function profileChanged() {
+        return PROFILE_FIELDS.some(name => form.elements[name].value.trim() !== String(savedProfile[name] || "").trim());
+    }
+
+    function updateSkillPreview() {
+        const preview = document.getElementById("skill-preview");
+        preview.textContent = "";
+        form.elements.skills.value.split(",")
+            .map(skill => skill.trim())
+            .filter(Boolean)
+            .forEach(skill => preview.appendChild(el("span", skill, "skill-tag")));
+    }
+
+    // "2 of 3 filled in" next to the fold-out title
+    function updateMoreSummary() {
+        const filled = ["experience", "education", "bio", "portfolio"]
+            .filter(n => form.elements[n].value.trim()).length;
+        document.getElementById("more-sub").textContent = filled + " of 4 filled in";
+    }
+
+    form.addEventListener("input", (event) => {
+        const name = event.target.name;
+        if (name === "skills") updateSkillPreview();
+        if (["experience", "education", "bio", "portfolio"].includes(name)) updateMoreSummary();
+        if (PROFILE_FIELDS.includes(name)) {
+            document.getElementById("apply-save-note").hidden = !profileChanged();
+        }
+    });
+
+    // Saves the profile fields to the server (only called if something changed)
+    async function saveProfile() {
+        // Same fields as the profile page sends. Like there, a dropdown with
+        // nothing picked is left out instead of being sent as "".
+        const body = {};
+        PROFILE_FIELDS.forEach(name => {
+            const field = form.elements[name];
+            const value = field.value.trim();
+            if (field.tagName === "SELECT" && value === "") return;
+            body[name] = value;
+        });
+
+        const res = await fetch(`${API}/profile/${encodeURIComponent(user.id)}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.message || "Your profile couldn't be saved.");
+
+        // Remember the new values, and keep the saved login info up to date
+        PROFILE_FIELDS.forEach(name => { savedProfile[name] = body[name] || ""; });
+        user.first_name = body.first_name;
+        user.last_name = body.last_name;
+        user.email = body.email;
+        if (userStore) userStore.setItem(userKey, JSON.stringify(user));
+        showUserName();
+    }
+
+
+    // ---------- STEP 2: RESUME ----------
+
+    const resumeInput = document.getElementById("resume");
+
+    function showResume(fileName) {
+        hasResume = !!fileName;
+        const name = document.getElementById("resume-name");
+        name.textContent = "";
+        name.classList.toggle("is-missing", !fileName);
+        if (fileName) {
+            const a = link(fileName, `${API}/profile/${encodeURIComponent(user.id)}/resume`);
+            a.target = "_blank";
+            name.appendChild(a);
+            document.getElementById("resume-btn").textContent = "Replace";
+        } else {
+            name.textContent = "No resume uploaded yet";
+            document.getElementById("resume-btn").textContent = "Upload resume";
+        }
+        document.getElementById("resume-box").classList.remove("has-error");
+    }
+
+    // Uploads right away (same as on the profile page)
+    resumeInput.addEventListener("change", async () => {
+        const file = resumeInput.files[0];
+        resumeInput.value = "";
+        if (!file) return;
+        if (file.size > 5 * 1024 * 1024) {
+            showToast("That file is over 5 MB. Please choose a smaller one.", true);
+            return;
+        }
+
+        const data = new FormData();
+        data.append("resume", file);
+        const btn = document.getElementById("resume-btn");
+        btn.textContent = "Uploading...";
+
+        try {
+            const res = await fetch(`${API}/profile/${encodeURIComponent(user.id)}/resume`, {
+                method: "PUT",
+                body: data
+            });
+            const result = await res.json();
+            if (!res.ok) throw new Error(result.message);
+            showResume(result.file_name);
+            showToast("Resume uploaded.");
+        } catch (err) {
+            btn.textContent = hasResume ? "Replace" : "Upload resume";
+            showToast(err.message || "Your resume couldn't be uploaded.", true);
+        }
+    });
+
+
+    // ---------- STEP 3: QUESTIONS ----------
+
+    function buildQuestions() {
+        const container = document.getElementById("questions");
+        const questions = job.screeningQuestions || [];
+
+        if (!questions.length) {
+            document.getElementById("questions-step").hidden = true;
+            document.getElementById("cover-num").textContent = "3";
+            return;
+        }
+
+        questions.forEach((question, i) => {
+            const field = el("div", null, "q-field");
+            field.dataset.index = i;
+
+            if (question.type === "yesno") {
+                const group = el("fieldset");
+                group.style.cssText = "margin:0;padding:0;border:none;";
+                const legend = el("legend", question.text, "q-label");
+                if (question.required) legend.appendChild(el("span", " *", "q-required"));
+                group.appendChild(legend);
+
+                const options = el("div", null, "q-yesno");
+                ["yes", "no"].forEach(value => {
+                    const choice = el("label", null, "q-choice");
+                    const radio = document.createElement("input");
+                    radio.type = "radio";
+                    radio.name = "q" + i;
+                    radio.value = value;
+                    choice.append(radio, value === "yes" ? "Yes" : "No");
+                    options.appendChild(choice);
+                });
+                group.appendChild(options);
+                field.appendChild(group);
+            } else {
+                const label = el("label", question.text, "q-label");
+                label.htmlFor = "q" + i;
+                if (question.required) label.appendChild(el("span", " *", "q-required"));
+
+                const input = document.createElement("input");
+                input.className = "q-input";
+                input.id = input.name = "q" + i;
+                input.type = question.type === "number" ? "number"
+                           : question.type === "date" ? "date" : "text";
+                field.append(label, input);
+            }
+            container.appendChild(field);
+        });
+    }
+
+    function readAnswers() {
+        return (job.screeningQuestions || []).map((question, i) => {
+            if (question.type === "yesno") {
+                const checked = form.querySelector(`input[name="q${i}"]:checked`);
+                return checked ? checked.value : "";
+            }
+            return form.elements["q" + i].value.trim();
+        });
+    }
+
+
+    // ---------- STEP 4: COVER LETTER ----------
+
+    function setupCoverLetter() {
+        coverSetting = (job.documents && job.documents.coverLetter) || "optional";
+
+        if (coverSetting === "off") {
+            document.getElementById("cover-step").hidden = true;
+        } else if (coverSetting === "required") {
+            const hint = document.getElementById("cover-hint");
+            hint.textContent = "";
+            hint.append(el("span", "Required", "q-required"), document.createTextNode(" for this job. Only for this application."));
+        }
+    }
+
+    coverLetter.addEventListener("input", () => {
+        document.getElementById("cover-count").textContent =
+            (5000 - coverLetter.value.length) + " characters left";
+    });
+
+
+    // ---------- SAVE FOR LATER (unfinished applications) ----------
+    // Drafts are kept in this browser, one list per user:
+    //   localStorage "cc_drafts_<userId>" = { "<postingId>": { ...draft } }
+    // The homepage reads the same list to show the "Unfinished" section.
+
+    function draftsKey() {
+        return "cc_drafts_" + user.id;
+    }
+
+    function loadDrafts() {
+        try {
+            return JSON.parse(localStorage.getItem(draftsKey())) || {};
+        } catch (err) {
+            return {};
+        }
+    }
+
+    function writeDrafts(drafts) {
+        try {
+            localStorage.setItem(draftsKey(), JSON.stringify(drafts));
+            return true;
+        } catch (err) {
+            return false;
+        }
+    }
+
+    function getDraft() {
+        return user && user.id ? loadDrafts()[job.postingId] || null : null;
+    }
+
+    function deleteDraft() {
+        if (!user || !user.id) return;
+        const drafts = loadDrafts();
+        delete drafts[job.postingId];
+        writeDrafts(drafts);
+    }
+
+    function formatSaved(date) {
+        return new Date(date).toLocaleString("en-CA", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    }
+
+    // Everything filled in so far
+    function collectDraft() {
+        // Only profile fields that differ from the saved profile
+        const profileEdits = {};
+        PROFILE_FIELDS.forEach(name => {
+            const value = form.elements[name].value;
+            if (value.trim() !== String(savedProfile[name] || "").trim()) profileEdits[name] = value;
+        });
+
+        return {
+            postingId: job.postingId,
+            title: job.title,
+            company: job.company || "",
+            location: job.location || "",
+            deadline: job.deadline || null,
+            savedAt: new Date().toISOString(),
+            answers: readAnswers(),
+            coverLetter: coverLetter.value,
+            profileEdits
+        };
+    }
+
+    function saveDraft() {
+        const drafts = loadDrafts();
+        drafts[job.postingId] = collectDraft();
+        if (!writeDrafts(drafts)) {
+            showToast("Couldn't save in this browser (storage is blocked or full).", true);
+            return;
+        }
+        closeApplication();
+        showDraftNote(drafts[job.postingId]);
+        showToast("Saved. Find it under Unfinished in My applications.");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Puts a saved draft back into the form
+    function restoreDraft(draft) {
+        Object.entries(draft.profileEdits || {}).forEach(([name, value]) => {
+            if (form.elements[name]) form.elements[name].value = value;
+        });
+        updateSkillPreview();
+        updateMoreSummary();
+        if (["experience", "education", "bio", "portfolio", "pref_work_arrangement", "employment_type"]
+            .some(name => name in (draft.profileEdits || {}))) {
+            document.getElementById("more-profile").open = true;
+        }
+        document.getElementById("apply-save-note").hidden = !profileChanged();
+
+        (job.screeningQuestions || []).forEach((question, i) => {
+            const answer = (draft.answers || [])[i];
+            if (!answer) return;
+            if (question.type === "yesno") {
+                const radio = form.querySelector(`input[name="q${i}"][value="${answer === "no" ? "no" : "yes"}"]`);
+                if (radio) radio.checked = true;
+            } else if (form.elements["q" + i]) {
+                form.elements["q" + i].value = answer;
+            }
+        });
+
+        coverLetter.value = draft.coverLetter || "";
+        coverLetter.dispatchEvent(new Event("input"));
+
+        document.getElementById("draft-banner-text").textContent =
+            "Restored your unfinished application from " + formatSaved(draft.savedAt);
+        document.getElementById("draft-banner").hidden = false;
+    }
+
+    // Clears the draft and puts the form back to the profile as saved
+    function discardDraft() {
+        deleteDraft();
+        fillProfileFields(Object.assign({}, savedProfile));
+        form.querySelectorAll('#questions input[type="radio"]').forEach(r => { r.checked = false; });
+        form.querySelectorAll('#questions .q-input').forEach(input => { input.value = ""; });
+        coverLetter.value = "";
+        coverLetter.dispatchEvent(new Event("input"));
+        clearErrors();
+        document.getElementById("apply-save-note").hidden = true;
+        document.getElementById("draft-banner").hidden = true;
+        applyNote.hidden = true;
+        showToast("Draft discarded.");
+    }
+
+    // Note next to the Apply button when there's a saved draft
+    function showDraftNote(draft) {
+        applyBtn.textContent = "Continue application";
+        applyBtn.disabled = false;
+        setNote([
+            document.createTextNode("Saved for later on "),
+            el("strong", formatSaved(draft.savedAt)),
+            document.createTextNode(" · Pick up where you left off")
+        ]);
+    }
+
+    document.getElementById("save-draft-btn").addEventListener("click", saveDraft);
+    document.getElementById("discard-draft-btn").addEventListener("click", discardDraft);
+
+
+    // ---------- CHECK + SUBMIT ----------
+
+    function clearErrors() {
+        form.querySelectorAll(".has-error").forEach(f => f.classList.remove("has-error"));
+        form.querySelectorAll(".q-error").forEach(e => e.remove());
+        applyMessage.textContent = "";
+    }
+
+    function showError(field, text) {
+        field.classList.add("has-error");
+        field.appendChild(el("p", text, "q-error"));
+    }
+
+    function validate(answers) {
+        clearErrors();
+        let firstBad = null;
+        const mark = (field, text) => { showError(field, text); firstBad = firstBad || field; };
+
+        // Profile basics
+        [["first_name", "Please enter your first name."],
+         ["last_name", "Please enter your last name."],
+         ["email", "Please enter your email."]].forEach(([name, text]) => {
+            if (!form.elements[name].value.trim()) mark(form.elements[name].closest(".q-field"), text);
+        });
+        const email = form.elements.email;
+        if (email.value.trim() && !EMAIL.test(email.value.trim())) {
+            mark(email.closest(".q-field"), "Please enter a valid email.");
+        }
+        const portfolio = form.elements.portfolio;
+        if (portfolio.value.trim() && !URL_START.test(portfolio.value.trim())) {
+            document.getElementById("more-profile").open = true;
+            mark(portfolio.closest(".q-field"), "Start the link with https://");
+        }
+
+        // Resume, if the employer requires one
+        const resumeSetting = job.documents && job.documents.resume;
+        if (resumeSetting === "required" && !hasResume) {
+            const box = document.getElementById("resume-box");
+            box.classList.add("has-error");
+            box.parentElement.appendChild(el("p", "A resume is required for this job.", "q-error"));
+            firstBad = firstBad || box;
+        }
+
+        // Employer's questions
+        (job.screeningQuestions || []).forEach((question, i) => {
+            if (question.required && !answers[i]) {
+                mark(form.querySelector(`.q-field[data-index="${i}"]`), "Please answer this question.");
+            }
+        });
+
+        // Cover letter
+        if (coverSetting === "required" && !coverLetter.value.trim()) {
+            mark(document.getElementById("cover-field"), "A cover letter is required for this job.");
+        }
+
+        if (firstBad) {
+            applyMessage.textContent = "Some required fields are missing.";
+            firstBad.scrollIntoView({ behavior: "smooth", block: "center" });
+            const input = firstBad.querySelector("input, textarea");
+            if (input) input.focus({ preventScroll: true });
+            return false;
+        }
+        return true;
+    }
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const answers = readAnswers();
+        if (!validate(answers)) return;
+
+        submitBtn.disabled = true;
+
+        try {
+            // 1. Save profile changes first, so the employer sees the latest version
+            if (profileChanged()) {
+                submitBtn.textContent = "Saving your profile...";
+                await saveProfile();
+            }
+
+            // 2. Send the application
+            submitBtn.textContent = "Submitting...";
+            const res = await fetch(`${API}/applications`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    userId: user.id,
+                    jobId: job._id,
+                    coverLetter: coverSetting === "off" ? "" : coverLetter.value,
+                    answers
+                })
+            });
+            const result = await res.json();
+            if (!res.ok) throw new Error(result.message || "Your application couldn't be submitted.");
+
+            // 3. Success: remove the saved draft, close the form and show the confirmation
+            const app = result.application;
+            const when = app.submittedAt || app.createdAt || Date.now();
+            deleteDraft();
+            document.getElementById("draft-banner").hidden = true;
+            applyBtn.textContent = "Applied";
+            closeApplication();
+            markAsApplied(formatDate(when), app.status);
+            document.getElementById("done-number").textContent = "Confirmation number: " + app.applicationId;
+            document.getElementById("done-date").textContent =
+                "Submitted " + new Date(when).toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" });
+            const done = document.getElementById("apply-done");
+            done.hidden = false;
+            done.scrollIntoView({ behavior: "smooth", block: "start" });
+            done.focus({ preventScroll: true });
+        } catch (err) {
+            applyMessage.textContent = err.message && err.message !== "Failed to fetch"
+                ? err.message
+                : "Could not reach the server. Check that the backend is running.";
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Submit application";
+        }
+    });
+
+    // Warn before leaving the page in the middle of an application
+    window.addEventListener("beforeunload", (event) => {
+        if (page.classList.contains("is-applying") && (profileChanged() || coverLetter.value.trim())) {
+            event.preventDefault();
+            event.returnValue = "";
+        }
+    });
+
+
+    // ---------- START ----------
+
+    async function loadJob() {
+        if (!postingId) {
+            showPageMessage("No job was selected.");
+            return;
+        }
+
+        try {
+            // Uses the existing GET /job-postings/:postingId route
+            const res = await fetch(`${API}/job-postings/${encodeURIComponent(postingId)}`);
+            const result = await res.json();
+            if (!res.ok) {
+                showPageMessage(result.message || "This job posting couldn't be found.");
+                return;
+            }
+            job = result.posting;
+        } catch (err) {
+            showPageMessage("Could not reach the server. Check that the backend is running.");
+            return;
+        }
+
+        renderJob();
+
+        if (deadlinePassed(job.deadline)) {
+            applyBtn.disabled = true;
+            applyBtn.textContent = "Applications closed";
+            setNote([document.createTextNode("The deadline for this job has passed.")]);
+            return;
+        }
+
+        if (!user || !user.id) {
+            applyBtn.textContent = "Sign in to apply";
+            return;
+        }
+
+        buildQuestions();
+        setupCoverLetter();
+        await loadProfile();
+
+        // Already applied? Then any old draft isn't needed anymore
+        if (await checkAlreadyApplied()) {
+            deleteDraft();
+            return;
+        }
+
+        // Unfinished application saved earlier? Put it back in the form
+        const draft = getDraft();
+        if (draft) {
+            restoreDraft(draft);
+            showDraftNote(draft);
+        }
+
+        // "Continue" from My applications opens the form right away
+        if (new URLSearchParams(window.location.search).get("apply") === "1") {
+            openApplication();
+        }
+    }
+
+    loadJob();
+</script>
+</body>
+</html>
