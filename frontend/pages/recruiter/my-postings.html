@@ -179,14 +179,27 @@
 
     body.append(top, title, meta, facts);
 
-    // actions
+        // actions
     const actions = document.createElement("div");
     actions.className = "posting-actions";
-    const edit = document.createElement("a");
-    edit.className = "action-btn";
-    edit.href = "create-job-posting.html";
-    edit.textContent = isDraft ? "Finish draft" : "Edit";
-    actions.appendChild(edit);
+
+    if (isDraft) {
+      // Drafts still open the create page
+      const finish = document.createElement("a");
+      finish.className = "action-btn";
+      finish.href = "create-job-posting.html";
+      finish.textContent = "Finish draft";
+      actions.appendChild(finish);
+    } else {
+      // Editing a published posting isn't available yet
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "action-btn";
+      edit.textContent = "Edit";
+      edit.disabled = true;
+      edit.title = "Editing isn't available yet";
+      actions.appendChild(edit);
+    }
 
     item.append(body, actions);
     return item;
