@@ -245,6 +245,12 @@ button:focus-visible {
   color: var(--muted);
 }
 
+/* loading / empty / error text above the list */
+.postings-message {
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+
 /* applicants, deadline, posted/last edited (side by side) */
 .posting-facts {
   display: flex;
