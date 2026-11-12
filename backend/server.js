@@ -1,8 +1,7 @@
-
 const path = require("path");
 
-
 const User = require("./models/User");
+const { hashPassword, verifyPassword, isHashed } = require("./passwords");
 const jobPostingRoutes = require("./job_postings");
 
 require("dotenv").config({
@@ -61,11 +60,12 @@ app.post("/register", async (req, res) => {
             });
         }
 
+        // Save a hash of the password, never the password itself
         await User.create({
             first_name,
             last_name,
             email: normalizedEmail,
-            password
+            password: await hashPassword(password)
         });
 
         return res.status(201).json({
@@ -96,10 +96,19 @@ app.post("/login", async (req, res) => {
             email: email.trim().toLowerCase()
         });
 
-        if (!user || user.password !== password) {
+        if (!user || !(await verifyPassword(password, user.password))) {
             return res.status(401).json({
                 message: "Incorrect email or password."
             });
+        }
+
+        // Accounts made before hashing still have a plain-text password:
+        // replace it with a hash now that we know it's correct
+        if (!isHashed(user.password)) {
+            await User.updateOne(
+                { _id: user._id },
+                { password: await hashPassword(password) }
+            );
         }
 
         return res.json({
