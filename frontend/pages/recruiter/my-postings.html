@@ -61,12 +61,14 @@
 
   //  Signed-in recruiter
 
-  // The login page saved the user in sessionStorage.
+  // The login page saves the user in sessionStorage, or in localStorage
+  // when "Stay signed in" is ticked.
   let user = null;
   try {
-    user = JSON.parse(sessionStorage.getItem("currentUser"));
+    user = JSON.parse(sessionStorage.getItem("currentUser") || localStorage.getItem("user"));
   } catch {
     sessionStorage.removeItem("currentUser");
+    localStorage.removeItem("user");
   }
 
   // Signed-out user go to login.
@@ -81,10 +83,10 @@
   // Signing out clears memory of user and we go back to login page
   document.getElementById("sign-out").addEventListener("click", () => {
     sessionStorage.removeItem("currentUser");
+    localStorage.removeItem("user");
   });
 
   // ----- Load the recruiter's postings from the backend -----
-    // ----- Load the recruiter's postings from the backend -----
   const API_URL = "http://localhost:3000/job-postings";
 
   const list = document.getElementById("postings");
@@ -179,27 +181,15 @@
 
     body.append(top, title, meta, facts);
 
-        // actions
+    // actions: Edit / Finish draft open the posting in the create page's edit mode
     const actions = document.createElement("div");
     actions.className = "posting-actions";
 
-    if (isDraft) {
-      // Drafts still open the create page
-      const finish = document.createElement("a");
-      finish.className = "action-btn";
-      finish.href = "../create-job-posting.html";
-      finish.textContent = "Finish draft";
-      actions.appendChild(finish);
-    } else {
-      // Editing a published posting isn't available yet
-      const edit = document.createElement("button");
-      edit.type = "button";
-      edit.className = "action-btn";
-      edit.textContent = "Edit";
-      edit.disabled = true;
-      edit.title = "Editing isn't available yet";
-      actions.appendChild(edit);
-    }
+    const edit = document.createElement("a");
+    edit.className = "action-btn";
+    edit.href = "../create-job-posting.html?id=" + encodeURIComponent(posting._id);
+    edit.textContent = isDraft ? "Finish draft" : "Edit";
+    actions.appendChild(edit);
 
     item.append(body, actions);
     return item;
