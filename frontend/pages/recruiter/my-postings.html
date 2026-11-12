@@ -21,7 +21,7 @@
       <a href="../../../index.html" class="app-logo">Career Connect</a>
       <div class="app-links">
         <a href="my-postings.html" class="app-link" aria-current="page">My postings</a>
-        <a href="create-job-posting.html" class="btn-post">Post a job</a>
+        <a href="../create-job-posting.html" class="btn-post">Post a job</a>
         <a href="../auth/login.html" class="app-link app-link-muted" id="sign-out">Sign out</a>
       </div>
     </nav>
@@ -187,7 +187,7 @@
       // Drafts still open the create page
       const finish = document.createElement("a");
       finish.className = "action-btn";
-      finish.href = "create-job-posting.html";
+      finish.href = "../create-job-posting.html";
       finish.textContent = "Finish draft";
       actions.appendChild(finish);
     } else {
