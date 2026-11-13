@@ -22,7 +22,7 @@
 
     <div class="nav-links">
       <a href="recruiter/my-postings.html" class="login">My postings</a>
-      <a href="auth/login.html" class="btn">Sign out</a>
+      <a href="auth/login.html" class="btn" id="sign-out">Sign out</a>
     </div>
   </nav>
 </header>
@@ -214,18 +214,26 @@
 <script>
 
    // this is for a signed in recruiter
-    // The login page saved the user in sessionStorage.
+    // The login page saves the user in sessionStorage, or in localStorage
+    // when "Stay signed in" is ticked.
     let currentUser = null;
     try {
-      currentUser = JSON.parse(sessionStorage.getItem("currentUser"));
+      currentUser = JSON.parse(sessionStorage.getItem("currentUser") || localStorage.getItem("user"));
     } catch {
       sessionStorage.removeItem("currentUser");
+      localStorage.removeItem("user");
     }
 
     // A posting needs an owner, so signed-out users go to the login page.
     if (!currentUser || !currentUser.id) {
       window.location.replace("auth/login.html");
     }
+
+    // Signing out forgets the user for both kinds of login
+    document.getElementById("sign-out").addEventListener("click", () => {
+      sessionStorage.removeItem("currentUser");
+      localStorage.removeItem("user");
+    });
 
     // ----- Screening questions -----
     const qList = document.getElementById("q-list");
@@ -318,14 +326,20 @@
         createdBy: currentUser?.id
       };
 
-      // Include the MongoDB ID when updating a draft
-      if (savedDraftId) {
+      // Editing an existing posting updates it with PUT.
+      // Otherwise include the MongoDB ID when updating a draft saved on this page.
+      let url = API_URL;
+      let method = "POST";
+      if (editId) {
+        url = API_URL + "/" + encodeURIComponent(editId);
+        method = "PUT";
+      } else if (savedDraftId) {
         postingData.id = savedDraftId;
       }
 
       try {
-        const response = await fetch("http://localhost:3000/job-postings", {
-          method: "POST",
+        const response = await fetch(url, {
+          method: method,
           headers: {
             "Content-Type": "application/json"
           },
@@ -355,6 +369,11 @@
 
         console.log("Posting response:", result);
 
+        // After editing, go back to the recruiter's postings
+        if (editId) {
+          window.location.href = "recruiter/my-postings.html";
+        }
+
       } catch (error) {
         console.error("Fetch error:", error);
         alert(
@@ -362,6 +381,110 @@
         );
       }
     });
+
+
+    // ----- Edit mode -----
+    // My postings opens this page as create-job-posting.html?id=<posting id>.
+    // The form is then filled with that posting, and saving updates it
+    // instead of creating a new one.
+    const API_URL = "http://localhost:3000/job-postings";
+    const editId = new URLSearchParams(window.location.search).get("id");
+
+    const heading = document.querySelector("main h1");
+    const intro = document.querySelector("main .intro");
+    const draftButton = form.querySelector('button[value="draft"]');
+    const publishButton = form.querySelector('button[value="publish"]');
+
+    function setValue(id, value) {
+      document.getElementById(id).value = value ?? "";
+    }
+
+    function checkOption(name, value) {
+      const option = form.querySelector('input[name="' + name + '"][value="' + value + '"]');
+      if (option) option.checked = true;
+    }
+
+    // Puts a saved posting's details into the form
+    function fillForm(posting) {
+      setValue("posting_id", posting.postingId);
+      setValue("title", posting.title);
+      setValue("company", posting.company);
+      setValue("location", posting.location);
+      checkOption("workplace", posting.workplace);
+      checkOption("employment_type", posting.employmentType);
+
+      const salary = posting.salary || {};
+      setValue("salary_min", salary.min);
+      setValue("salary_max", salary.max);
+      if (salary.period) setValue("salary_period", salary.period);
+
+      setValue("description", posting.description);
+      setValue("requirements", posting.requirements);
+
+      // Screening questions: common ones also disable their "+" button
+      const presets = [...document.querySelectorAll(".chip-btn")];
+      for (const question of posting.screeningQuestions || []) {
+        const preset = presets.find((button) => button.dataset.text === question.text) || null;
+        addQuestion(question.text, question.type || "yesno", preset);
+        if (preset) preset.disabled = true;
+        qList.lastElementChild.querySelector('select[name="question_required[]"]').value =
+          question.required === false ? "optional" : "required";
+      }
+
+      const documents = posting.documents || {};
+      checkOption("doc_cv", documents.cv);
+      checkOption("doc_cover_letter", documents.coverLetter);
+      checkOption("doc_transcript", documents.transcript);
+
+      setValue("contact", posting.contactEmail);
+      // The date field needs YYYY-MM-DD
+      setValue("deadline", posting.deadline ? posting.deadline.slice(0, 10) : "");
+    }
+
+    async function loadPostingToEdit() {
+      heading.textContent = "Edit job posting";
+      document.title = "Edit job posting – Career Connect";
+      intro.textContent = "Loading the posting...";
+      draftButton.disabled = true;
+      publishButton.disabled = true;
+
+      try {
+        const response = await fetch(
+          API_URL + "/manage/" + encodeURIComponent(editId) +
+          "?userId=" + encodeURIComponent(currentUser.id)
+        );
+        const result = await response.json();
+
+        if (!response.ok) {
+          intro.textContent = result.message || "Could not load this posting.";
+          return;
+        }
+
+        const posting = result.posting;
+        fillForm(posting);
+
+        if (posting.status === "published") {
+          // A published posting stays published, so there is no draft button
+          intro.textContent = "Change the details below. Your posting keeps its posting ID.";
+          draftButton.hidden = true;
+          publishButton.textContent = "Save changes";
+        } else {
+          heading.textContent = "Finish your draft";
+          document.title = "Finish your draft – Career Connect";
+          intro.textContent = "Pick up where you left off. Save the draft again or publish it.";
+        }
+
+        draftButton.disabled = false;
+        publishButton.disabled = false;
+      } catch (error) {
+        console.error("Fetch error:", error);
+        intro.textContent = "Could not reach the server. Make sure your backend is running.";
+      }
+    }
+
+    if (editId && currentUser && currentUser.id) {
+      loadPostingToEdit();
+    }
 </script>
 
 
