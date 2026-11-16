@@ -110,6 +110,14 @@ function getUser() {
 }
 
 const user = getUser();
+const isRecruiter = Boolean(user && user.role === "recruiter");
+const MY_POSTINGS_PAGE = "/frontend/pages/recruiter/my-postings.html";
+
+// My applications and Activity are about applying to jobs,
+// so recruiters go to their own section, My postings, instead.
+if (isRecruiter && /\/(applications|activity)\.html$/.test(window.location.pathname)) {
+    window.location.replace(MY_POSTINGS_PAGE);
+}
 if (user && user.first_name) {
     document.getElementById("user-name").textContent = "Hi, " + user.first_name;
     document.getElementById("welcome").textContent = "Welcome, " + user.first_name + "!";
@@ -117,9 +125,33 @@ if (user && user.first_name) {
     document.getElementById("mini-avatar").textContent = initial(user.first_name);
 }
 
+// Recruiters use the same layout with their own sections:
+// "Job recruiter" under the name, My postings instead of My applications, and no Activity.
+function setUpRecruiterLayout() {
+    document.getElementById("headline").textContent = "Job recruiter";
+
+    const applicationsTab = document.querySelector('.cc-tab[href*="applications.html"]');
+    if (applicationsTab) {
+        applicationsTab.href = MY_POSTINGS_PAGE;
+        applicationsTab.querySelector(".tab-long").textContent = "My postings";
+        applicationsTab.querySelector(".tab-short").textContent = "Postings";
+    }
+
+    const activityTab = document.querySelector('.cc-tab[href*="activity.html"]');
+    if (activityTab) activityTab.remove();
+
+    // Jobs page: recruiters browse the postings rather than look for a job
+    const searchCard = document.querySelector(".cc-search-card:has(#search-form)");
+    if (searchCard) {
+        searchCard.querySelector("h1").textContent = "Browse job postings";
+        searchCard.querySelector(".cc-sub").textContent = "See every opening posted on Career Connect.";
+    }
+}
+if (isRecruiter) setUpRecruiterLayout();
+
 // Show the professional headline from the profile under the name, if there is one
 async function loadHeadline() {
-    if (!user || !user.id) return;
+    if (!user || !user.id || isRecruiter) return;   // recruiters always show "Job recruiter"
     try {
         const res = await fetch(API_BASE + "/profile/" + encodeURIComponent(user.id));
         const data = await res.json();

@@ -16,6 +16,80 @@
 
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/components.css">
+
+  <style>
+    /* --- ACCOUNT TYPE CHOICE ---
+       Two square tiles: "Job seeker" and "Recruiter".
+       The real radio buttons are hidden but still work with the keyboard. */
+    .account-type {
+      margin: 0 0 24px;
+      padding: 0;
+      border: none;
+    }
+
+    .account-type legend {
+      margin-bottom: 8px;
+      padding: 0;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .account-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .account-options input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .account-options label {
+      display: block;
+      height: 100%;
+      margin: 0;
+      padding: 14px 16px;
+      background: #fff;
+      border: 2px solid var(--ink);
+      cursor: pointer;
+    }
+
+    .account-options label:hover { border-color: var(--cobalt); }
+
+    .account-name {
+      display: block;
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .account-hint {
+      display: block;
+      margin-top: 2px;
+      font-size: 0.85rem;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .account-options input:checked + label {
+      color: #fff;
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+    }
+
+    .account-options input:checked + label .account-hint { color: #d6daff; }
+
+    .account-options input:focus-visible + label {
+      outline: 3px solid var(--sun);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 460px) {
+      .account-options { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 
 <body>
@@ -36,6 +110,40 @@
 
 
 <form action="#" method="post">
+
+  <!-- Account type: picks which side of Career Connect the account uses -->
+  <fieldset class="account-type">
+    <legend>I want to</legend>
+    <div class="account-options">
+      <div>
+        <input type="radio" id="role-seeker" name="role" value="seeker" checked>
+        <label for="role-seeker">
+          <span class="account-name">Find a job</span>
+          <span class="account-hint">Job seeker account</span>
+        </label>
+      </div>
+      <div>
+        <input type="radio" id="role-recruiter" name="role" value="recruiter">
+        <label for="role-recruiter">
+          <span class="account-name">Hire people</span>
+          <span class="account-hint">Recruiter account</span>
+        </label>
+      </div>
+    </div>
+  </fieldset>
+
+  <!-- Recruiters only: shown when "Hire people" is picked -->
+  <div class="field" id="company-field" hidden>
+    <label for="company">Company name</label>
+    <input
+      type="text"
+      id="company"
+      name="company_name"
+      placeholder=" "
+      autocomplete="organization"
+      maxlength="150"
+    >
+  </div>
 
   <div class="row">
     <div class="field">
@@ -139,6 +247,31 @@
     message.setAttribute("role", "status");
     form.appendChild(message);
 
+    // ----- Account type -----
+    const companyField = document.querySelector("#company-field");
+    const companyInput = document.querySelector("#company");
+
+    function selectedRole() {
+      return form.querySelector('input[name="role"]:checked').value;
+    }
+
+    // Company name only shows (and is only required) for recruiters
+    function updateAccountType() {
+      const isRecruiter = selectedRole() === "recruiter";
+      companyField.hidden = !isRecruiter;
+      companyInput.required = isRecruiter;
+    }
+
+    form.querySelectorAll('input[name="role"]').forEach((radio) => {
+      radio.addEventListener("change", updateAccountType);
+    });
+
+    // A link like registration.html?type=recruiter opens with "Hire people" picked
+    if (new URLSearchParams(window.location.search).get("type") === "recruiter") {
+      document.querySelector("#role-recruiter").checked = true;
+    }
+    updateAccountType();
+
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       message.textContent = "";
@@ -155,8 +288,13 @@
         first_name: document.querySelector("#first").value.trim(),
         last_name: document.querySelector("#last").value.trim(),
         email: document.querySelector("#email").value.trim(),
-        password: password
+        password: password,
+        role: selectedRole()
       };
+
+      if (data.role === "recruiter") {
+        data.company_name = companyInput.value.trim();
+      }
 
       button.disabled = true;
       message.textContent = "Submitting...";
@@ -176,6 +314,7 @@
         // Clear the form only if the account was created
         if (response.ok) {
           form.reset();
+          updateAccountType();
         }
       } catch (error) {
         message.textContent =

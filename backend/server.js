@@ -36,7 +36,10 @@ app.get("/", (req, res) => {
 // Create an account and save it in MongoDB
 app.post("/register", async (req, res) => {
     try {
-        const { first_name, last_name, email, password } = req.body || {};
+        const { first_name, last_name, email, password, company_name } = req.body || {};
+
+        // "seeker" or "recruiter". Anything else (or nothing) makes a job seeker account.
+        const role = req.body && req.body.role === "recruiter" ? "recruiter" : "seeker";
 
         if (
             typeof first_name !== "string" || !first_name.trim() ||
@@ -46,6 +49,13 @@ app.post("/register", async (req, res) => {
         ) {
             return res.status(400).json({
                 message: "Fill in all fields. Password must have at least 8 characters."
+            });
+        }
+
+        // Recruiters must say which company they hire for
+        if (role === "recruiter" && (typeof company_name !== "string" || !company_name.trim())) {
+            return res.status(400).json({
+                message: "Enter the name of the company you're hiring for."
             });
         }
 
@@ -65,7 +75,9 @@ app.post("/register", async (req, res) => {
             first_name,
             last_name,
             email: normalizedEmail,
-            password
+            password,
+            role,
+            company_name: role === "recruiter" ? company_name.trim() : undefined
         });
 
         return res.status(201).json({
@@ -108,7 +120,10 @@ app.post("/login", async (req, res) => {
                 id: user._id,
                 first_name: user.first_name,
                 last_name: user.last_name,
-                email: user.email
+                email: user.email,
+                // Older accounts have no role saved, so they count as job seekers
+                role: user.role || "seeker",
+                company_name: user.company_name || ""
             }
         });
     } catch (error) {
@@ -267,6 +282,7 @@ app.put("/profile/:id", async (req, res) => {
     try {
         const profile = req.body || {};
         delete profile.password; // the password can't be changed from this page
+        delete profile.role;     // nor can the account type
 
         // First name, last name and email are mandatory
         const { first_name, last_name, email } = profile;
@@ -284,6 +300,11 @@ app.put("/profile/:id", async (req, res) => {
         profile.first_name = first_name.trim();
         profile.last_name = last_name.trim();
         profile.email = email.trim().toLowerCase(); // same format as sign-up and login
+
+        // Recruiters can update their company name from the profile page
+        if (typeof profile.company_name === "string") {
+            profile.company_name = profile.company_name.trim();
+        }
 
         // "Java, HTML" -> ["Java", "HTML"]
         profile.skills = (profile.skills || "")

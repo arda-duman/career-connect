@@ -11,6 +11,16 @@ const userSchema = new mongoose.Schema({
     },
     password: { type: String, required: true, minlength: 8 },
 
+    // Account type. Accounts made before this field existed count as job seekers.
+    role: {
+        type: String,
+        enum: ["seeker", "recruiter"],
+        default: "seeker"
+    },
+
+    // Recruiters only: the company they hire for
+    company_name: { type: String, trim: true, maxlength: 150 },
+
     // Profile fields
     phone: String,
     location: String,
