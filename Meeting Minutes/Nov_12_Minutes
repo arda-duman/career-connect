@@ -1,0 +1,21 @@
+Meeting Minutes — November 12, 2026
+
+Type: Weekly team meeting  
+Present: All
+
+Suggested agenda
+- Review Sprint 3 deliverables.
+- Discuss testing results.
+- Prepare the final demonstration.
+
+Discussion
+- Review the completed recruiter and job seeker functionalities.
+- Verify that job postings can be created, retrieved from MongoDB, and displayed on the job seeker homepage.
+- Test the application submission and tracking functionalities.
+- Verify that applications are associated with the correct user.
+- Run the automated test suite using node --test and review the results.
+- Ensure that the GitHub Actions CI pipeline runs correctly and automatically executes the tests.
+- Clean up sample and test job postings before the final demonstration.
+- Upload all meeting minutes to the repository and update contribution logs.
+- Each team member must complete their individual Sprint 3 PDF report in their personal AI_Log subdirectory.
+- Prepare the Sprint 3 demonstration, showing recruiter job creation, job seeker browsing, and application submission.
