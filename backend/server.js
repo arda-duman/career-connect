@@ -274,34 +274,9 @@ app.delete("/applications/:id", async (req, res) => {
   }
 });
 
-// Change an application's status (the recruiter dashboard will use this).
-// Body: { status, note }
-app.patch("/applications/:id/status", async (req, res) => {
-  try {
-    const { status, note } = req.body;
-    if (!Application.STATUSES.includes(status)) {
-      return res.status(400).json({
-        message: `Status must be one of: ${Application.STATUSES.join(", ")}.`,
-      });
-    }
-
-    const application = isObjectId(req.params.id)
-      ? await Application.findById(req.params.id)
-      : null;
-    if (!application) {
-      return res.status(404).json({ message: "Application not found." });
-    }
-
-    if (application.status !== status) {
-      application.setStatus(status, note);
-      await application.save();
-    }
-    res.json({ message: "Status updated.", application });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Could not update the status." });
-  }
-});
+// Changing an application's status is done by the recruiter dashboard with
+// PATCH /job-postings/:id/applications/:applicationId (in job_postings.js),
+// which also checks that the recruiter owns the posting.
 
 // Get a user's profile (without the password or the resume file itself)
 app.get("/profile/:id", async (req, res) => {
