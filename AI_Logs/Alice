@@ -55,7 +55,7 @@ Responsible Person: Alice-Joair Saad
 **Log #6**
 User story #17 - View and manage notifications (Feature #3)
 Purpose of AI Use: Planning how to split Feature #3 between my teammate and me
-Chat Link or Prompt/Response: [paste share link]
+Chat Link or Prompt/Response: https://claude.ai/share/4373bef0-2c67-41cb-b856-b60bfa02c135
 AI-Suggested Content: Suggested a front-end/back-end split built on a shared contract (notification schema and endpoints). My teammate takes the API and triggers, and I take the notification bell UI. It also gave a task list for each person.
 Validation: Reviewed the split with my teammate and compared it to the feature requirements.
 Decision: Partially accepted. We kept the front-end/back-end split and wrote our own shared contract branch.
