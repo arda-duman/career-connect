@@ -100,6 +100,11 @@
                             <option value="">Workplace</option>
                         </select>
 
+                        <!-- Only the jobs saved with the heart (favorites.js) -->
+                        <button type="button" id="saved-only" class="cc-saved-toggle" aria-pressed="false" hidden>
+                            Saved <span id="saved-count" class="cc-saved-count">0</span>
+                        </button>
+
                         <button type="button" id="show-all" class="cc-link">Clear filters</button>
                     </div>
                 </section>
@@ -123,6 +128,7 @@
 <!-- Shared code (user, helpers, applications list), then this page's own code -->
 <script src="/backend/seeker.js"></script>
 <script src="/frontend/js/analytics.js"></script>
+<script src="/frontend/js/favorites.js"></script>
 <script>
     const list = document.getElementById("job-list");
     const statusText = document.getElementById("status");
@@ -171,17 +177,74 @@
         // Short description (cut to 2 lines by CSS)
         if (job.description) card.appendChild(el("p", job.description, "job-desc"));
 
-        // Bottom: posting ID + "View details" button
+        // Bottom: posting ID, then the heart (save) and "View details"
         const bottom = el("div", null, "job-bottom");
         bottom.appendChild(el("span", job.postingId ? "ID " + job.postingId : "", "job-id"));
+        const actions = el("div", null, "job-actions");
+        if (userId && job.postingId) actions.appendChild(makeFavButton(job));
         const cta = el("span", "View details", "job-cta");
         cta.appendChild(icon("arrow", 14));
         cta.setAttribute("aria-hidden", "true");
-        bottom.appendChild(cta);
+        actions.appendChild(cta);
+        bottom.appendChild(actions);
         card.appendChild(bottom);
 
         return card;
     }
+
+    // ---------- FAVORITES (saved jobs) ----------
+    // The heart on each card saves the job in this browser (favorites.js);
+    // the "Saved" pill shows only those jobs.
+
+    const userId = user && (user.id || user._id);
+    const savedToggle = document.getElementById("saved-only");
+    let savedOnly = false;
+
+    function browserStorage() {
+        try { return window.localStorage; } catch (err) { return null; }
+    }
+    let favorites = Favorites.load(browserStorage(), userId);
+
+    // Heart button: filled when the job is saved
+    function setFavState(button, job, saved) {
+        button.classList.toggle("is-saved", saved);
+        button.setAttribute("aria-pressed", saved ? "true" : "false");
+        button.setAttribute("aria-label", (saved ? "Remove from saved jobs: " : "Save job: ") + (job.title || job.postingId));
+        button.title = saved ? "Saved (click to remove)" : "Save this job";
+    }
+
+    function makeFavButton(job) {
+        const button = el("button", null, "fav-btn");
+        button.type = "button";
+        button.appendChild(icon("heart", 18));
+        setFavState(button, job, Favorites.isFavorite(favorites, job.postingId));
+        button.addEventListener("click", () => {
+            const result = Favorites.toggle(favorites, job);
+            if (!Favorites.save(browserStorage(), userId, result.favorites)) {
+                alert("Couldn't save this job in your browser.");
+                return;
+            }
+            favorites = result.favorites;
+            setFavState(button, job, result.saved);
+            updateSavedToggle();
+            // With "Saved" on, a job that's no longer saved leaves the list
+            if (savedOnly && !result.saved) filterShownJobs();
+        });
+        return button;
+    }
+
+    // The "Saved (2)" pill: count, and highlighted while it's in use
+    function updateSavedToggle() {
+        savedToggle.hidden = !userId;
+        document.getElementById("saved-count").textContent = Favorites.count(favorites);
+        savedToggle.classList.toggle("is-active", savedOnly);
+        savedToggle.setAttribute("aria-pressed", savedOnly ? "true" : "false");
+    }
+
+    savedToggle.addEventListener("click", () => {
+        savedOnly = !savedOnly;
+        filterShownJobs();
+    });
 
     // Turns different spellings into one key, so "On-site", "onsite"
     // and "on site" all count as the same option: "onsite"
@@ -236,9 +299,15 @@
         list.innerHTML = "";
         showCount(jobs.length);
         if (jobs.length === 0) {
-            emptyMessage(list, appliedHidden && !allJobs.length
-                ? "You've applied to every open posting. New jobs will show up here."
-                : "No postings match your search.");
+            let message = "No postings match your search.";
+            if (savedOnly && !Favorites.onlySaved(allJobs, favorites).length) {
+                message = "You haven't saved any open jobs yet. Click the heart on a posting to save it.";
+            } else if (savedOnly) {
+                message = "None of your saved jobs match your search.";
+            } else if (appliedHidden && !allJobs.length) {
+                message = "You've applied to every open posting. New jobs will show up here.";
+            }
+            emptyMessage(list, message);
             return;
         }
         jobs.forEach(job => list.appendChild(makeJobItem(job)));
@@ -271,9 +340,11 @@
     // Shows only the saved postings that match the search bar, the posting ID box and the pills
     function filterShownJobs() {
         updatePills();
+        updateSavedToggle();
         const searchText = document.getElementById("keyword").value.trim();
         const idText = document.getElementById("posting-id").value.trim();
-        showJobs(allJobs.filter(job =>
+        const jobs = savedOnly ? Favorites.onlySaved(allJobs, favorites) : allJobs;
+        showJobs(jobs.filter(job =>
             matchesSearch(job, searchText) && matchesId(job, idText) && matchesPills(job)));
     }
 
@@ -343,9 +414,11 @@
         document.getElementById("posting-id").value = "";
         typeSelect.value = "";
         workplaceSelect.value = "";
+        savedOnly = false;
         filterShownJobs();
     });
 
+    updateSavedToggle();
     loadJobs();
 </script>
 </body>

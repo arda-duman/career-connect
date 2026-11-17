@@ -1415,3 +1415,70 @@ a.cc-tab:focus { text-decoration: none; }
 @media (max-width: 600px) {
     .interview-details { grid-template-columns: 1fr; }
 }
+
+
+/* ---------- Favorites (saved jobs) ---------- */
+
+/* Heart + "View details" at the bottom of a posting card */
+.job-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Sits above the link that makes the whole card clickable */
+.fav-btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  color: var(--c-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  box-shadow: none;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+.fav-btn:hover { color: #c2334d; background: #fdf1f3; }
+.fav-btn:focus-visible { outline: 2px solid var(--c-blue); outline-offset: 2px; }
+.fav-btn.is-saved { color: #c2334d; }
+.fav-btn.is-saved svg { fill: currentColor; }
+
+/* "Saved (2)" filter, same shape as the other pills */
+.cc-saved-toggle,
+.cc-saved-toggle:focus {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--c-muted);
+  background: var(--c-card);
+  border: 1px solid #c9c8c1;
+  border-radius: 999px;
+  box-shadow: none;
+  cursor: pointer;
+}
+.cc-saved-toggle[hidden] { display: none; }
+.cc-saved-toggle:hover { border-color: var(--c-ink); color: var(--c-ink); }
+.cc-saved-toggle.is-active { color: #fff; background: var(--c-blue); border-color: var(--c-blue); }
+.cc-saved-count {
+  min-width: 20px;
+  padding: 0 6px;
+  font-size: 0.78rem;
+  line-height: 18px;
+  text-align: center;
+  color: inherit;
+  background: rgba(0, 0, 0, 0.07);
+  border-radius: 999px;
+}
+.cc-saved-toggle.is-active .cc-saved-count { background: rgba(255, 255, 255, 0.25); }

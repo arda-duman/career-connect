@@ -1,28 +1,3 @@
----
-
-Meeting Minutes — November 5, 2026
-
-Type: Weekly team meeting  
-Present: All
-
-Suggested agenda
-- Discuss implementation progress.
-- Review integration issues.
-- Discuss automated testing and CI.
-
-Discussion
-- Reviewed the connection between the recruiter job posting backend and the job seeker pages.
-- Continue implementing the application submission functionality.
-- Work on displaying submitted applications on the My Applications page.
-- Discuss saving unfinished applications as drafts so users can return to them later.
-- Ensure that login functionality works with both localStorage and sessionStorage.
-- Created automated tests using Node.js's built-in test runner to verify backend routes and frontend functionality.
-- Tests cover job posting retrieval, application submission, page navigation, login, and draft storage.
-- Discussed running tests automatically through GitHub Actions whenever changes are pushed.
-- Fix any failing tests before merging changes into main.
-
----
-
 Meeting Minutes — November 12, 2026
 
 Type: Weekly team meeting  
