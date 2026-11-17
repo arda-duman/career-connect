@@ -33,7 +33,7 @@ test("server.js registers the notification routes", () => {
 });
 
 test("the bell script exists and uses the notification routes", () => {
-  const file = path.join(__dirname, "..", "..", "frontend", "js", "notifications.js");
+  const file = path.join(__dirname, "..", "..", "frontend", "js", "notification_bell.js");
   const script = fs.readFileSync(file, "utf8");
   assert.ok(script.includes("/notifications/user/"), "the bell does not load notifications");
   assert.ok(script.includes("/read-all"), "the bell has no mark-all-as-read call");
