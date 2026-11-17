@@ -1,0 +1,20 @@
+Meeting Minutes — November 16, 2026
+
+Type: Team meeting  
+Present: All
+
+Suggested agenda
+- Get a rundown of the current status of each part of the project.
+- Review what is left before the final demonstration.
+
+Discussion
+- Got a rundown of the current status of the links between the job seeker and recruiter sides (job postings, submitted applications and application statuses).
+- Got a rundown of the current status of notifications.
+- Got a rundown of the current status of the AI feature for the web app.
+- Seeker side update (Iphi):
+    - Job seekers can now undo an application while it is still Applied or Under Review; the job shows up again in Current job postings.
+    - Added an Interviews section to My applications with placeholders for the interview details (date, format, location, contact) until the recruiter side can send them.
+    - Added a temporary script (backend/scripts/set-status.js) to change an application's status for testing until the recruiter dashboard can do it.
+- Organized the automated tests as one test file per feature (job_postings.test.js and dashboard.test.js) and updated the CI pipeline.
+- Moving the dashboard user stories (US-1 to US-11) into GitHub Issues.
+- Remember to restart the backend after pulling, since server.js has a new route.

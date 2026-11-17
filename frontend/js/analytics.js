@@ -1,0 +1,254 @@
+// Career Connect: application analytics and history.
+//
+// All the numbers on the My applications and Activity pages are worked out here,
+// from the applications list the server sends (GET /applications/user/:id).
+// Nothing here touches the page or the server, so the same code runs:
+//   - in the browser:  <script src="/frontend/js/analytics.js"></script>  ->  window.Analytics
+//   - in the CI tests: require("../../frontend/js/analytics.js")
+//
+// Every function that depends on "today" takes `now` as a parameter,
+// so the tests can use a fixed date and always get the same answer.
+
+(function (root) {
+    const DAY = 24 * 60 * 60 * 1000;
+
+    // The statuses an application can have, in the order they're shown
+    // (same list as STATUSES in backend/models/Application.js)
+    const STATUS_ORDER = ["Applied", "Under Review", "Interview", "Offered", "Rejected"];
+
+    // Still waiting for the employer
+    const PENDING = ["Applied", "Under Review"];
+
+    // The employer got back to you (interview, offer or rejection)
+    const RESPONDED = ["Interview", "Offered", "Rejected"];
+
+    // An application with no status counts as just applied (the model's default)
+    function statusOf(app) {
+        return app.status || "Applied";
+    }
+
+    function appliedOn(app) {
+        return new Date(app.createdAt || app.submittedAt);
+    }
+
+    // ---------- HISTORY ----------
+
+    // Status changes oldest first, so the last one is the latest
+    function sortedHistory(app) {
+        return (app.statusHistory || [])
+            .slice()
+            .sort((a, b) => new Date(a.changedAt) - new Date(b.changedAt));
+    }
+
+    function latestChange(app) {
+        const history = sortedHistory(app);
+        return history.length ? history[history.length - 1] : null;
+    }
+
+    // Can the seeker undo this application? Only while the employer hasn't replied
+    // (same rule as UNDO_ALLOWED in backend/server.js: Applied or Under Review)
+    function canUndo(app) {
+        return Boolean(app && app._id) && PENDING.includes(statusOf(app));
+    }
+
+    // Applications newest first (the most recent one at the top of the page)
+    function sortNewestFirst(apps) {
+        return (apps || []).slice().sort((a, b) => appliedOn(b) - appliedOn(a));
+    }
+
+    // Unfinished applications ("Save for later") to list, newest first.
+    // drafts = { "<postingId>": { savedAt, ... } }. Drafts for jobs already submitted
+    // are left out (appliedIds = posting IDs of submitted applications).
+    function unfinishedDrafts(drafts, appliedIds) {
+        const applied = new Set(appliedIds || []);
+        return Object.values(drafts || {})
+            .filter(draft => draft && !applied.has(draft.postingId))
+            .sort((a, b) => new Date(b.savedAt) - new Date(a.savedAt));
+    }
+
+    // ---------- JOBS ALREADY APPLIED TO ----------
+
+    // Every ID that points to a job the seeker applied to. An application can
+    // name its job by posting ID (job.postingId), database ID (job._id) or jobId.
+    function appliedJobIds(apps) {
+        const ids = new Set();
+        (apps || []).forEach(app => {
+            const job = app && app.job;
+            [job && job.postingId, job && job._id, app && app.jobId,
+             typeof job === "string" ? job : null]
+                .filter(Boolean)
+                .forEach(id => ids.add(String(id)));
+        });
+        return ids;
+    }
+
+    // The job postings the seeker hasn't applied to yet (keeps the original order)
+    function notYetApplied(jobs, apps) {
+        const applied = appliedJobIds(apps);
+        return (jobs || []).filter(job =>
+            !(job.postingId && applied.has(String(job.postingId))) &&
+            !(job._id && applied.has(String(job._id))));
+    }
+
+    // ---------- INTERVIEWS ----------
+
+    // What isn't known yet shows as this (placeholders until the recruiter side sends details)
+    const TO_BE_CONFIRMED = "To be confirmed";
+
+    // Applications at the interview stage. Ones with an interview date come first
+    // (soonest first), then the rest, most recently moved to Interview first.
+    function interviews(apps) {
+        const movedOn = app => {
+            const change = sortedHistory(app).filter(c => c.status === "Interview").pop();
+            return change ? new Date(change.changedAt).getTime() : appliedOn(app).getTime();
+        };
+        const dateOf = app => app.interview && app.interview.date ? new Date(app.interview.date).getTime() : null;
+        return (apps || [])
+            .filter(app => app && statusOf(app) === "Interview")
+            .sort((a, b) => {
+                const da = dateOf(a), db = dateOf(b);
+                if (da != null && db != null) return da - db;
+                if (da != null) return -1;
+                if (db != null) return 1;
+                return movedOn(b) - movedOn(a);
+            });
+    }
+
+    // The interview details to show. The recruiter side doesn't send them yet, so every
+    // missing field is a placeholder. When an application has
+    // interview: { date, format, location, contact }, those are used instead.
+    function interviewDetails(app) {
+        const info = (app && app.interview) || {};
+        const change = app ? sortedHistory(app).filter(c => c.status === "Interview").pop() : null;
+        const fields = ["date", "format", "location", "contact"];
+        return {
+            date: info.date ? new Date(info.date) : null,
+            format: info.format || TO_BE_CONFIRMED,
+            location: info.location || TO_BE_CONFIRMED,
+            contact: info.contact || TO_BE_CONFIRMED,
+            note: change && change.note ? change.note : null,
+            invitedOn: change ? new Date(change.changedAt) : null,
+            placeholder: fields.some(field => !info[field])
+        };
+    }
+
+    // ---------- STATUS BREAKDOWN ----------
+
+    // [{ status, count, percent }] in STATUS_ORDER, then any unknown statuses.
+    // Statuses with no applications are left out. Percents are whole numbers.
+    function statusBreakdown(apps) {
+        const list = apps || [];
+        const counts = {};
+        list.forEach(app => {
+            const status = statusOf(app);
+            counts[status] = (counts[status] || 0) + 1;
+        });
+
+        const known = STATUS_ORDER.filter(status => counts[status]);
+        const other = Object.keys(counts).filter(status => !STATUS_ORDER.includes(status));
+
+        return known.concat(other).map(status => ({
+            status,
+            count: counts[status],
+            percent: Math.round((counts[status] / list.length) * 100)
+        }));
+    }
+
+    // ---------- ACTIVITY OVER TIME ----------
+
+    // Monday 00:00 (local time) of the week a date is in
+    function startOfWeek(date) {
+        const d = new Date(date);
+        d.setHours(0, 0, 0, 0);
+        d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+        return d;
+    }
+
+    // [{ start, count }] for the last `weeks` weeks, oldest first, ending with this week.
+    // Applications older than that, or dated in the future, aren't counted.
+    function weeklyCounts(apps, now, weeks) {
+        const total = weeks || 12;
+        const current = startOfWeek(now || new Date());
+        const result = [];
+
+        for (let i = total - 1; i >= 0; i--) {
+            // Go back i weeks, then snap to Monday 00:00 (daylight saving can shift an hour)
+            const roughly = new Date(current.getTime() - i * 7 * DAY + 12 * 60 * 60 * 1000);
+            result.push({ start: startOfWeek(roughly), count: 0 });
+        }
+
+        (apps || []).forEach(app => {
+            const week = startOfWeek(appliedOn(app)).getTime();
+            const slot = result.find(w => w.start.getTime() === week);
+            if (slot) slot.count++;
+        });
+        return result;
+    }
+
+    // When the employer first got back to you, or null if they haven't yet
+    function firstResponse(app) {
+        const change = sortedHistory(app).find(c => RESPONDED.includes(c.status));
+        return change ? new Date(change.changedAt) : null;
+    }
+
+    function hasResponse(app) {
+        return RESPONDED.includes(statusOf(app)) ||
+            sortedHistory(app).some(c => RESPONDED.includes(c.status));
+    }
+
+    function reachedInterview(app) {
+        return statusOf(app) === "Interview" || statusOf(app) === "Offered" ||
+            sortedHistory(app).some(c => c.status === "Interview");
+    }
+
+    // The headline numbers on the Activity page
+    function summary(apps, now) {
+        const list = apps || [];
+        const today = now || new Date();
+
+        const thisWeekStart = startOfWeek(today);
+        const lastWeekStart = startOfWeek(new Date(thisWeekStart.getTime() - 3 * DAY));
+        const thisWeek = list.filter(a => appliedOn(a) >= thisWeekStart && appliedOn(a) <= today).length;
+        const lastWeek = list.filter(a => appliedOn(a) >= lastWeekStart && appliedOn(a) < thisWeekStart).length;
+
+        const responded = list.filter(hasResponse);
+        const waits = responded
+            .map(a => {
+                const reply = firstResponse(a);
+                return reply ? (reply - appliedOn(a)) / DAY : null;
+            })
+            .filter(days => days != null && days >= 0);
+
+        const interviews = list.filter(reachedInterview).length;
+
+        return {
+            total: list.length,
+            thisWeek,
+            lastWeek,
+            weekChange: thisWeek - lastWeek,
+            pending: list.filter(a => PENDING.includes(statusOf(a))).length,
+            responded: responded.length,
+            responseRate: list.length ? Math.round((responded.length / list.length) * 100) : 0,
+            avgResponseDays: waits.length ? Math.round(waits.reduce((s, d) => s + d, 0) / waits.length) : null,
+            interviews,
+            interviewRate: list.length ? Math.round((interviews / list.length) * 100) : 0,
+            offers: list.filter(a => statusOf(a) === "Offered").length,
+            rejected: list.filter(a => statusOf(a) === "Rejected").length
+        };
+    }
+
+    const Analytics = {
+        TO_BE_CONFIRMED, interviews, interviewDetails,
+        DAY, STATUS_ORDER, PENDING, RESPONDED,
+        statusOf, appliedOn, sortedHistory, latestChange, sortNewestFirst, unfinishedDrafts, canUndo,
+        appliedJobIds, notYetApplied,
+        statusBreakdown, startOfWeek, weeklyCounts, firstResponse, hasResponse,
+        reachedInterview, summary
+    };
+
+    if (typeof module !== "undefined" && module.exports) {
+        module.exports = Analytics;      // Node (CI tests)
+    } else {
+        root.Analytics = Analytics;      // browser
+    }
+})(typeof window !== "undefined" ? window : globalThis);

@@ -1,0 +1,19 @@
+Meeting Minutes — November 5, 2026
+
+Type: Weekly team meeting  
+Present: All
+
+Suggested agenda
+- Discuss progress.
+- Review database integration.
+- Discuss division of Sprint 3 tasks.
+
+Discussion
+- Separated the tasks between team members 
+    - Arda for all recruiter tasks
+    - Iphi for all seeker tasks 
+    - Amine for AI features and bug fixes 
+    - Fred and Alie on notifications and features
+- Discussed bugs and attributed importance for each bug (major fix was no assignment for recruiter or seeker at registration, the seeker page opened by default)
+- Discussed possible CSS and formatting changes for user navigation accessibility
+- Decided each features CI pipeline and unit tests would be done by the person responsible for the feature

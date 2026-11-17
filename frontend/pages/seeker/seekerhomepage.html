@@ -122,23 +122,13 @@
 
 <!-- Shared code (user, helpers, applications list), then this page's own code -->
 <script src="/backend/seeker.js"></script>
+<script src="/frontend/js/analytics.js"></script>
 <script>
     const list = document.getElementById("job-list");
     const statusText = document.getElementById("status");
     const typeSelect = document.getElementById("employment-type");
     const workplaceSelect = document.getElementById("workplace");
 
-
-    // ---------- JOB POSTINGS ----------
-
-    // One job posting = one card. Clicking it opens the job details page.
-    //
-    //   Junior Web Developer                    [NEW] 3 days ago
-    //   Northwind Labs
-    //   📍 Montreal   🏢 Hybrid   🕒 Full-time   💵 $55,000 - $65,000 / year   📅 Apply by Nov 30
-    //   Build and maintain web pages for clients using HTML, CSS...
-    //   ─────────────────────────────────────────────────────────
-    //   ID A-000000001                                [View details →]
     function makeJobItem(job) {
         const card = el("li", null, "job-card");
         const detailUrl = DETAIL_PAGE + "?id=" + encodeURIComponent(job.postingId || "");
@@ -226,14 +216,31 @@
         workplaceSelect.classList.toggle("is-active", workplaceSelect.value !== "");
     }
 
+    // How many postings are hidden because the seeker already applied to them
+    let appliedHidden = 0;
+
+    // "3 results · 2 jobs you applied to are hidden (see My applications)"
+    function showCount(count) {
+        statusText.textContent = count + (count === 1 ? " result" : " results");
+        if (appliedHidden) {
+            statusText.appendChild(document.createTextNode(" · " + appliedHidden +
+                (appliedHidden === 1 ? " job you applied to is hidden (" : " jobs you applied to are hidden (")));
+            const link = el("a", "see My applications");
+            link.href = "/frontend/pages/auth/jobs/applications.html";
+            statusText.appendChild(link);
+            statusText.appendChild(document.createTextNode(")"));
+        }
+    }
+
     function showJobs(jobs) {
         list.innerHTML = "";
+        showCount(jobs.length);
         if (jobs.length === 0) {
-            statusText.textContent = "0 results";
-            emptyMessage(list, "No postings match your search.");
+            emptyMessage(list, appliedHidden && !allJobs.length
+                ? "You've applied to every open posting. New jobs will show up here."
+                : "No postings match your search.");
             return;
         }
-        statusText.textContent = jobs.length + (jobs.length === 1 ? " result" : " results");
         jobs.forEach(job => list.appendChild(makeJobItem(job)));
     }
 
@@ -270,15 +277,29 @@
             matchesSearch(job, searchText) && matchesId(job, idText) && matchesPills(job)));
     }
 
-    // Gets all postings from the server once; all filtering happens here on the page
+    // The seeker's applications, to hide jobs they already applied to.
+    // If they can't be loaded (or nobody is logged in), no job is hidden.
+    async function loadMyApplications() {
+        if (!user || !(user.id || user._id)) return [];
+        try {
+            return await fetchApplications();
+        } catch (err) {
+            console.error(err);
+            return [];
+        }
+    }
+
+    // Gets all postings from the server once; all filtering happens here on the page.
+    // Jobs the seeker already applied to are left out (they're in My applications).
     async function loadJobs() {
         statusText.textContent = "Loading...";
 
         try {
-            const res = await fetch(API_URL);
+            const [res, myApplications] = await Promise.all([fetch(API_URL), loadMyApplications()]);
             const data = await res.json();
             if (!res.ok) throw new Error(data.message);
-            allJobs = data.postings;
+            allJobs = Analytics.notYetApplied(data.postings, myApplications);
+            appliedHidden = data.postings.length - allJobs.length;
             addFilterOptions(allJobs);
             filterShownJobs();
         } catch (err) {

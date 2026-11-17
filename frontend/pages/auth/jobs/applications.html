@@ -67,6 +67,16 @@
         <main class="cc-main">
             <!-- MY APPLICATIONS -->
             <div class="cc-main">
+                <!-- Applications at the interview stage, with the interview details
+                     (placeholders until the recruiter side sends them) -->
+                <section class="job-results" id="interviews-section" hidden>
+                    <div class="job-results-head">
+                        <h2>Interviews</h2>
+                        <p id="interviews-status" class="cc-count"></p>
+                    </div>
+                    <ul id="interviews-list" class="job-cards"></ul>
+                </section>
+
                 <!-- Applications saved with "Save for later" on the job page -->
                 <section class="job-results" id="drafts-section" hidden>
                     <div class="job-results-head">
@@ -82,6 +92,8 @@
                         <h2>My applications</h2>
                         <p id="apps-status" class="cc-count" aria-live="polite"></p>
                     </div>
+                    <!-- "Application undone" message, with a link back to Current job postings -->
+                    <div class="undo-notice" id="undo-notice" role="status" aria-live="polite" hidden></div>
                     <ul id="apps-list" class="job-cards"></ul>
                 </section>
             </div>
@@ -94,6 +106,7 @@
 
 <!-- Shared code (user, helpers, applications list), then this page's own code -->
 <script src="/backend/seeker.js"></script>
+<script src="/frontend/js/analytics.js"></script>
 <script>
     // ---------- MY APPLICATIONS ----------
 
@@ -190,6 +203,7 @@
         // Not clickable as a whole, so the application text can be read and selected
         const card = el("li", null, "job-card app-card no-overlay");
         card.dataset.status = app.status || "";
+        if (app._id) card.id = "app-" + app._id;
 
         // Top: job title + company, status badge on the right
         const top = el("div", null, "job-top");
@@ -226,7 +240,8 @@
         card.appendChild(makeFullApplication(app));
 
         // Latest update, then the full history in a fold-out
-        const history = app.statusHistory || [];
+        // Status changes oldest first, so the last one is the latest
+        const history = Analytics.sortedHistory(app);
         if (history.length) {
             const latest = history[history.length - 1];
             const latestLine = el("p", null, "app-latest");
@@ -254,19 +269,178 @@
             }
         }
 
-        // Bottom: application number + "View job" button
+        // Bottom: application number, Undo (while the employer hasn't replied) and "View job"
         const bottom = el("div", null, "job-bottom");
         bottom.appendChild(el("span", app.applicationId ? "Application " + app.applicationId : "", "job-id"));
+        const actions = el("div", null, "app-actions");
+        if (Analytics.canUndo(app)) {
+            const undo = el("button", "Undo application", "app-undo");
+            undo.type = "button";
+            undo.addEventListener("click", () => undoApplication(app, undo));
+            actions.appendChild(undo);
+        }
+        bottom.appendChild(actions);
         if (card.classList.contains("is-link")) {
             // A real link here, since the card itself isn't clickable
             const cta = el("a", "View job", "job-cta");
             cta.href = DETAIL_PAGE + "?id=" + encodeURIComponent(job.postingId);
             cta.appendChild(icon("arrow", 14));
-            bottom.appendChild(cta);
+            actions.appendChild(cta);
         }
         card.appendChild(bottom);
 
         return card;
+    }
+
+    // ---------- INTERVIEWS ----------
+    // Applications the employer moved to "Interview". The recruiter side doesn't send
+    // interview details yet, so date, format, location and contact show "To be confirmed"
+    // (analytics.js interviewDetails). Once an application has
+    // interview: { date, format, location, contact }, the real details show instead.
+    //
+    //   Junior Web Developer · Northwind Labs                [Placeholder]
+    //   Date & time   To be confirmed     Format    To be confirmed
+    //   Location      To be confirmed     Contact   To be confirmed
+    //   Employer's note: "Bring your portfolio"
+    //   Invited Nov 4                       See application · View job →
+
+    function makeInterviewItem(app) {
+        const job = app.job || {};
+        const info = Analytics.interviewDetails(app);
+        const card = el("li", null, "job-card app-card no-overlay interview-card");
+        card.dataset.status = "Interview";
+
+        const top = el("div", null, "job-top");
+        const titleBox = el("div");
+        titleBox.appendChild(el("h3", job.title || "Job posting removed", "job-title"));
+        if (job.company) titleBox.appendChild(el("p", job.company, "job-company"));
+        top.appendChild(titleBox);
+        if (info.placeholder) {
+            const tag = el("span", "Placeholder", "interview-tag");
+            tag.title = "The employer hasn't sent the interview details yet";
+            top.appendChild(tag);
+        }
+        card.appendChild(top);
+
+        // The details, as a small grid
+        const grid = el("dl", null, "interview-details");
+        const dateText = info.date
+            ? info.date.toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" })
+            : Analytics.TO_BE_CONFIRMED;
+        [["Date & time", dateText], ["Format", info.format], ["Location", info.location], ["Contact", info.contact]]
+            .forEach(([label, value]) => {
+                const row = el("div");
+                row.appendChild(el("dt", label));
+                const dd = el("dd", value);
+                if (value === Analytics.TO_BE_CONFIRMED) dd.classList.add("is-placeholder");
+                row.appendChild(dd);
+                grid.appendChild(row);
+            });
+        card.appendChild(grid);
+
+        if (info.note) {
+            const note = el("p", null, "app-latest");
+            note.appendChild(el("strong", "Employer's note: "));
+            note.appendChild(document.createTextNode(info.note));
+            card.appendChild(note);
+        }
+
+        const bottom = el("div", null, "job-bottom");
+        bottom.appendChild(el("span", info.invitedOn ? "Invited " + formatDate(info.invitedOn) : "", "job-id"));
+        const actions = el("div", null, "app-actions");
+        if (app._id) {
+            const see = el("a", "See application", "interview-jump");
+            see.href = "#app-" + app._id;
+            actions.appendChild(see);
+        }
+        if (job.postingId) {
+            const cta = el("a", "View job", "job-cta");
+            cta.href = DETAIL_PAGE + "?id=" + encodeURIComponent(job.postingId);
+            cta.appendChild(icon("arrow", 14));
+            actions.appendChild(cta);
+        }
+        bottom.appendChild(actions);
+        card.appendChild(bottom);
+        return card;
+    }
+
+    // Shows the Interviews section. With no interviews yet, one placeholder card explains
+    // what will show up there.
+    function renderInterviews(apps) {
+        const section = document.getElementById("interviews-section");
+        const listEl = document.getElementById("interviews-list");
+        const list = Analytics.interviews(apps);
+
+        listEl.innerHTML = "";
+        if (list.length) {
+            list.forEach(app => listEl.appendChild(makeInterviewItem(app)));
+        } else {
+            const empty = el("li", null, "interview-empty");
+            empty.appendChild(el("strong", "No interviews yet"));
+            empty.appendChild(el("p", "When an employer moves one of your applications to the interview stage, " +
+                "it shows up here with the date, format, location and who to contact."));
+            listEl.appendChild(empty);
+        }
+        document.getElementById("interviews-status").textContent =
+            list.length ? list.length + (list.length === 1 ? " interview" : " interviews") : "";
+        section.hidden = false;
+        return list.length;
+    }
+
+    // ---------- UNDO AN APPLICATION ----------
+    // Deletes the application (DELETE /applications/:id in backend/server.js), so the job
+    // shows up again in Current job postings and can be applied to again.
+
+    async function undoApplication(app, button) {
+        const title = app.job ? app.job.title : "this job";
+        const ok = confirm("Undo your application to " + title + "?\n\n" +
+            "It will be removed, and the job will show up again in Current job postings " +
+            "so you can apply again. The employer will no longer see it.");
+        if (!ok) return;
+
+        button.disabled = true;
+        button.textContent = "Undoing...";
+        try {
+            const res = await fetch(API_BASE + "/applications/" + encodeURIComponent(app._id), {
+                method: "DELETE",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ userId: user.id || user._id })
+            });
+            // The server answers in JSON. An HTML page instead ("Cannot DELETE ...") means
+            // the backend running right now doesn't have the undo route: restart it.
+            const text = await res.text();
+            let result;
+            try { result = JSON.parse(text); }
+            catch {
+                throw new Error(res.status === 404
+                    ? "The server doesn't know how to undo applications yet. Restart the backend (node server.js) and try again."
+                    : "The server sent an unexpected answer (" + res.status + "). Try again in a moment.");
+            }
+            if (!res.ok) throw new Error(result.message || "Couldn't undo the application.");
+
+            showUndoNotice(title);
+            applicationsRequest = null;   // ask the server again, so the list is up to date
+            await loadApplications();
+        } catch (err) {
+            button.disabled = false;
+            button.textContent = "Undo application";
+            alert(err.message === "Failed to fetch"
+                ? "Could not reach the server. Check that the backend is running."
+                : err.message);
+        }
+    }
+
+    // "Application to IT Support undone. It's back in Current job postings."
+    function showUndoNotice(title) {
+        const notice = document.getElementById("undo-notice");
+        notice.textContent = "";
+        notice.appendChild(el("strong", "Application to " + title + " undone. "));
+        notice.appendChild(document.createTextNode("It's back in "));
+        const link = el("a", "Current job postings");
+        link.href = "/frontend/pages/seeker/seekerhomepage.html";
+        notice.appendChild(link);
+        notice.appendChild(document.createTextNode(" if you want to apply again."));
+        notice.hidden = false;
     }
 
     // ---------- UNFINISHED APPLICATIONS (saved with "Save for later") ----------
@@ -352,14 +526,17 @@
         const listEl = document.getElementById("drafts-list");
         if (!user || !(user.id || user._id)) { section.hidden = true; return 0; }
 
+        // Which drafts to show: newest first, minus jobs already submitted (analytics.js)
         const drafts = loadDrafts();
-        let changed = false;
-        appliedIds.forEach(id => {
-            if (drafts[id]) { delete drafts[id]; changed = true; }
-        });
-        if (changed) writeDrafts(drafts);
+        const list = Analytics.unfinishedDrafts(drafts, appliedIds);
 
-        const list = Object.values(drafts).sort((a, b) => new Date(b.savedAt) - new Date(a.savedAt));
+        // Forget the drafts for jobs that were submitted since
+        if (list.length !== Object.keys(drafts).length) {
+            const kept = {};
+            list.forEach(draft => { kept[draft.postingId] = draft; });
+            writeDrafts(kept);
+        }
+
         listEl.innerHTML = "";
         list.forEach(draft => listEl.appendChild(makeDraftItem(draft)));
         section.hidden = list.length === 0;
@@ -391,6 +568,8 @@
                 .map(app => app.job && app.job.postingId)
                 .filter(Boolean)));
 
+            renderInterviews(data.applications);
+
             if (!data.applications.length) {
                 appsStatus.textContent = "";
                 emptyMessage(appsList, "You haven't submitted any applications yet.");
@@ -399,7 +578,8 @@
             appsStatus.textContent = data.applications.length +
                 (data.applications.length === 1 ? " application" : " applications");
 
-            data.applications.forEach(app => appsList.appendChild(makeAppItem(app)));
+            // Newest first (calculation in ../../js/analytics.js)
+            Analytics.sortNewestFirst(data.applications).forEach(app => appsList.appendChild(makeAppItem(app)));
         } catch (err) {
             appsStatus.textContent = "";
             emptyMessage(appsList, "Couldn't load your applications. Is the server running?");
