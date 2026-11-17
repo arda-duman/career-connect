@@ -99,3 +99,32 @@ Relative paths depend on where the current file sits, so moving a redirect targe
 **Responsible Person:**
 Fredy Reddersen
 
+**Task ID/Title:** US-16 – Notification model and shared helper (Sprint 3, Feature #3: Notifications and Reminders)
+
+**Purpose of AI Use:** Planning, design and coding
+
+**Chat Link or Prompt/Response:**
+
+**Prompt:**
+"for sprint 3, me and my teammate are splitting #3 (Notifications and Reminders), how should we split this", followed by "help me get started with the do this together part".
+
+**AI Response:**
+The AI suggested splitting the feature into a producer side (triggers that create notifications) and a consumer side (API and notification bell UI), so the two halves touch different files. It recommended agreeing on a shared contract first: a Notification model and one helper function both teammates use.
+
+**AI-Suggested Content:**
+A Mongoose model backend/models/Notification.js (userId, type, title, message, link, isRead, dedupeKey, with indexes for fast unread queries and duplicate prevention) and backend/notifications.js with createNotification() and notifySafely(), which never throws so a notification error can't break the main action.
+
+**Validation:**
+Adapted the files to our folder structure (models in backend/models, helpers directly in backend), checked that the model's User reference matches models/User.js, and confirmed the files load without errors.
+
+**Decision:**
+Modified before use. Reduced from three files to two to match the project's layout.
+
+**Reflection:**
+Agreeing on a shared model before splitting work lets two people code in parallel without conflicts. The AI also helped me fix git issues caused by OneDrive locking folders when switching branches.
+
+**Commit:** https://github.com/arda-duman/career-connect/commit/e4818e2
+**Branch:** https://github.com/arda-duman/career-connect/tree/feature/notifications-contract
+
+**Responsible Person:**
+Fredy Reddersen
