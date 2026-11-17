@@ -74,3 +74,13 @@ Validation: Reviewed the code, ran node --test (the 5 notification tests pass), 
 Decision: Partially accepted. Kept the bell and the routes, renamed the script to notification_bell.js and changed the list limit to 9.
 Reflection: AI sped up the UI work and caught a few bugs. I still had to adapt it to our page structure and make sure it fit the shared notification contract of me and my teammate who worked on back-end of this feature.
 Responsible Person: Alice-Joair Saad
+
+**Log #7**
+User story #17 - View and manage notifications (Feature #3)
+Purpose of AI Use: Checking that my teammate’s notification triggers work with my notification bell and routes before merging
+Chat Link or Prompt/Response: https://claude.ai/share/bf6d54b1-eb8f-4a18-b0f0-1674c8e60db4
+AI-Suggested Content: Ran my teammate’s trigger tests together with my code. It found that server.js didn’t call the triggers yet and gave an updated version that calls them. It also found problems in my own files: the bell file was named notifications_bell.js, while the pages and tests load notification_bell.js. Some tests expected files in places they aren’t in (frontend/js/seeker.js, pages/seeker/myapplications.html). And a long recruiter note could stop a notification from being created.
+Validation: Ran node --test in the backend to check that my teammate’s trigger tests and my notification tests pass. 
+Decision: Partially accepted. I used the server.js changes and fixed the bell file name.
+Reflection: AI helped catch integration problems between our two parts before merging.
+Responsible Person: Alice-Joair Saad
