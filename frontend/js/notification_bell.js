@@ -104,7 +104,7 @@
   button.setAttribute("aria-expanded", "false");
   button.setAttribute("aria-controls", "notif-panel");
   button.setAttribute("aria-label", "Notifications");
-  button.appendChild(bellIcon()); //  button.innerHTML = BELL_ICON; // fixed icon, no user data
+  button.appendChild(bellIcon()); //  // draws the bell icon without using inner HTML strings
   const count = el("span", "notif-count");
   count.hidden = true;
   button.appendChild(count);
