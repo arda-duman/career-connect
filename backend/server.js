@@ -28,6 +28,9 @@ app.use(express.json());
 // Register job posting routes
 app.use("/job-postings", jobPostingRoutes);
 
+// Register notification routes (the bell on every signed-in page)
+app.use("/notifications", require("./notificationRoutes"));
+
 // Test route
 app.get("/", (req, res) => {
     res.send("CareerConnect API is running!");
