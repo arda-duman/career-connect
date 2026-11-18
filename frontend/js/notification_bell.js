@@ -34,7 +34,7 @@
   // Only signed-in users get a bell
   let user = null;
   try {
-    user = JSON.parse(sessionStorage.getItem("currentUser"));
+   user = JSON.parse(localStorage.getItem("user")) || JSON.parse(sessionStorage.getItem("currentUser"));
   } catch {
     return;
   }
