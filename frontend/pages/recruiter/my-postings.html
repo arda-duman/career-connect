@@ -23,7 +23,7 @@
       <a href="../../../index.html" class="app-logo">Career Connect</a>
       <div class="app-links">
         <a href="my-postings.html" class="app-link" aria-current="page">My postings</a>
-        <a href="../create-job-posting.html" class="btn-post">Post a job</a>
+        <a href="create-job-posting.html" class="btn-post">Post a job</a>
         <a href="../auth/login.html" class="app-link app-link-muted" id="sign-out">Sign out</a>
       </div>
     </nav>
@@ -40,6 +40,10 @@
         <p class="stat-label">Live postings</p>
       </div>
       <div class="stat">
+        <p class="stat-value" id="stat-applicants">–</p>
+        <p class="stat-label">Applicants</p>
+      </div>
+      <div class="stat">
         <p class="stat-value" id="stat-drafts">–</p>
         <p class="stat-label">Drafts</p>
       </div>
@@ -50,7 +54,11 @@
       <button type="button" class="filter" data-filter="all" aria-pressed="true">All <span class="count" id="count-all">0</span></button>
       <button type="button" class="filter" data-filter="published" aria-pressed="false">Published <span class="count" id="count-published">0</span></button>
       <button type="button" class="filter" data-filter="draft" aria-pressed="false">Drafts <span class="count" id="count-draft">0</span></button>
+      <button type="button" class="filter" data-filter="archived" aria-pressed="false">Archived <span class="count" id="count-archived">0</span></button>
     </div>
+
+    <!-- result of archiving / restoring a posting -->
+    <p class="action-message" id="action-message" role="status"></p>
 
     <!-- loading, empty and error messages -->
     <p class="postings-message" id="postings-message" role="status">Loading your postings...</p>
@@ -63,12 +71,14 @@
 
   //  Signed-in recruiter
 
-  // The login page saved the user in sessionStorage.
+  // The login page saves the user in sessionStorage, or in localStorage
+  // when "Stay signed in" is ticked.
   let user = null;
   try {
-    user = JSON.parse(sessionStorage.getItem("currentUser"));
+    user = JSON.parse(sessionStorage.getItem("currentUser") || localStorage.getItem("user"));
   } catch {
     sessionStorage.removeItem("currentUser");
+    localStorage.removeItem("user");
   }
 
   // Signed-out user go to login.
@@ -83,10 +93,10 @@
   // Signing out clears memory of user and we go back to login page
   document.getElementById("sign-out").addEventListener("click", () => {
     sessionStorage.removeItem("currentUser");
+    localStorage.removeItem("user");
   });
 
   // ----- Load the recruiter's postings from the backend -----
-    // ----- Load the recruiter's postings from the backend -----
   const API_URL = "http://localhost:3000/job-postings";
 
   const list = document.getElementById("postings");
@@ -125,13 +135,39 @@
     facts.appendChild(row);
   }
 
+  // Badge text and colour, and the card's border colour, for each posting status
+  const STATUS_LOOK = {
+    draft:     { badge: "Draft",     badgeClass: "badge-draft",     cardClass: "posting posting-draft" },
+    published: { badge: "Published", badgeClass: "badge-published", cardClass: "posting" },
+    archived:  { badge: "Archived",  badgeClass: "badge-closed",    cardClass: "posting posting-closed" }
+  };
+
+  // "5" or "5 (2 new)": new means still "Applied", not looked at yet
+  function applicantsText(counts) {
+    const total = (counts && counts.total) || 0;
+    const fresh = (counts && counts.Applied) || 0;
+    return fresh ? total + " (" + fresh + " new)" : String(total);
+  }
+
+  // A link or button for the card's actions column
+  function addAction(actions, text, href) {
+    const action = document.createElement(href ? "a" : "button");
+    action.className = "action-btn";
+    action.textContent = text;
+    if (href) action.href = href;
+    else action.type = "button";
+    actions.appendChild(action);
+    return action;
+  }
+
   // Builds the card for one posting.
   // textContent is used everywhere so text typed into a posting can't add HTML to the page.
   function createCard(posting) {
     const isDraft = posting.status === "draft";
+    const look = STATUS_LOOK[posting.status] || STATUS_LOOK.published;
 
     const item = document.createElement("li");
-    item.className = isDraft ? "posting posting-draft" : "posting";
+    item.className = look.cardClass;
 
     const body = document.createElement("div");
     body.className = "posting-body";
@@ -141,8 +177,8 @@
     top.className = "posting-top";
 
     const badge = document.createElement("span");
-    badge.className = isDraft ? "badge badge-draft" : "badge badge-published";
-    badge.textContent = isDraft ? "Draft" : "Published";
+    badge.className = "badge " + look.badgeClass;
+    badge.textContent = look.badge;
 
     const postingId = document.createElement("span");
     if (posting.postingId) {
@@ -176,35 +212,68 @@
     if (isDraft) {
       addFact(facts, "Last edited", formatDate(posting.updatedAt));
     } else {
+      addFact(facts, "Applicants", applicantsText(posting.applicationCounts));
       addFact(facts, "Posted", formatDate(posting.createdAt));
     }
 
     body.append(top, title, meta, facts);
 
-        // actions
+    // actions
     const actions = document.createElement("div");
     actions.className = "posting-actions";
+    const editLink = "create-job-posting.html?id=" + encodeURIComponent(posting._id);
+    const applicantsLink = "applicants.html?posting=" + encodeURIComponent(posting._id);
 
-    if (isDraft) {
-      // Drafts still open the create page
-      const finish = document.createElement("a");
-      finish.className = "action-btn";
-      finish.href = "../create-job-posting.html";
-      finish.textContent = "Finish draft";
-      actions.appendChild(finish);
+    if (posting.status === "draft") {
+      // Finish draft opens the posting in the create page's edit mode
+      addAction(actions, "Finish draft", editLink);
+    } else if (posting.status === "published") {
+      addAction(actions, "View applicants", applicantsLink);
+      addAction(actions, "Edit", editLink);
+      const archive = addAction(actions, "Archive");
+      archive.classList.add("action-btn-danger");
+      archive.addEventListener("click", () => setArchived(posting, true, archive));
     } else {
-      // Editing a published posting isn't available yet
-      const edit = document.createElement("button");
-      edit.type = "button";
-      edit.className = "action-btn";
-      edit.textContent = "Edit";
-      edit.disabled = true;
-      edit.title = "Editing isn't available yet";
-      actions.appendChild(edit);
+      // Archived: applications can still be reviewed, and the posting can be restored
+      addAction(actions, "View applicants", applicantsLink);
+      const restore = addAction(actions, "Restore");
+      restore.addEventListener("click", () => setArchived(posting, false, restore));
     }
 
     item.append(body, actions);
     return item;
+  }
+
+  // Archive (hide from job seekers) or restore a posting
+  const actionMessage = document.getElementById("action-message");
+
+  async function setArchived(posting, archived, button) {
+    button.disabled = true;
+    actionMessage.textContent = "";
+
+    try {
+      const response = await fetch(API_URL + "/" + encodeURIComponent(posting._id) + "/archive", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: user.id, archived: archived })
+      });
+      const result = await response.json();
+
+      if (!response.ok) {
+        actionMessage.textContent = result.message || "Something went wrong. Please try again.";
+        button.disabled = false;
+        return;
+      }
+
+      posting.status = result.posting.status;
+      actionMessage.textContent = result.message + " " + (posting.title || "") +
+        (archived ? " is hidden from job seekers." : " is visible to job seekers again.");
+      updateCounts();
+      render();
+    } catch (error) {
+      actionMessage.textContent = "Could not reach the server. Check that the backend is running.";
+      button.disabled = false;
+    }
   }
 
   // Shows the postings that match the selected filter
@@ -228,14 +297,17 @@
 
   // Updates the numbers at the top and on the filter buttons
   function updateCounts() {
-    const published = allPostings.filter((posting) => posting.status === "published").length;
-    const drafts = allPostings.filter((posting) => posting.status === "draft").length;
+    const count = (status) => allPostings.filter((posting) => posting.status === status).length;
+    const applicants = allPostings.reduce(
+      (sum, posting) => sum + ((posting.applicationCounts && posting.applicationCounts.total) || 0), 0);
 
-    document.getElementById("stat-published").textContent = published;
-    document.getElementById("stat-drafts").textContent = drafts;
+    document.getElementById("stat-published").textContent = count("published");
+    document.getElementById("stat-applicants").textContent = applicants;
+    document.getElementById("stat-drafts").textContent = count("draft");
     document.getElementById("count-all").textContent = allPostings.length;
-    document.getElementById("count-published").textContent = published;
-    document.getElementById("count-draft").textContent = drafts;
+    document.getElementById("count-published").textContent = count("published");
+    document.getElementById("count-draft").textContent = count("draft");
+    document.getElementById("count-archived").textContent = count("archived");
   }
 
   // Filter buttons

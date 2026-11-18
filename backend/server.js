@@ -1,8 +1,7 @@
-
 const path = require("path");
 
-
 const User = require("./models/User");
+const { hashPassword, verifyPassword, isHashed } = require("./passwords");
 const jobPostingRoutes = require("./job_postings");
 
 require("dotenv").config({
@@ -64,11 +63,12 @@ app.post("/register", async (req, res) => {
             });
         }
 
+        // Save a hash of the password, never the password itself
         await User.create({
             first_name,
             last_name,
             email: normalizedEmail,
-            password
+            password: await hashPassword(password)
         });
 
         return res.status(201).json({
@@ -99,10 +99,19 @@ app.post("/login", async (req, res) => {
             email: email.trim().toLowerCase()
         });
 
-        if (!user || user.password !== password) {
+        if (!user || !(await verifyPassword(password, user.password))) {
             return res.status(401).json({
                 message: "Incorrect email or password."
             });
+        }
+
+        // Accounts made before hashing still have a plain-text password:
+        // replace it with a hash now that we know it's correct
+        if (!isHashed(user.password)) {
+            await User.updateOne(
+                { _id: user._id },
+                { password: await hashPassword(password) }
+            );
         }
 
         return res.json({
@@ -229,15 +238,18 @@ app.get("/applications/user/:userId", async (req, res) => {
   }
 });
 
-// Change an application's status (the recruiter dashboard will use this).
-// Body: { status, note }
-app.patch("/applications/:id/status", async (req, res) => {
+// Undo (withdraw) an application, so the job shows up again in Current job postings
+// and the seeker can apply to it again. The application is deleted, because a user
+// can only have one application per job (unique index on job + applicant).
+// Only allowed while the employer hasn't replied yet; after that, their decision stays.
+// Body: { userId }
+const UNDO_ALLOWED = ["Applied", "Under Review"];
+
+app.delete("/applications/:id", async (req, res) => {
   try {
-    const { status, note } = req.body;
-    if (!Application.STATUSES.includes(status)) {
-      return res.status(400).json({
-        message: `Status must be one of: ${Application.STATUSES.join(", ")}.`,
-      });
+    const { userId } = req.body || {};
+    if (!isObjectId(userId)) {
+      return res.status(401).json({ message: "Please sign in to undo an application." });
     }
 
     const application = isObjectId(req.params.id)
@@ -256,11 +268,30 @@ app.patch("/applications/:id/status", async (req, res) => {
       await onStatusChange(application, previousStatus, note);
     }
     res.json({ message: "Status updated.", application });
+    if (String(application.applicant) !== userId) {
+      return res.status(403).json({ message: "You can only undo your own applications." });
+    }
+
+    if (!UNDO_ALLOWED.includes(application.status)) {
+      return res.status(409).json({
+        message: `This application can't be undone because the employer already replied (${application.status}).`,
+      });
+    }
+
+    await Application.deleteOne({ _id: application._id });
+    res.json({
+      message: `Application ${application.applicationId} was undone.`,
+      applicationId: application.applicationId,
+    });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "Could not update the status." });
+    res.status(500).json({ message: "Could not undo the application." });
   }
 });
+
+// Changing an application's status is done by the recruiter dashboard with
+// PATCH /job-postings/:id/applications/:applicationId (in job_postings.js),
+// which also checks that the recruiter owns the posting.
 
 // Get a user's profile (without the password or the resume file itself)
 app.get("/profile/:id", async (req, res) => {

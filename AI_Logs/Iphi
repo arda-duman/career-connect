@@ -317,10 +317,232 @@ This interaction helped me understand how CI works: instead of testing by hand, 
 **Responsible Person:**
 Iphigénie Prud'homme
 ----------------------------------------------------------------------------
+**Task ID/Title:** Add a Welcome Heading and Tabs to the Job Seeker Homepage
+
+**Purpose of AI Use:**
+AI was used to add a personalized welcome heading and tabs to the job seeker homepage, and to fix the stylesheet links that made the page load without any formatting.
+
+**Chat Link or Prompt/Response:**
+No chat link included. I shared seekerhomepage.html and asked to change the h2 to "Welcome, (name)!" and to use the buttons I had added as tabs. I also shared the browser error "Refused to apply style ... because its MIME type ('text/html') is not a supported stylesheet MIME type" and explained that the pages were in different folders (auth and seeker).
+
+**AI-Suggested Content:**
+* A "Welcome, [name]!" heading filled in from the signed-in user's first name.
+* Two tabs, "Current Job Postings" and "My Applications", that show and hide sections with JavaScript.
+* Corrected stylesheet and page links for pages in different folders.
+* An explanation of what `express.static` would do in server.js and whether it would affect teammates.
+
+**Validation:**
+I opened the page with Live Server, checked that my name appeared in the heading, switched between the tabs, and confirmed the CSS loaded. I also tested the Log out link, which is how I found the AI's path was wrong.
+
+**Decision:**
+**Accepted with modifications.**
+
 The AI-generated code was used to update the seeker homepage (`seekerhomepage.html`). It added a "Welcome, [name]!" heading that uses the signed-in user's first name, and two tabs, "Current Job Postings" and "My Applications", so job seekers can switch between browsing postings and checking their application status without leaving the page. The AI also helped fix the broken stylesheet links that caused the page to load with no formatting. The AI's suggestion for the Log out link (`../auth/login.html`) was incorrect because the `auth` folder is inside `pages`, so I corrected it back to `auth/login.html`.
 
 **Reflection:**
 This interaction helped me understand how relative paths work: a link is always read from the folder the current page is in, so files in different folders need `../` to go up a level. I also learned that the "MIME type ('text/html')" error means the server sent back an error page instead of the CSS file, which usually means the path is wrong. Building the tabs showed me how one page can show and hide sections with JavaScript instead of loading a new page. Checking the AI's suggestions against our actual folder structure was important, since one of its fixes would have broken the Log out button.
+
+**Responsible Person:**
+Iphigénie Prud'homme
+----------------------------------------------------------------------
+**Task ID/Title:** Redesign the Job Seeker Pages (Search, Filters and Posting Cards)
+
+**Purpose of AI Use:**
+AI was used to redesign the job seeker pages so they look professional and are easier to use, and to improve searching through postings.
+
+**Chat Link or Prompt/Response:**
+No chat link included. I gave feedback after testing each version in the browser, for example: the tabs and hover effects didn't look professional, the filters should be on the side, it should be clean like LinkedIn or Indeed but with our colors and without copying too much, the font was squished, there should be only one search bar, and postings should not have pictures.
+
+**AI-Suggested Content:**
+* A cleaner layout with the filters in a sidebar, a single search bar, and a quiet underline hover that matches the rest of the site.
+* Posting cards formatted like a CV entry (title, company, key facts with icons, short description) so each posting is easy to read.
+* Live search that removes options as you type, and the same type of search for the posting ID; pressing Enter stays on the homepage instead of opening the details page.
+* A fix for the On-site filter appearing three times (values written differently in the data are now combined).
+* A responsive layout: on small screens the postings come first, before the filters and profile.
+* A way to find which CSS file was stretching the headings (checking the computed styles in the browser's developer tools), and a fix for the stretched "Welcome" and "Career Connect" titles.
+
+**Validation:**
+I tested every change in the browser at full size and with a narrow window, typed in the search bar and posting ID box to check the live filtering, and checked each filter. When something looked wrong (spacing, search bar position, too much empty space), I asked for another change and tested again.
+
+**Decision:**
+**Accepted with modifications.**
+
+The design went through many rounds. I rejected several versions (the boxed tabs, the blue hover box, a preview pane instead of a separate page, a search bar too similar to LinkedIn) and kept the filters once they were right.
+
+**Reflection:**
+This showed me that design depends on many small details like spacing, font, hover effects and what the user sees first on a small screen. I learned to describe exactly what looked wrong instead of just saying it looked bad, which made the AI's changes much more accurate. I also learned how to use the browser's developer tools to find which CSS rule is causing a problem.
+
+**Responsible Person:**
+Iphigénie Prud'homme
+----------------------------------------------------------------------
+**Task ID/Title:** Add a "Stay signed in" Option to the Login Page
+
+**Purpose of AI Use:**
+AI was used to add a "Stay signed in" checkbox to the login page and to help me resolve a merge conflict in login.html.
+
+**Chat Link or Prompt/Response:**
+No chat link included. I asked to add a stay signed in option, shared login.html to rewrite it, and asked how long it keeps the user signed in. I also asked whether I could keep working on my branch after merging it into main, and which side to keep in the login merge conflict.
+
+**AI-Suggested Content:**
+* A "Stay signed in" checkbox. When checked, the user is saved in localStorage (stays signed in after the browser is closed, until they log out); otherwise in sessionStorage (signed out when the browser is closed).
+* Updated seeker pages that work with both ways of signing in.
+* An explanation that a branch can still be used after merging, and which part of the conflict (HEAD) to keep.
+
+**Validation:**
+I logged in with and without the checkbox, closed and reopened the browser, and checked that I stayed signed in only when it was checked. I also checked that Log out signs out in both cases. After resolving the conflict, I tested the login page again.
+
+**Decision:**
+**Accepted with modifications.**
+
+The login page kept the team's existing design; only the checkbox and the storage logic were added.
+
+**Reflection:**
+I learned the difference between localStorage and sessionStorage and how it controls how long someone stays signed in. Resolving the merge conflict also helped me understand what the HEAD section means and why I need to read both sides before choosing.
+
+**Responsible Person:**
+Iphigénie Prud'homme
+----------------------------------------------------------------------
+**Task ID/Title:** Apply From the Job Details Page and Save Applications for Later
+
+**Purpose of AI Use:**
+AI was used to let job seekers apply directly from the job details page while still seeing the job description, edit their full profile during the application, and save an unfinished application for later.
+
+**Chat Link or Prompt/Response:**
+No chat link included. I shared profile-management.html and jobdetail.html and asked for an intuitive application: you see the job description, click Apply, and the page extends. I also pointed out that some information (like the contact email) had been removed from the job page, and asked for a Save button that connects to My applications as an Unfinished section.
+
+**AI-Suggested Content:**
+* An Apply button on jobdetail.html that opens the application form on the same page, next to the job description.
+* The seeker's profile in the form, editable during the application and saved through the /profile API.
+* The missing job information added back (contact email, documents, deadline).
+* A "Save for later" button that saves the application in the browser, and an Unfinished section in My applications with Continue and Discard.
+* A restyle of profile-management.html so it matches the other pages.
+
+**Validation:**
+I opened a posting, clicked Apply, edited my profile, saved the application for later, then checked that it appeared under Unfinished and that Continue reopened the form with my answers. I then submitted an application and confirmed it appeared in My applications. I also checked that the profile changes only affected the job seeker side.
+
+**Decision:**
+**Accepted with modifications.**
+
+I asked for the job information that was removed to be added back, and for the application to allow editing the full profile instead of only a few fields.
+
+**Reflection:**
+This helped me understand how two features (applying and profile management) can share the same backend routes, and how data can be saved in the browser before it is sent to the server. I also learned to compare the AI's new version against the old one, since it had dropped some information from the job page.
+
+**Responsible Person:**
+Iphigénie Prud'homme
+----------------------------------------------------------------------
+**Task ID/Title:** Split the Job Seeker Tabs Into Separate Pages (My Applications and Activity)
+
+**Purpose of AI Use:**
+AI was used to turn the homepage tabs into separate pages, show each full application in My applications, and add job search activity metrics.
+
+**Chat Link or Prompt/Response:**
+No chat link included. I asked to see the full application immediately in My applications, to add job search activity metrics such as applications submitted over time, to make each tab its own page, and to check that applications, resume upload and profile management were connected to the right side. I also reported that I couldn't click View job and got "Cannot GET /frontend/pages/auth/jobs/jobdetail.html".
+
+**AI-Suggested Content:**
+* Three pages linked by a sidebar: Current job postings, My applications and Activity, with the current page highlighted.
+* Each submitted application shown in full (answers, cover letter, resume, status and status history).
+* An Activity page with summary tiles and a chart of applications per week.
+* A fix for the View job link, which pointed to the wrong folder.
+* An explanation that sending applications to the recruiter side couldn't be tested yet because the recruiter side doesn't exist yet.
+
+**Validation:**
+I clicked through all three pages, checked that the right one was highlighted, opened View job from My applications, and compared the Activity numbers with my applications.
+
+**Decision:**
+**Accepted with modifications.**
+
+The broken View job link was found during my testing and fixed.
+
+**Reflection:**
+This showed me the difference between showing sections on one page and using separate pages, and why links must be checked from the folder each page is in. I also learned that some features (like sending applications to recruiters) can't be fully tested until a teammate's part is finished.
+
+**Responsible Person:**
+Iphigénie Prud'homme
+----------------------------------------------------------------------
+**Task ID/Title:** Application Analytics and History Dashboard: User Stories, Tests and CI Update
+
+**Purpose of AI Use:**
+AI was used to write the user stories and automated tests for the Application Analytics and History Dashboard, update the CI pipeline so it runs them, and hide jobs the seeker already applied to from Current job postings.
+
+**Chat Link or Prompt/Response:**
+No chat link included. I asked to create user stories and their tests for "Application Analytics and History Dashboard: Job seekers get a dashboard showing their application history, a breakdown of application status (pending, interview, rejected, etc.), and job-search activity metrics such as applications submitted over time", keeping in mind that the CI pipeline had to be updated to run the tests. I then asked to remove jobs I already applied to from Current job postings. I also asked "are you working on the right file", and gave the path of my project folder.
+
+**AI-Suggested Content:**
+* User stories US-1 to US-9 with acceptance criteria, in docs/user-stories/application-analytics-dashboard.md.
+* frontend/js/analytics.js, which holds all the dashboard calculations (status breakdown, applications per week, response rate, pending, interviews, offers) so they can be tested directly.
+* backend/tests/dashboard.test.js, with a test for each acceptance criterion (for example AC-3.2), using fixed dates so the results are always the same.
+* An updated .github/workflows/ci.yml that runs all tests with the team's time zone, checks the frontend JavaScript for syntax errors, and fails if the dashboard tests didn't run.
+* Updates to job_postings.test.js, which was already failing in CI because the pages had moved.
+* Current job postings now hides jobs I already applied to and says how many are hidden, with a link to My applications.
+
+**Validation:**
+I ran node --test in the backend folder and all tests passed. I checked that applied jobs disappeared from Current job postings. When I asked whether the AI was working on the right file, it admitted it had been editing its own copies instead of my project. It then compared them with my real files and applied only its changes, so my own edits (moved files, absolute paths) were kept. It also found it had used the status "Submitted" when our model uses "Applied", and fixed this everywhere, with a new test that compares against the model.
+
+**Decision:**
+**Accepted with modifications.**
+
+The AI could not write to the .github/workflows folder, so I copied ci.yml there myself. The status names were corrected to match our Application model.
+
+**Reflection:**
+This helped me understand how user stories, acceptance criteria and automated tests connect: each test checks one criterion, so a failing test points to the exact requirement that broke. I learned to keep calculations separate from the page so they can be tested without a browser. Most importantly, I learned to check that the AI is editing the real project files, since it had been working on outdated copies.
+
+**Responsible Person:**
+Iphigénie Prud'homme
+----------------------------------------------------------------------
+**Task ID/Title:** Undo an Application (US-10)
+
+**Purpose of AI Use:**
+AI was used to let job seekers undo an application so the job shows up again in Current job postings and they can apply again.
+
+**Chat Link or Prompt/Response:**
+No chat link included. I asked to "add a undo job posting (it should pop back up on current jobs". After testing it, I shared the error "Unexpected token '<', "<!DOCTYPE "... is not valid JSON".
+
+**AI-Suggested Content:**
+* A DELETE /applications/:id route in backend/server.js. Seekers can only undo their own applications, and only while the status is Applied or Under Review (once the employer replies, it can't be undone). The application is deleted because a user can only apply once to each job.
+* An "Undo application" button in My applications, with a confirmation and a message linking back to Current job postings.
+* User story US-10 (AC-10.1 to AC-10.7) and its tests.
+* An explanation of the error: the backend was still running the old server.js without the new route, so it sent back an HTML error page instead of JSON. The fix is to restart the backend. The page now shows a clear message instead of the raw error.
+
+**Validation:**
+All automated tests passed. The AI tested the route against my server.js with a test database (not logged in, someone else's application, employer already replied, not found, and a successful undo followed by applying again). It was also tested in the browser: the application disappeared and the job came back in Current job postings.
+
+**Decision:**
+**Accepted with modifications.**
+
+I decided undo is only allowed before the employer replies.
+
+**Reflection:**
+I learned that changes to server.js only take effect after restarting the backend, and that the "<!DOCTYPE" error means the server sent an HTML page instead of JSON, usually because the route doesn't exist. I also learned why the application has to be deleted instead of hidden: the database only allows one application per job per user.
+
+**Responsible Person:**
+Iphigénie Prud'homme
+----------------------------------------------------------------------
+**Task ID/Title:** Interview Stage Placeholders in My Applications (US-11)
+
+**Purpose of AI Use:**
+AI was used to add a place for job seekers to see their interviews, with placeholders for the interview details until my teammate's recruiter side is finished.
+
+**Chat Link or Prompt/Response:**
+No chat link included. I asked "is there currently a place to see interview stage", then "can we add placeholders for now my teammate is behind".
+
+**AI-Suggested Content:**
+* An Interviews section at the top of My applications. Each interview shows the date & time, format, location and contact as "To be confirmed" with a Placeholder tag, plus the employer's note and links to the full application and the job.
+* A "No interviews yet" message when there are none.
+* Once the recruiter side sends interview details (interview: { date, format, location, contact }), the real details replace the placeholders without changing the page.
+* backend/scripts/set-status.js, a temporary script to move an application to Interview for testing until the recruiter dashboard exists.
+* User story US-11 (AC-11.1 to AC-11.7) and its tests.
+
+**Validation:**
+All 82 automated tests passed. The Interviews section was checked in the browser on a computer screen and a phone-sized screen, with an application at the Interview stage and with none.
+
+**Decision:**
+**Accepted with modifications.**
+
+The placeholders are temporary. The script should be deleted once my teammate's recruiter side can change statuses.
+
+**Reflection:**
+This showed me how to keep working on my part when a teammate's part isn't ready, by using placeholders that will be replaced by real data later. I also learned to design the page around the data the recruiter side will send, so the two parts will connect without rework.
 
 **Responsible Person:**
 Iphigénie Prud'homme

@@ -1,0 +1,16 @@
+Meeting Minutes — November 16, 2026
+
+Type: Team meeting  
+Present: All
+
+Suggested agenda
+- Get a rundown of the current status of each part of the project.
+- Review what is left before the final demonstration.
+
+Discussion
+- Got a rundown of the current status of the links between the job seeker and recruiter sides (job postings, submitted applications and application statuses).
+- Got a rundown of the current status of notifications.
+- Got a rundown of the current status of the AI feature for the web app.
+- Organized the automated tests as one test file per feature and updated the CI pipeline.
+- Moving the dashboard user stories (US-1 to US-11) into GitHub Issues.
+- Remember to restart the backend after pulling, since server.js has a new route.
