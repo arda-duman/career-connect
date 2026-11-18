@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Applicants | Career Connect</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/recruiter.css">
+</head>
+
+<body class="recruiter-page">
+
+  <!-- header -->
+  <header class="app-header">
+    <nav class="app-nav">
+      <a href="../../../index.html" class="app-logo">Career Connect</a>
+      <div class="app-links">
+        <a href="my-postings.html" class="app-link">My postings</a>
+        <a href="create-job-posting.html" class="btn-post">Post a job</a>
+        <a href="../auth/login.html" class="app-link app-link-muted" id="sign-out">Sign out</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="dash">
+    <a href="my-postings.html" class="back-link">← Back to my postings</a>
+    <p class="eyebrow" id="posting-name"></p>
+    <h1>Applicants</h1>
+
+    <!-- filter by status (buttons are added by the script, one per status) -->
+    <div class="filters" id="status-filters" aria-label="Filter by status"></div>
+
+    <!-- filter and sort by date -->
+    <div class="toolbar">
+      <label for="date-filter">Applied</label>
+      <select id="date-filter">
+        <option value="all">Any time</option>
+        <option value="7">In the last 7 days</option>
+        <option value="30">In the last 30 days</option>
+      </select>
+
+      <label for="sort-order">Sort</label>
+      <select id="sort-order">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+      </select>
+    </div>
+
+    <!-- loading, empty and error messages -->
+    <p class="postings-message" id="applicants-message" role="status">Loading the applicants...</p>
+
+    <!-- one card per application, added by the script below -->
+    <ul class="postings" id="applicants"></ul>
+  </main>
+
+<script>
+  // ----- Signed-in recruiter -----
+  // The login page saves the user in sessionStorage, or in localStorage
+  // when "Stay signed in" is ticked.
+  let user = null;
+  try {
+    user = JSON.parse(sessionStorage.getItem("currentUser") || localStorage.getItem("user"));
+  } catch {
+    sessionStorage.removeItem("currentUser");
+    localStorage.removeItem("user");
+  }
+
+  if (!user || !user.id) {
+    window.location.replace("../auth/login.html");
+  }
+
+  document.getElementById("sign-out").addEventListener("click", () => {
+    sessionStorage.removeItem("currentUser");
+    localStorage.removeItem("user");
+  });
+
+  // ----- Page setup -----
+  const API_URL = "http://localhost:3000/job-postings";
+  const RESUME_URL = "http://localhost:3000/profile/";
+
+  // My postings opens this page as applicants.html?posting=<posting id>
+  const postingId = new URLSearchParams(window.location.search).get("posting");
+
+  const list = document.getElementById("applicants");
+  const message = document.getElementById("applicants-message");
+  const statusFilters = document.getElementById("status-filters");
+  const dateFilter = document.getElementById("date-filter");
+  const sortOrder = document.getElementById("sort-order");
+
+  let statuses = [];          // Applied, Under Review, Interview, Offered, Rejected
+  let applications = [];      // everything the backend sent
+  let currentStatus = "all";  // the selected status filter
+
+  // ----- Small helpers -----
+
+  // Creates an element with plain text (text from applicants is never inserted as HTML)
+  function el(tag, text, className) {
+    const element = document.createElement(tag);
+    if (text) element.textContent = text;
+    if (className) element.className = className;
+    return element;
+  }
+
+  function formatDate(value) {
+    return new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  }
+
+  // "Under Review" -> "badge-under-review", used for the status colours
+  function statusClass(status) {
+    return "badge-" + status.toLowerCase().replace(/\s+/g, "-");
+  }
+
+  function fullName(applicant) {
+    return [applicant.first_name, applicant.last_name].filter(Boolean).join(" ") || "Applicant";
+  }
+
+  // One "Label / value" pair in a list of facts
+  function addFact(list, label, value) {
+    if (!value) return;
+    const row = el("div");
+    row.append(el("dt", label), el("dd", value));
+    list.appendChild(row);
+  }
+
+  // ----- Filters -----
+
+  // Applications that match the selected status and date, in the selected order
+  function visibleApplications() {
+    const days = dateFilter.value === "all" ? null : Number(dateFilter.value);
+    const since = days ? Date.now() - days * 24 * 60 * 60 * 1000 : null;
+
+    return applications
+      .filter((application) => currentStatus === "all" || application.status === currentStatus)
+      .filter((application) => !since || new Date(application.createdAt).getTime() >= since)
+      .sort((a, b) => {
+        const difference = new Date(a.createdAt) - new Date(b.createdAt);
+        return sortOrder.value === "oldest" ? difference : -difference;
+      });
+  }
+
+  // One button per status, with how many applications have it
+  function renderStatusFilters() {
+    statusFilters.replaceChildren();
+
+    for (const status of ["all", ...statuses]) {
+      const count = status === "all"
+        ? applications.length
+        : applications.filter((application) => application.status === status).length;
+
+      const button = el("button", status === "all" ? "All " : status + " ", "filter");
+      button.type = "button";
+      button.dataset.status = status;
+      button.setAttribute("aria-pressed", String(status === currentStatus));
+      button.appendChild(el("span", String(count), "count"));
+
+      button.addEventListener("click", () => {
+        currentStatus = status;
+        renderStatusFilters();
+        renderList();
+      });
+      statusFilters.appendChild(button);
+    }
+  }
+
+  // ----- Application cards -----
+
+  function createCard(application) {
+    const applicant = application.applicant || {};
+
+    const item = el("li", null, "posting applicant");
+    const body = el("div", null, "posting-body");
+
+    // status + application ID
+    const top = el("div", null, "posting-top");
+    top.append(
+      el("span", application.status, "badge " + statusClass(application.status)),
+      el("span", application.applicationId || "", "posting-id")
+    );
+
+    const meta = el("p", [applicant.email, applicant.headline].filter(Boolean).join(" | "), "posting-meta");
+
+    const facts = el("dl", null, "posting-facts");
+    addFact(facts, "Applied", formatDate(application.createdAt));
+    addFact(facts, "Location", applicant.location);
+
+    body.append(top, el("h2", fullName(applicant), "posting-title"), meta, facts);
+    body.appendChild(createReview(application));
+
+    item.appendChild(body);
+    return item;
+  }
+
+  // "Review application": the full application and the status change form
+  function createReview(application) {
+    const applicant = application.applicant || {};
+    const review = el("details", null, "review");
+    review.appendChild(el("summary", "Review application"));
+
+    // Profile
+    const profile = el("dl", null, "review-facts");
+    addFact(profile, "Email", applicant.email);
+    addFact(profile, "Phone", applicant.phone);
+    addFact(profile, "Skills", (applicant.skills || []).join(", "));
+    addFact(profile, "Education", applicant.education);
+    addFact(profile, "Experience", applicant.experience);
+    addFact(profile, "About", applicant.bio);
+    review.append(el("h3", "Profile"), profile);
+
+    // Links: resume and portfolio
+    const links = el("p", null, "review-links");
+    if (applicant.hasResume) {
+      const resume = el("a", "Open resume", "action-btn");
+      resume.href = RESUME_URL + encodeURIComponent(applicant._id) + "/resume";
+      resume.target = "_blank";
+      resume.rel = "noopener";
+      links.appendChild(resume);
+    } else {
+      links.appendChild(el("span", "No resume uploaded.", "review-muted"));
+    }
+    if (applicant.portfolio && /^https?:\/\//i.test(applicant.portfolio)) {
+      const portfolio = el("a", "Portfolio", "action-btn");
+      portfolio.href = applicant.portfolio;
+      portfolio.target = "_blank";
+      portfolio.rel = "noopener";
+      links.appendChild(portfolio);
+    }
+    review.appendChild(links);
+
+    // Screening answers
+    review.appendChild(el("h3", "Screening answers"));
+    if (application.answers && application.answers.length) {
+      const answers = el("dl", null, "review-facts review-answers");
+      for (const answer of application.answers) {
+        addFact(answers, answer.question, answer.answer || "(no answer)");
+      }
+      review.appendChild(answers);
+    } else {
+      review.appendChild(el("p", "This posting has no screening questions.", "review-muted"));
+    }
+
+    // Cover letter
+    review.appendChild(el("h3", "Cover letter"));
+    review.appendChild(application.coverLetter
+      ? el("p", application.coverLetter, "review-letter")
+      : el("p", "No cover letter.", "review-muted"));
+
+    // Status history
+    review.appendChild(el("h3", "Status history"));
+    const history = el("ol", null, "review-history");
+    for (const change of application.statusHistory || []) {
+      const step = el("li", change.status + " – " + formatDate(change.changedAt));
+      if (change.note) step.appendChild(el("span", " “" + change.note + "”", "review-muted"));
+      history.appendChild(step);
+    }
+    review.appendChild(history);
+
+    review.appendChild(createStatusForm(application));
+    return review;
+  }
+
+  // Change status: a dropdown, an optional note for the applicant, and Save
+  function createStatusForm(application) {
+    const form = el("form", null, "status-form");
+    const selectId = "status-" + application._id;
+    const noteId = "note-" + application._id;
+
+    const statusLabel = el("label", "Status");
+    statusLabel.htmlFor = selectId;
+    const select = el("select");
+    select.id = selectId;
+    for (const status of statuses) {
+      const option = el("option", status);
+      option.value = status;
+      option.selected = status === application.status;
+      select.appendChild(option);
+    }
+
+    const noteLabel = el("label", "Note for the applicant (optional)");
+    noteLabel.htmlFor = noteId;
+    const note = el("input");
+    note.id = noteId;
+    note.type = "text";
+    note.maxLength = 300;
+    note.placeholder = "e.g. Interview on Monday at 10am";
+
+    const save = el("button", "Save status", "action-btn");
+    save.type = "submit";
+    const feedback = el("p", null, "status-feedback");
+    feedback.setAttribute("role", "status");
+
+    form.append(statusLabel, select, noteLabel, note, save, feedback);
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      save.disabled = true;
+      feedback.textContent = "Saving...";
+
+      try {
+        const response = await fetch(
+          API_URL + "/" + encodeURIComponent(postingId) + "/applications/" + encodeURIComponent(application._id),
+          {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ userId: user.id, status: select.value, note: note.value })
+          }
+        );
+        const result = await response.json();
+
+        if (!response.ok) {
+          feedback.textContent = result.message || "Could not update the status.";
+          return;
+        }
+
+        // Keep the new status and history, then redraw the counts and cards
+        application.status = result.application.status;
+        application.statusHistory = result.application.statusHistory;
+        renderStatusFilters();
+        renderList(application._id, result.message);
+      } catch (error) {
+        feedback.textContent = "Could not reach the server. Check that the backend is running.";
+      } finally {
+        save.disabled = false;
+      }
+    });
+
+    return form;
+  }
+
+  // Shows the applications that match the filters.
+  // openId keeps that application's review open after a status change.
+  function renderList(openId, feedbackText) {
+    const shown = visibleApplications();
+    list.replaceChildren(...shown.map(createCard));
+
+    if (openId) {
+      const index = shown.findIndex((application) => application._id === openId);
+      if (index >= 0) {
+        const card = list.children[index];
+        card.querySelector("details").open = true;
+        card.querySelector(".status-feedback").textContent = feedbackText || "";
+      }
+    }
+
+    if (applications.length === 0) {
+      message.textContent = "No applications yet.";
+      message.hidden = false;
+    } else if (shown.length === 0) {
+      message.textContent = "No applications match these filters.";
+      message.hidden = false;
+    } else {
+      message.hidden = true;
+    }
+  }
+
+  dateFilter.addEventListener("change", () => renderList());
+  sortOrder.addEventListener("change", () => renderList());
+
+  // ----- Load the posting's applications -----
+  async function loadApplications() {
+    if (!postingId) {
+      message.textContent = "No posting was selected. Go back to My postings and pick one.";
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        API_URL + "/" + encodeURIComponent(postingId) +
+        "/applications?userId=" + encodeURIComponent(user.id)
+      );
+      const result = await response.json();
+
+      if (!response.ok) {
+        message.textContent = result.message || "Could not load the applicants.";
+        return;
+      }
+
+      const posting = result.posting;
+      document.getElementById("posting-name").textContent =
+        [posting.title || "Untitled posting", posting.postingId, posting.status === "archived" ? "Archived" : null]
+          .filter(Boolean).join(" · ");
+      document.title = "Applicants – " + (posting.title || "Posting") + " | Career Connect";
+
+      statuses = result.statuses;
+      applications = result.applications;
+      renderStatusFilters();
+      renderList();
+    } catch (error) {
+      message.textContent = "Could not reach the server. Check that the backend is running.";
+    }
+  }
+
+  if (user && user.id) {
+    loadApplications();
+  }
+</script>
+
+</body>
+</html>

@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="../css/style.css">
-  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/components.css">
 </head>
 <body>
 
@@ -18,11 +18,11 @@
 
 <header class="header">
   <nav class="nav">
-    <a href="../../index.html" class="logo">Career Connect </a>
+    <a href="../../../index.html" class="logo">Career Connect </a>
 
     <div class="nav-links">
-      <a href="recruiter/my-postings.html" class="login">My postings</a>
-      <a href="auth/login.html" class="btn" id="sign-out">Sign out</a>
+      <a href="my-postings.html" class="login">My postings</a>
+      <a href="../auth/login.html" class="btn" id="sign-out">Sign out</a>
     </div>
   </nav>
 </header>
@@ -226,7 +226,7 @@
 
     // A posting needs an owner, so signed-out users go to the login page.
     if (!currentUser || !currentUser.id) {
-      window.location.replace("auth/login.html");
+      window.location.replace("../auth/login.html");
     }
 
     // Signing out forgets the user for both kinds of login
@@ -371,7 +371,7 @@
 
         // After editing, go back to the recruiter's postings
         if (editId) {
-          window.location.href = "recruiter/my-postings.html";
+          window.location.href = "my-postings.html";
         }
 
       } catch (error) {
@@ -463,8 +463,8 @@
         const posting = result.posting;
         fillForm(posting);
 
-        if (posting.status === "published") {
-          // A published posting stays published, so there is no draft button
+        if (posting.status !== "draft") {
+          // A published (or archived) posting keeps its status, so there is no draft button
           intro.textContent = "Change the details below. Your posting keeps its posting ID.";
           draftButton.hidden = true;
           publishButton.textContent = "Save changes";
