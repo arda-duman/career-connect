@@ -62,8 +62,9 @@ Decision: Partially accepted. We kept the front-end/back-end split and wrote our
 Reflection: AI helped us divide the work clearly so we could work in parallel without blocking each other.
 Responsible Person: Alice-Joair Saad
 
+
 **Log #7**
-User story #18 - Notifications and Reminders (Feature #3, notification bell UI)
+User story #17 - Notifications and Reminders (Feature #3, notification bell UI)
 Purpose of AI Use: Building the front-end notification bell and the backend routes it uses to load and mark notifications
 Chat Link or Prompt/Response: https://claude.ai/share/030c6fd2-622a-41c1-a3ea-d2c562a92ee6
 AI-Suggested Content: Discussed how to write a reusable notification bell (notification_bell.js + notifications.css) with an unread count, a dropdown list, 
@@ -75,7 +76,7 @@ Decision: Partially accepted. Kept the bell and the routes, renamed the script t
 Reflection: AI sped up the UI work and caught a few bugs. I still had to adapt it to our page structure and make sure it fit the shared notification contract of me and my teammate who worked on back-end of this feature.
 Responsible Person: Alice-Joair Saad
 
-**Log #7**
+**Log #8**
 User story #17 - View and manage notifications (Feature #3)
 Purpose of AI Use: Checking that my teammate’s notification triggers work with my notification bell and routes before merging
 Chat Link or Prompt/Response: https://claude.ai/share/bf6d54b1-eb8f-4a18-b0f0-1674c8e60db4

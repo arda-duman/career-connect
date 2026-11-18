@@ -125,7 +125,7 @@ app.use("/job-postings", require("./job_postings"));
 // ===== Job applications (Feature 3) =====
 const Application = require("./models/Application");
 const JobPosting = require("./models/job_posting");
-
+const { onNewApplication, onStatusChange, startReminderSchedule } = require("./notification_triggers");
 const isObjectId = (v) => typeof v === "string" && /^[a-f0-9]{24}$/i.test(v);
 
 // Applications stay open through the whole deadline day.
@@ -189,6 +189,9 @@ app.post("/applications", async (req, res) => {
       coverLetter: letter,
       answers: savedAnswers,
     });
+    
+    // Tell the recruiter (never blocks the application)
+    await onNewApplication(job, application, user);
 
     res.status(201).json({
       message: "Your application was submitted.",
@@ -245,8 +248,12 @@ app.patch("/applications/:id/status", async (req, res) => {
     }
 
     if (application.status !== status) {
+      const previousStatus = application.status;
       application.setStatus(status, note);
       await application.save();
+
+      // Tell the candidate (an "Interview" status sends an interview invitation)
+      await onStatusChange(application, previousStatus, note);
     }
     res.json({ message: "Status updated.", application });
   } catch (error) {
@@ -322,6 +329,9 @@ async function startServer() {
         app.listen(PORT, () => {
             console.log(`Server running on http://localhost:${PORT}`);
         });
+        
+        // Deadline reminders: check now, then every 6 hours
+        startReminderSchedule();
     } catch (error) {
         console.error("Startup failed:", error.message);
         process.exit(1);
