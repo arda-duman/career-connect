@@ -1315,6 +1315,9 @@
         user = null;
     }
 
+    // Recruiters can read job postings but can't apply to them
+    const isRecruiter = Boolean(user && user.role === "recruiter");
+
     function showUserName() {
         document.getElementById("user-name").textContent =
             user && user.first_name ? "Hi, " + user.first_name : "";
@@ -2150,6 +2153,12 @@
 
         renderJob();
         setupFavorite();
+
+        // Recruiters see the posting without the Apply button
+        if (isRecruiter) {
+            document.querySelector(".hero-actions").style.display = "none";
+            return;
+        }
 
         if (deadlinePassed(job.deadline)) {
             applyBtn.disabled = true;

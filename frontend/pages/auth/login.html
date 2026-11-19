@@ -84,6 +84,7 @@
   </main>
 
   <script>
+    // Both account types start on the jobs page (recruiters see their own sidebar there)
     const HOME_PAGE = "../seeker/seekerhomepage.html";
 
     const form = document.querySelector("form");
@@ -93,9 +94,11 @@
     message.setAttribute("role", "status");
     form.appendChild(message);
 
-    // Where to go after signing in: back to the applications page
-    // if that's where the user came from, otherwise the homepage.
-    function nextPage() {
+    // Where to go after signing in: the jobs page.
+    // Job seekers go back to the applications page instead
+    // if that's where they came from.
+    function nextPage(user) {
+      if (user && user.role === "recruiter") return HOME_PAGE;
       const next = new URLSearchParams(window.location.search).get("next");
       return next && next.startsWith("jobs/") ? next : HOME_PAGE;
     }
@@ -103,7 +106,7 @@
     // Already signed in with "Stay signed in"? Skip the form.
     try {
       const savedUser = JSON.parse(localStorage.getItem("user"));
-      if (savedUser) window.location.replace(nextPage());
+      if (savedUser) window.location.replace(nextPage(savedUser));
     } catch (error) {
       localStorage.removeItem("user");
     }
@@ -144,7 +147,7 @@
           sessionStorage.setItem("currentUser", JSON.stringify(result.user));
         }
 
-        window.location.href = nextPage();
+        window.location.href = nextPage(result.user);
       } catch (error) {
         message.textContent = "Could not reach the server. Check that the backend is running.";
       } finally {
