@@ -80,11 +80,22 @@
 
   // ---------- BUILD THE BELL ----------
 
-  const BELL_ICON =
-    '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" ' +
-    'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-    '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>' +
-    '<path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+   // The bell drawing, built element by element with DOM methods
+  function bellIcon() {
+    const SVG = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(SVG, "svg");
+    const attributes = {
+      viewBox: "0 0 24 24", width: "20", height: "20", "aria-hidden": "true", fill: "none",
+      stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round"
+    };
+    for (const [name, value] of Object.entries(attributes)) svg.setAttribute(name, value);
+    for (const shape of ["M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9", "M13.7 21a2 2 0 0 1-3.4 0"]) {
+      const path = document.createElementNS(SVG, "path");
+      path.setAttribute("d", shape);
+      svg.appendChild(path);
+    }
+    return svg;
+  }
 
   const root = el("div", "notif");
 
@@ -93,7 +104,7 @@
   button.setAttribute("aria-expanded", "false");
   button.setAttribute("aria-controls", "notif-panel");
   button.setAttribute("aria-label", "Notifications");
-  button.innerHTML = BELL_ICON; // fixed icon, no user data
+  button.appendChild(bellIcon()); //  // draws the bell icon without using inner HTML strings
   const count = el("span", "notif-count");
   count.hidden = true;
   button.appendChild(count);
