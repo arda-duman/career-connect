@@ -132,6 +132,35 @@
         };
     }
 
+    // What the interview card shows (see interviewDetails above):
+    //   "details"     - the employer sent some details: only those rows are shown,
+    //                   plus the employer's note if there is one
+    //   "note"        - only a note (what the recruiter page sends today): the note is
+    //                   shown as the interview details, with no "To be confirmed" rows
+    //   "placeholder" - nothing yet: the four rows say "To be confirmed"
+    function interviewView(app) {
+        const info = interviewDetails(app);
+        const rows = [
+            ["Date & time", info.date || TO_BE_CONFIRMED],
+            ["Format", info.format],
+            ["Location", info.location],
+            ["Contact", info.contact]
+        ];
+        const known = rows.filter(([, value]) => value !== TO_BE_CONFIRMED);
+
+        let mode = "placeholder";
+        if (known.length) mode = "details";
+        else if (info.note) mode = "note";
+
+        return {
+            mode,
+            rows: mode === "details" ? known : mode === "placeholder" ? rows : [],
+            note: info.note,
+            invitedOn: info.invitedOn,
+            showPlaceholderTag: mode === "placeholder"
+        };
+    }
+
     // ---------- STATUS BREAKDOWN ----------
 
     // [{ status, count, percent }] in STATUS_ORDER, then any unknown statuses.
@@ -238,7 +267,7 @@
     }
 
     const Analytics = {
-        TO_BE_CONFIRMED, interviews, interviewDetails,
+        TO_BE_CONFIRMED, interviews, interviewDetails, interviewView,
         DAY, STATUS_ORDER, PENDING, RESPONDED,
         statusOf, appliedOn, sortedHistory, latestChange, sortNewestFirst, unfinishedDrafts, canUndo,
         appliedJobIds, notYetApplied,

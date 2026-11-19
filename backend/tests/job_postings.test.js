@@ -111,11 +111,11 @@ test("the job page lets seekers apply and update their profile", () => {
 
 test("job posting text is shown safely (never inserted as HTML)", () => {
   // Posting data comes from recruiters, so the pages must not put it into innerHTML.
-  // Fixed icon shapes (ICONS) and emptying a list (innerHTML = "") are fine.
+  // Fixed icon shapes (ICONS[...], or a constant like BELL_ICON) and emptying a list (innerHTML = "") are fine.
   for (const file of [...SEEKER_PAGES, "jobdetail.html"]) {
     const risky = pageCode(file)
       .split("\n")
-      .filter((line) => line.includes("innerHTML") && !/innerHTML\s*=\s*(""|ICONS\[)/.test(line));
+      .filter((line) => line.includes("innerHTML") && !/innerHTML\s*=\s*(""|ICONS\[|[A-Z][A-Z0-9_]*_ICON\b)/.test(line));
     assert.deepStrictEqual(risky, [], file + " sets innerHTML with data:\n" + risky.join("\n"));
   }
 });

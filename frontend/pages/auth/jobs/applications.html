@@ -295,10 +295,11 @@
     }
 
     // ---------- INTERVIEWS ----------
-    // Applications the employer moved to "Interview". The recruiter side doesn't send
-    // interview details yet, so date, format, location and contact show "To be confirmed"
-    // (analytics.js interviewDetails). Once an application has
-    // interview: { date, format, location, contact }, the real details show instead.
+    // Applications the employer moved to "Interview" (analytics.js interviewView).
+    // Today the recruiter page sends a status and a note, so the note is shown as the
+    // interview details. With no note, date, format, location and contact say
+    // "To be confirmed". Once an application has interview: { date, format, location,
+    // contact }, those details show instead.
     //
     //   Junior Web Developer · Northwind Labs                [Placeholder]
     //   Date & time   To be confirmed     Format    To be confirmed
@@ -308,7 +309,7 @@
 
     function makeInterviewItem(app) {
         const job = app.job || {};
-        const info = Analytics.interviewDetails(app);
+        const view = Analytics.interviewView(app);
         const card = el("li", null, "job-card app-card no-overlay interview-card");
         card.dataset.status = "Interview";
 
@@ -317,38 +318,46 @@
         titleBox.appendChild(el("h3", job.title || "Job posting removed", "job-title"));
         if (job.company) titleBox.appendChild(el("p", job.company, "job-company"));
         top.appendChild(titleBox);
-        if (info.placeholder) {
+        if (view.showPlaceholderTag) {
             const tag = el("span", "Placeholder", "interview-tag");
             tag.title = "The employer hasn't sent the interview details yet";
             top.appendChild(tag);
         }
         card.appendChild(top);
 
-        // The details, as a small grid
-        const grid = el("dl", null, "interview-details");
-        const dateText = info.date
-            ? info.date.toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" })
-            : Analytics.TO_BE_CONFIRMED;
-        [["Date & time", dateText], ["Format", info.format], ["Location", info.location], ["Contact", info.contact]]
-            .forEach(([label, value]) => {
+        if (view.mode === "note") {
+            // Only a note from the employer (what the recruiter page sends today):
+            // show it as the interview details
+            const details = el("div", null, "interview-note");
+            details.appendChild(el("p", "Interview details from the employer", "interview-note-label"));
+            details.appendChild(el("p", view.note, "interview-note-text"));
+            card.appendChild(details);
+        } else {
+            // Date, format, location, contact (only the known ones once the employer sends them)
+            const grid = el("dl", null, "interview-details");
+            view.rows.forEach(([label, value]) => {
+                const text = value instanceof Date
+                    ? value.toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" })
+                    : value;
                 const row = el("div");
                 row.appendChild(el("dt", label));
-                const dd = el("dd", value);
+                const dd = el("dd", text);
                 if (value === Analytics.TO_BE_CONFIRMED) dd.classList.add("is-placeholder");
                 row.appendChild(dd);
                 grid.appendChild(row);
             });
-        card.appendChild(grid);
+            card.appendChild(grid);
 
-        if (info.note) {
-            const note = el("p", null, "app-latest");
-            note.appendChild(el("strong", "Employer's note: "));
-            note.appendChild(document.createTextNode(info.note));
-            card.appendChild(note);
+            if (view.note) {
+                const note = el("p", null, "app-latest");
+                note.appendChild(el("strong", "Employer's note: "));
+                note.appendChild(document.createTextNode(view.note));
+                card.appendChild(note);
+            }
         }
 
         const bottom = el("div", null, "job-bottom");
-        bottom.appendChild(el("span", info.invitedOn ? "Invited " + formatDate(info.invitedOn) : "", "job-id"));
+        bottom.appendChild(el("span", view.invitedOn ? "Invited " + formatDate(view.invitedOn) : "", "job-id"));
         const actions = el("div", null, "app-actions");
         if (app._id) {
             const see = el("a", "See application", "interview-jump");

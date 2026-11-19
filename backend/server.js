@@ -259,15 +259,6 @@ app.delete("/applications/:id", async (req, res) => {
       return res.status(404).json({ message: "Application not found." });
     }
 
-    if (application.status !== status) {
-      const previousStatus = application.status;
-      application.setStatus(status, note);
-      await application.save();
-
-      // Tell the candidate (an "Interview" status sends an interview invitation)
-      await onStatusChange(application, previousStatus, note);
-    }
-    res.json({ message: "Status updated.", application });
     if (String(application.applicant) !== userId) {
       return res.status(403).json({ message: "You can only undo your own applications." });
     }

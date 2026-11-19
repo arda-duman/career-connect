@@ -652,10 +652,9 @@ describe("US-11 See my interviews", () => {
   });
 
   test("AC-11.2 each interview shows date & time, format, location and contact", () => {
-    const page = historyPage();
-    for (const label of ['"Date & time"', '"Format"', '"Location"', '"Contact"']) {
-      assert.ok(page.includes(label), "interview cards are missing " + label);
-    }
+    const view = Analytics.interviewView(invited("A", day(2026, 10, 1), day(2026, 10, 3)));
+    assert.deepStrictEqual(view.rows.map(([label]) => label), ["Date & time", "Format", "Location", "Contact"]);
+    assert.ok(historyPage().includes("view.rows.forEach"), "the interview card should list the rows from interviewView");
   });
 
   test("AC-11.3 missing details are placeholders", () => {
@@ -702,6 +701,32 @@ describe("US-11 See my interviews", () => {
 
   test("AC-11.7 with no interviews the section explains what will show up", () => {
     assert.ok(historyPage().includes('"No interviews yet"'), "missing the empty placeholder");
+  });
+
+  test("AC-11.8 when the employer only sent a note, the note is shown as the interview details", () => {
+    const noteOnly = Analytics.interviewView(invited("A", day(2026, 10, 1), day(2026, 10, 3), "Video interview Monday at 10:00 on Teams"));
+    assert.strictEqual(noteOnly.mode, "note");
+    assert.deepStrictEqual(noteOnly.rows, [], "no \"To be confirmed\" rows next to the note");
+    assert.strictEqual(noteOnly.note, "Video interview Monday at 10:00 on Teams");
+    assert.strictEqual(noteOnly.showPlaceholderTag, false);
+
+    // Nothing at all yet: the four placeholder rows and the tag
+    const nothing = Analytics.interviewView(invited("B", day(2026, 10, 1), day(2026, 10, 3)));
+    assert.strictEqual(nothing.mode, "placeholder");
+    assert.deepStrictEqual(nothing.rows.map(([label]) => label), ["Date & time", "Format", "Location", "Contact"]);
+    assert.ok(nothing.rows.every(([, value]) => value === "To be confirmed"));
+    assert.strictEqual(nothing.showPlaceholderTag, true);
+
+    // Real details: only the known rows, and the note stays as the employer's note
+    const real = Analytics.interviewView(invited("C", day(2026, 10, 1), day(2026, 10, 3), "Bring your portfolio",
+      { interview: { format: "Video call", contact: "hr@example.com" } }));
+    assert.strictEqual(real.mode, "details");
+    assert.deepStrictEqual(real.rows, [["Format", "Video call"], ["Contact", "hr@example.com"]]);
+    assert.strictEqual(real.note, "Bring your portfolio");
+
+    const page = historyPage();
+    assert.ok(page.includes("Analytics.interviewView(app)"), "the interview card should use interviewView");
+    assert.ok(page.includes('"Interview details from the employer"'), "the note should be labelled as the interview details");
   });
 
   test("set-status.js (stand-in for the recruiter side) uses the real statuses and history", () => {
