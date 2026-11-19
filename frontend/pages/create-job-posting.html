@@ -213,24 +213,13 @@
 
 <script>
 
-<<<<<<< ours
     // ----- Signed-in recruiter -----
-    // The login page saves the user in localStorage ("Stay signed in")
-    // or in sessionStorage (normal sign-in), so check both.
-    let currentUser = null;
-    try {
-      currentUser = JSON.parse(localStorage.getItem("user"))
-        || JSON.parse(sessionStorage.getItem("currentUser"));
-=======
-   // this is for a signed in recruiter
     // The login page saves the user in sessionStorage, or in localStorage
-    // when "Stay signed in" is ticked.
+    // when "Stay signed in" is ticked, so check both.
     let currentUser = null;
     try {
       currentUser = JSON.parse(sessionStorage.getItem("currentUser") || localStorage.getItem("user"));
->>>>>>> theirs
     } catch {
-      localStorage.removeItem("user");
       sessionStorage.removeItem("currentUser");
       localStorage.removeItem("user");
     }
@@ -246,17 +235,10 @@
       document.getElementById("company").value = currentUser.company_name;
     }
 
-<<<<<<< ours
-    // Signing out forgets the user (both ways of signing in)
-    document.getElementById("sign-out").addEventListener("click", () => {
-      localStorage.removeItem("user");
-      sessionStorage.removeItem("currentUser");
-=======
     // Signing out forgets the user for both kinds of login
     document.getElementById("sign-out").addEventListener("click", () => {
       sessionStorage.removeItem("currentUser");
       localStorage.removeItem("user");
->>>>>>> theirs
     });
 
     // ----- Screening questions -----
@@ -506,7 +488,7 @@
       }
     }
 
-    if (editId && currentUser && currentUser.id) {
+    if (editId && currentUser && currentUser.id && currentUser.role === "recruiter") {
       loadPostingToEdit();
     }
 </script>

@@ -77,6 +77,21 @@
         .cc-badge[data-status="Draft"] { color: #6b4b00; background: #fff1c2; }
 
         .job-cta { text-decoration: none; }
+
+        /* Buttons at the bottom of a card: "View posting" (outlined) and "Edit" */
+        .posting-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .job-cta.is-secondary {
+            color: var(--c-blue);
+            background: transparent;
+            box-shadow: inset 0 0 0 1px var(--c-blue);
+        }
+
+        .job-cta.is-secondary:hover { color: #fff; background: var(--c-blue); }
     </style>
 </head>
 <body class="seeker-page">
@@ -192,7 +207,7 @@
     //   📍 Montreal   🏢 Hybrid   🕒 Full-time   💵 $55,000 - $65,000 / year
     //   Build and maintain web pages for clients...
     //   ─────────────────────────────────────────────────
-    //   ID A-000000001 · Posted Nov 2, 2026             [View posting →]
+    //   ID A-000000001 · Posted Nov 2, 2026      [View posting] [Edit →]
     function makePostingItem(posting) {
         const isDraft = posting.status === "draft";
 
@@ -235,10 +250,22 @@
             : "ID " + posting.postingId + " · Posted " + formatDate(posting.createdAt);
         bottom.appendChild(el("span", info, "job-id"));
 
-        const cta = el("a", isDraft ? "Finish draft" : "View posting", "job-cta");
-        cta.href = isDraft ? CREATE_PAGE : DETAIL_PAGE + "?id=" + encodeURIComponent(posting.postingId);
-        cta.appendChild(icon("arrow", 14));
-        bottom.appendChild(cta);
+        const actions = el("div", null, "posting-actions");
+
+        // Published postings: see it the way job seekers do
+        if (!isDraft) {
+            const view = el("a", "View posting", "job-cta is-secondary");
+            view.href = DETAIL_PAGE + "?id=" + encodeURIComponent(posting.postingId);
+            actions.appendChild(view);
+        }
+
+        // Edit / Finish draft open the posting in the create page's edit mode
+        const edit = el("a", isDraft ? "Finish draft" : "Edit", "job-cta");
+        edit.href = CREATE_PAGE + "?id=" + encodeURIComponent(posting._id);
+        edit.appendChild(icon("arrow", 14));
+        actions.appendChild(edit);
+
+        bottom.appendChild(actions);
         card.appendChild(bottom);
 
         return card;
