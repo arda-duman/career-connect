@@ -546,3 +546,137 @@ This showed me how to keep working on my part when a teammate's part isn't ready
 
 **Responsible Person:**
 Iphigénie Prud'homme
+----------------------------------------------------------------------
+**Task ID/Title:** Organize the Automated Tests as One Test File per Feature
+
+**Purpose of AI Use:**
+AI was used to reorganize the automated tests so each feature has its own test file, and to remove references to a documentation file I was replacing with GitHub Issues.
+
+**Chat Link or Prompt/Response:**
+No chat link included. I said "ideally 1 .test by feature (i have two dashboard and job postings", chose to keep two files, then asked "can you remove references to it pls" about the user stories file.
+
+**AI-Suggested Content:**
+* Moved the dashboard tests that were in job_postings.test.js (My applications and Activity pages, sidebar links, broken links, Save for later) into dashboard.test.js.
+* Merged one duplicate test into the existing Save for later test, so no checks were lost.
+* Replaced the references to docs/user-stories/application-analytics-dashboard.md in dashboard.test.js and ci.yml with "GitHub Issues".
+
+**Validation:**
+All 81 tests passed after the move. The AI also broke a link on purpose to check that the moved tests still catch it.
+
+**Decision:**
+**Accepted.**
+
+**Reflection:**
+I learned that organizing tests by feature makes it easier to see which feature is broken when CI fails, and that moving tests has to be checked to make sure nothing stops being tested.
+
+**Responsible Person:**
+Iphigénie Prud'homme
+----------------------------------------------------------------------
+**Task ID/Title:** Add Favorite (Saved) Jobs for Job Seekers
+
+**Purpose of AI Use:**
+AI was used to add a favorites feature so job seekers can save jobs they're interested in and find them again quickly.
+
+**Chat Link or Prompt/Response:**
+No chat link included. I asked "can we add a favorite featuere".
+
+**AI-Suggested Content:**
+* A heart button on each posting card in Current job postings, and a "Save job" button next to Apply now on the job page.
+* A "Saved" filter with a count that shows only saved jobs and still works with search, the posting ID box and the other filters.
+* Favorites saved in the browser for each user (same approach as Save for later), so no backend or database change was needed.
+* frontend/js/favorites.js for the logic, and a new test file backend/tests/favorites.test.js with 15 tests.
+
+**Validation:**
+All 96 tests passed. The AI checked it in a browser on a computer and a phone-sized screen: the heart saves the job without opening it, the Saved filter shows only saved jobs, the job page uses the same list, and logged-out visitors don't see the hearts.
+
+**Decision:**
+**Accepted.**
+
+Favorites are kept in the browser, so they don't follow the seeker to another computer. Saving them in the database would mean changing the User model shared with my teammates, so I kept it in the browser for now.
+
+**Reflection:**
+I learned how to reuse an approach that already worked (Save for later) for a new feature, and about the trade-off between saving data in the browser and in the database.
+
+**Responsible Person:**
+Iphigénie Prud'homme
+----------------------------------------------------------------------
+**Task ID/Title:** Fix Errors After Merging Main (Missing Package, Broken Undo Route, Security Update)
+
+**Purpose of AI Use:**
+AI was used to find why the backend wouldn't start after I merged main into my branch, and to fix what the merge broke.
+
+**Chat Link or Prompt/Response:**
+No chat link included. I asked "why error when node server.js", then shared the errors "Cannot find module 'argon2'", "running scripts is disabled on this system" (when running npm install in PowerShell) and the npm audit report.
+
+**AI-Suggested Content:**
+* The error came from a teammate's new passwords.js, which uses the argon2 package that wasn't installed on my computer. Fix: run npm install.
+* PowerShell blocks npm.ps1, so run npm.cmd install instead (or change the execution policy for my user).
+* The merge had put a piece of the old status-change code inside my Undo route, which would have crashed Undo with "status is not defined". The AI removed that piece so the route matches the version tested before.
+* The npm audit warning was a known security issue in Mongoose, fixed by running npm audit fix (a small update, without --force), then committing package-lock.json.
+* One test started failing after the merge because it flagged my teammate's notification bell for using innerHTML. The bell only inserts a fixed icon, so the test was updated to allow fixed icons.
+
+**Validation:**
+After npm.cmd install, node server.js connected to MongoDB and started. The dashboard tests passed on the fixed server.js, and the AI checked that the Undo route was identical to the version tested earlier.
+
+**Decision:**
+**Accepted.**
+
+**Reflection:**
+I learned that pulling code doesn't install the packages it needs, so npm install has to be run after a merge that changes package.json. I also learned that a merge can mix code together without showing a conflict, so it's important to test my features again after merging.
+
+**Responsible Person:**
+Iphigénie Prud'homme
+----------------------------------------------------------------------
+**Task ID/Title:** Show the Recruiter's Interview Note on the Job Seeker Side
+
+**Purpose of AI Use:**
+AI was used to check what the recruiter side does for interviews and to make the seeker's Interviews section ready for the demo, without changing the recruiter side.
+
+**Chat Link or Prompt/Response:**
+No chat link included. I asked "can you check if my teammate did interview on recruiter side", then whether I could demo the interview the seeker got, and "yes do that dont modify recruiter side at all".
+
+**AI-Suggested Content:**
+* The recruiter's Applicants page can move an application to Interview with an optional note, but it doesn't send interview details (date, format, location, contact) yet.
+* The interview invitation notification isn't sent yet, because the recruiter's status route doesn't call it. This is my teammate's code, so I told them instead of changing it.
+* On my side only: when the recruiter sends a note, the interview card shows it as "Interview details from the employer" instead of four "To be confirmed" rows. With no note, the placeholders still show. Real details will show automatically once the recruiter side sends them.
+* A demo plan: the recruiter writes the interview details in the note, and the recruiter and seeker use two different browsers.
+
+**Validation:**
+All 97 tests passed, including a new test for the note case. The AI checked the cards in a browser on a computer and a phone-sized screen with a note, with no note, and with real details.
+
+**Decision:**
+**Accepted.**
+
+Only my files were changed (applications.html, analytics.js, seeker.css and the tests); none of the recruiter files.
+
+**Reflection:**
+I learned to check what a teammate's part actually sends before connecting to it, and to make my part work with what exists today while staying ready for what's coming.
+
+**Responsible Person:**
+Iphigénie Prud'homme
+----------------------------------------------------------------------
+**Task ID/Title:** Write Sprint Documentation (Meeting Minutes, Contribution Log, Report Sections, GitHub Board)
+
+**Purpose of AI Use:**
+AI was used to draft documentation for the sprint: meeting minutes, my contribution log, sections of the sprint report for my part, and user stories with acceptance tests for the GitHub board.
+
+**Chat Link or Prompt/Response:**
+No chat link included. I asked for meeting minutes for November 16 ("got rundown of current status of links seeker, recruiter and notifications and ai feature for web"), a contribution log in the same format as Fred's, the report sections "Features and Functionality Implemented", "Team Innovation and Original Features" and "Challenges and Resolutions" for the seeker part, and user stories with only one acceptance test each for the GitHub board, with how to link them.
+
+**AI-Suggested Content:**
+* Meeting Minutes/Nov_16_Minutes in the same format as our other minutes.
+* A contribution log with dates, time spent and commit links, based on my git history.
+* The three report sections as bullet points and a paragraph.
+* User stories for the seeker features, each with one acceptance test (precondition, steps, expected result), and how to link them on GitHub with sub-issues and add them to the project board.
+
+**Validation:**
+The AI marked the time spent as estimates and left out teammates' progress it didn't know about, so those parts (who was present, time spent on each task) had to be checked by me before using the drafts.
+
+**Decision:**
+**Accepted with modifications.**
+
+**Reflection:**
+I learned that documentation written with AI still has to be checked against what really happened, since the AI can only describe what it was told. It also helped me see how user stories, acceptance tests and code can be linked together on GitHub.
+
+**Responsible Person:**
+Iphigénie Prud'homme

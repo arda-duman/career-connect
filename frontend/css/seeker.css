@@ -1482,3 +1482,22 @@ a.cc-tab:focus { text-decoration: none; }
   border-radius: 999px;
 }
 .cc-saved-toggle.is-active .cc-saved-count { background: rgba(255, 255, 255, 0.25); }
+
+
+/* Interview details sent as a note by the employer */
+.interview-note {
+    margin: 12px 0 4px;
+    padding: 12px 14px;
+    background: var(--c-hover, #f4f5f9);
+    border-left: 3px solid var(--c-blue);
+    border-radius: 6px;
+}
+.interview-note-label {
+    margin: 0 0 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--c-muted, #6b7280);
+}
+.interview-note-text { margin: 0; font-weight: 500; white-space: pre-line; }

@@ -160,10 +160,16 @@ test("a reminder that was already sent is not counted again", async () => {
 
 // ---------- CONNECTED IN server.js ----------
 
-test("server.js calls the triggers", () => {
-  const server = fs.readFileSync(path.join(__dirname, "..", "server.js"), "utf8");
+test("server.js and job_postings.js call the triggers", () => {
+  const read = (file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+  const server = read("server.js");
   assert.match(server, /require\("\.\/notification_triggers"\)/);
   assert.match(server, /await onNewApplication\(job, application, user\)/);
-  assert.match(server, /await onStatusChange\(application, previousStatus, note\)/);
   assert.match(server, /startReminderSchedule\(\)/);
+
+  // Recruiters change statuses from the applicants page (PATCH /job-postings/:id/applications/:applicationId)
+  const postings = read("job_postings.js");
+  assert.match(postings, /require\("\.\/notification_triggers"\)/);
+  assert.match(postings, /const previousStatus = application\.status;/);
+  assert.match(postings, /onStatusChange\(application, previousStatus, note\)/);
 });

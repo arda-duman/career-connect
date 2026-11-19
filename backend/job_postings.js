@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const JobPosting = require("./models/job_posting");
 const Counter = require("./models/Counter");
 const Application = require("./models/Application");
+const { onStatusChange } = require("./notification_triggers");
 
 const router = express.Router();
 
@@ -369,10 +370,15 @@ router.patch("/:id/applications/:applicationId", async (req, res) => {
       return res.json({ message: "The status is already " + status + ".", application });
     }
 
+    const previousStatus = application.status;
     application.setStatus(status, note || undefined);
     await application.save();
 
     res.json({ message: "Status changed to " + status + ".", application });
+
+    // Tell the candidate (an "Interview" status sends an interview invitation).
+    // Sent after answering, so a slow notification never delays the recruiter's page.
+    onStatusChange(application, previousStatus, note);
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Could not update the status. Please try again." });
