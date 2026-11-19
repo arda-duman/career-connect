@@ -12,6 +12,8 @@
     <!-- style.css has the shared colour variables; seeker.css styles all the job seeker pages -->
     <link rel="stylesheet" href="../../css/style.css">
     <link rel="stylesheet" href="../../css/seeker.css">
+  <!-- notification bell -->
+  <link rel="stylesheet" href="../../css/notifications.css">
 </head>
 <body class="seeker-page">
 
@@ -118,39 +120,18 @@
 
 <!-- Shared code (user, helpers, applications list), then this page's own code -->
 <script src="/backend/seeker.js"></script>
+<script src="/frontend/js/analytics.js"></script>
 <script>
     // ---------- ACTIVITY (job-search numbers) ----------
     // Everything here is worked out from the same applications list as "My applications".
 
-    const DECIDED = ["Interview", "Offered", "Rejected"];       // the employer got back to you
-    const STATUS_ORDER = ["Submitted", "Under Review", "Interview", "Offered", "Rejected"];
-    const DAY = 24 * 60 * 60 * 1000;
-
-    // Monday 00:00 of the week a date is in
-    function startOfWeek(date) {
-        const d = new Date(date);
-        d.setHours(0, 0, 0, 0);
-        d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-        return d;
-    }
+    // The calculations (summary, weekly counts, status breakdown) are in /frontend/js/analytics.js,
+    // so the CI tests check the exact same code this page runs.
+    const DAY = Analytics.DAY;
+    const startOfWeek = Analytics.startOfWeek;
 
     function shortDate(date) {
         return date.toLocaleDateString("en-CA", { month: "short", day: "numeric" });
-    }
-
-    function appliedOn(app) {
-        return new Date(app.createdAt || app.submittedAt);
-    }
-
-    // When the employer first got back to you (interview, offer or rejection), or null
-    function firstResponse(app) {
-        const change = (app.statusHistory || []).find(c => DECIDED.includes(c.status));
-        return change ? new Date(change.changedAt) : null;
-    }
-
-    function reachedInterview(app) {
-        return app.status === "Interview" || app.status === "Offered" ||
-            (app.statusHistory || []).some(c => c.status === "Interview");
     }
 
     function kpiTile(label, value, sub) {
@@ -165,52 +146,27 @@
         const row = document.getElementById("kpi-row");
         row.innerHTML = "";
 
-        const thisWeekStart = startOfWeek(new Date());
-        const lastWeekStart = new Date(thisWeekStart.getTime() - 7 * DAY);
-        const thisWeek = apps.filter(a => appliedOn(a) >= thisWeekStart).length;
-        const lastWeek = apps.filter(a => appliedOn(a) >= lastWeekStart && appliedOn(a) < thisWeekStart).length;
+        const stats = Analytics.summary(apps, new Date());
+        // Same rule as My applications: drafts for jobs already submitted don't count
+        const appliedIds = apps.map(a => a.job && a.job.postingId).filter(Boolean);
+        const drafts = Analytics.unfinishedDrafts(loadDrafts(), appliedIds).length;
 
-        const heardBack = apps.filter(a => DECIDED.includes(a.status) || (a.statusHistory || []).some(c => DECIDED.includes(c.status)));
-        const rate = apps.length ? Math.round((heardBack.length / apps.length) * 100) : 0;
-        const waits = heardBack
-            .map(a => { const r = firstResponse(a); return r ? (r - appliedOn(a)) / DAY : null; })
-            .filter(days => days != null && days >= 0);
-        const avgWait = waits.length ? Math.round(waits.reduce((s, d) => s + d, 0) / waits.length) : null;
+        const weekSub = stats.weekChange === 0 ? "Same as last week"
+            : (stats.weekChange > 0 ? "+" : "−") + Math.abs(stats.weekChange) + " vs last week";
 
-        const interviews = apps.filter(reachedInterview).length;
-        const offers = apps.filter(a => a.status === "Offered").length;
-        const drafts = Object.keys(loadDrafts()).length;
-
-        const diff = thisWeek - lastWeek;
-        const weekSub = diff === 0 ? "Same as last week"
-            : (diff > 0 ? "+" : "−") + Math.abs(diff) + " vs last week";
-
-        row.appendChild(kpiTile("Applications sent", apps.length,
+        row.appendChild(kpiTile("Applications sent", stats.total,
             drafts ? drafts + " unfinished" : "All time"));
-        row.appendChild(kpiTile("This week", thisWeek, weekSub));
-        row.appendChild(kpiTile("Response rate", rate + "%",
-            heardBack.length + " of " + apps.length + " heard back" +
-            (avgWait != null ? " · avg " + avgWait + (avgWait === 1 ? " day" : " days") : "")));
-        row.appendChild(kpiTile("Interviews", interviews,
-            apps.length ? Math.round((interviews / apps.length) * 100) + "% of applications" : ""));
-        row.appendChild(kpiTile("Offers", offers, offers ? "Congratulations!" : "Keep going"));
-    }
-
-    // Applications per week for the last 12 weeks (oldest first)
-    function weeklyCounts(apps) {
-        const current = startOfWeek(new Date());
-        const weeks = [];
-        for (let i = 11; i >= 0; i--) {
-            const start = new Date(current.getTime() - i * 7 * DAY);
-            // Daylight saving can shift by an hour, so snap back to Monday 00:00
-            weeks.push({ start: startOfWeek(new Date(start.getTime() + 12 * 60 * 60 * 1000)), count: 0 });
-        }
-        apps.forEach(app => {
-            const week = startOfWeek(appliedOn(app)).getTime();
-            const slot = weeks.find(w => w.start.getTime() === week);
-            if (slot) slot.count++;
-        });
-        return weeks;
+        row.appendChild(kpiTile("This week", stats.thisWeek, weekSub));
+        row.appendChild(kpiTile("Response rate", stats.responseRate + "%",
+            stats.responded + " of " + stats.total + " heard back" +
+            (stats.avgResponseDays != null
+                ? " · avg " + stats.avgResponseDays + (stats.avgResponseDays === 1 ? " day" : " days")
+                : "")));
+        row.appendChild(kpiTile("Pending", stats.pending,
+            stats.pending === 1 ? "Waiting for a reply" : "Waiting for replies"));
+        row.appendChild(kpiTile("Interviews", stats.interviews,
+            stats.total ? stats.interviewRate + "% of applications" : ""));
+        row.appendChild(kpiTile("Offers", stats.offers, stats.offers ? "Congratulations!" : "Keep going"));
     }
 
     // Round the top of the axis up to a clean number with 3-4 gridlines
@@ -221,7 +177,7 @@
     }
 
     function renderWeekChart(apps) {
-        const weeks = weeklyCounts(apps);
+        const weeks = Analytics.weeklyCounts(apps, new Date(), 12);
         const chart = document.getElementById("week-chart");
         const tip = document.getElementById("chart-tip");
         chart.innerHTML = "";
@@ -318,25 +274,17 @@
         const list = document.getElementById("status-bars");
         list.innerHTML = "";
 
-        const counts = {};
-        apps.forEach(app => {
-            const status = app.status || "Submitted";
-            counts[status] = (counts[status] || 0) + 1;
-        });
-        const statuses = STATUS_ORDER.filter(s => counts[s])
-            .concat(Object.keys(counts).filter(s => !STATUS_ORDER.includes(s)));
-
-        statuses.forEach(status => {
-            const share = Math.round((counts[status] / apps.length) * 100);
+        Analytics.statusBreakdown(apps).forEach(({ status, count, percent }) => {
             const row = el("li", null, "status-row");
+            row.dataset.status = status;
             row.appendChild(el("span", status, "status-name"));
             const track = el("span", null, "status-track");
             const fill = el("span", null, "status-fill");
-            fill.style.width = share + "%";
+            fill.style.width = percent + "%";
             track.appendChild(fill);
             row.appendChild(track);
-            row.appendChild(el("span", counts[status] + " · " + share + "%", "status-count"));
-            row.title = status + ": " + counts[status] + " of " + apps.length + " applications";
+            row.appendChild(el("span", count + " · " + percent + "%", "status-count"));
+            row.title = status + ": " + count + " of " + apps.length + " applications";
             list.appendChild(row);
         });
     }
@@ -383,5 +331,7 @@
 
         loadActivity();
 </script>
+<!-- notification bell -->
+<script src="../../js/notification_bell.js"></script>
 </body>
 </html>

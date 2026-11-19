@@ -260,6 +260,29 @@
           transform: translate(-1px, -1px);
         }
 
+        /* Save job (heart) next to Apply now */
+        .btn-fav,
+        .btn-fav:focus {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          margin: 0;
+          padding: 11px 18px;
+          font: inherit;
+          font-size: 0.95rem;
+          font-weight: 600;
+          color: var(--c-ink);
+          background: transparent;
+          border: 1px solid #c9c8c1;
+          border-radius: 999px;
+          box-shadow: none;
+          cursor: pointer;
+          transition: border-color 0.15s, color 0.15s;
+        }
+        .btn-fav:hover { border-color: var(--c-ink); }
+        .btn-fav.is-saved { color: #c2334d; border-color: #e9b7c1; background: #fdf1f3; }
+        .btn-fav.is-saved svg { fill: currentColor; }
+
         .btn-apply[disabled] {
           color: var(--c-muted);
           background: var(--c-hover);
@@ -885,6 +908,8 @@
           .apply-actions .btn-primary { width: 100%; }
         }
     </style>
+  <!-- notification bell -->
+  <link rel="stylesheet" href="../../css/notifications.css">
 </head>
 <body class="seeker-page">
 
@@ -926,6 +951,10 @@
 
                 <div class="hero-actions">
                     <button type="button" class="btn-apply" id="apply-btn" aria-controls="apply-form">Apply now</button>
+                    <!-- Save this job to the seeker's favorites (favorites.js) -->
+                    <button type="button" class="btn-fav" id="fav-btn" aria-pressed="false" hidden>
+                        <span id="fav-label">Save job</span>
+                    </button>
                     <p class="apply-note" id="apply-note" hidden></p>
                 </div>
             </section>
@@ -1132,6 +1161,7 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="/frontend/js/favorites.js"></script>
 <script>
     // Backend: server.js runs on port 3000
     const API = "http://localhost:3000";
@@ -1222,7 +1252,8 @@
         workplace: '<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-5h6v5"/>',
         type: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
         pay: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
-        deadline: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'
+        deadline: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+        heart: '<path d="M12 20.5s-7.5-4.6-9.3-9.2C1.5 8 3.6 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.6 0 5.7 3.5 4.5 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/>'
     };
 
     function icon(name) {
@@ -1795,6 +1826,43 @@
     });
 
 
+    // ---------- FAVORITES (saved jobs) ----------
+    // The "Save job" button adds this posting to the seeker's saved jobs (favorites.js),
+    // the same list as the hearts on Current job postings and its "Saved" filter.
+
+    function browserStorage() {
+        try { return window.localStorage; } catch (err) { return null; }
+    }
+
+    function setupFavorite() {
+        const userId = user && (user.id || user._id);
+        const button = document.getElementById("fav-btn");
+        if (!userId || !job || !job.postingId) return;   // only for signed-in seekers
+
+        button.prepend(icon("heart"));
+        const show = saved => {
+            button.classList.toggle("is-saved", saved);
+            button.setAttribute("aria-pressed", saved ? "true" : "false");
+            document.getElementById("fav-label").textContent = saved ? "Saved" : "Save job";
+            button.title = saved ? "Click to remove from your saved jobs" : "Save this job for later";
+        };
+        show(Favorites.isFavorite(Favorites.load(browserStorage(), userId), job.postingId));
+
+        button.addEventListener("click", () => {
+            // Load again, in case it was changed on another page since
+            const result = Favorites.toggle(Favorites.load(browserStorage(), userId), job);
+            if (!Favorites.save(browserStorage(), userId, result.favorites)) {
+                showToast("Couldn't save this job in your browser.", true);
+                return;
+            }
+            show(result.saved);
+            showToast(result.saved ? "Saved. Find it with the Saved filter on Current job postings."
+                                   : "Removed from your saved jobs.");
+        });
+        button.hidden = false;
+    }
+
+
     // ---------- SAVE FOR LATER (unfinished applications) ----------
     // Drafts are kept in this browser, one list per user:
     //   localStorage "cc_drafts_<userId>" = { "<postingId>": { ...draft } }
@@ -2084,6 +2152,7 @@
         }
 
         renderJob();
+        setupFavorite();
 
         // Recruiters see the posting without the Apply button
         if (isRecruiter) {
@@ -2128,5 +2197,7 @@
 
     loadJob();
 </script>
+<!-- notification bell -->
+<script src="../../js/notification_bell.js"></script>
 </body>
 </html>

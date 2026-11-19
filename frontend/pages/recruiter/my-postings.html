@@ -1,334 +1,351 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My postings | Career Connect</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My postings | Career Connect</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
 
-    <!-- Same layout as the job seeker pages: style.css has the colour variables, seeker.css the layout -->
-    <link rel="stylesheet" href="/frontend/css/style.css">
-    <link rel="stylesheet" href="/frontend/css/seeker.css">
-
-    <style>
-        /* --- MY POSTINGS ---
-           Only what this page adds on top of seeker.css. */
-
-        /* Title row: "My postings" on the left, "Post a job" on the right */
-        .postings-head {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .postings-head h1 {
-            margin: 0;
-            font-family: var(--c-head);
-            font-size: 1.4rem;
-        }
-
-        .postings-head .cc-btn { text-decoration: none; }
-
-        /* All / Published / Drafts */
-        .status-filters {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 14px;
-        }
-
-        .status-filter {
-            margin: 0;
-            padding: 6px 14px;
-            font: inherit;
-            font-size: 0.88rem;
-            font-weight: 600;
-            color: var(--c-muted);
-            background: var(--c-card);
-            border: 1px solid #c9c8c1;
-            border-radius: 999px;
-            cursor: pointer;
-        }
-
-        .status-filter:hover { color: var(--c-ink); border-color: var(--c-ink); }
-
-        .status-filter[aria-pressed="true"] {
-            color: #fff;
-            background: var(--c-blue);
-            border-color: var(--c-blue);
-        }
-
-        .status-filter:focus-visible {
-            outline: 2px solid var(--c-blue);
-            outline-offset: 2px;
-        }
-
-        .filter-count { margin-left: 4px; font-weight: 700; }
-
-        /* Drafts get a yellow edge and badge, like unfinished applications */
-        .job-card[data-status="draft"],
-        .job-card[data-status="draft"]:hover { border-left-color: var(--c-sun); }
-
-        .cc-badge[data-status="Draft"] { color: #6b4b00; background: #fff1c2; }
-
-        .job-cta { text-decoration: none; }
-
-        /* Buttons at the bottom of a card: "View posting" (outlined) and "Edit" */
-        .posting-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .job-cta.is-secondary {
-            color: var(--c-blue);
-            background: transparent;
-            box-shadow: inset 0 0 0 1px var(--c-blue);
-        }
-
-        .job-cta.is-secondary:hover { color: #fff; background: var(--c-blue); }
-    </style>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/recruiter.css">
+  <!-- notification bell -->
+  <link rel="stylesheet" href="../../css/notifications.css">
 </head>
-<body class="seeker-page">
 
-    <!-- HEADER -->
-    <header class="cc-header">
-        <div class="cc-wrap cc-header-inner">
-            <a class="cc-logo" href="/frontend/pages/seeker/seekerhomepage.html">Career Connect</a>
-            <div class="cc-user">
-                <!-- Avatar + name link to the profile -->
-                <a class="cc-header-profile" href="/frontend/pages/auth/profile-management.html" title="View your profile">
-                    <span class="cc-mini-avatar" id="mini-avatar" aria-hidden="true">?</span>
-                    <span class="cc-user-name" id="user-name">Profile</span>
-                </a>
-                <a class="cc-logout" href="/frontend/pages/auth/login.html" id="logout">Log out</a>
-            </div>
-        </div>
-    </header>
+<body class="recruiter-page">
 
-    <div class="cc-wrap cc-layout">
+  <!-- header -->
+  <header class="app-header">
+    <nav class="app-nav">
+      <a href="../../../index.html" class="app-logo">Career Connect</a>
+      <div class="app-links">
+        <a href="my-postings.html" class="app-link" aria-current="page">My postings</a>
+        <a href="create-job-posting.html" class="btn-post">Post a job</a>
+        <a href="../auth/login.html" class="app-link app-link-muted" id="sign-out">Sign out</a>
+      </div>
+    </nav>
+  </header>
 
-        <!-- LEFT: profile card and the links to each section -->
-        <aside class="cc-side">
-            <div class="cc-card">
-                <div class="cc-banner"></div>
-                <div class="cc-profile">
-                    <a class="cc-profile-link" href="/frontend/pages/auth/profile-management.html">
-                        <div class="cc-avatar" id="avatar" aria-hidden="true">?</div>
-                        <h2 class="cc-welcome" id="welcome">Welcome!</h2>
-                        <p class="cc-role" id="headline">Job recruiter</p>
-                    </a>
-                    <a class="cc-profile-btn" href="/frontend/pages/auth/profile-management.html">View profile</a>
-                </div>
+  <main class="dash">
+    <p class="eyebrow" id="recruiter-name"></p>
+    <h1>My postings</h1>
 
-                <!-- Each section is its own page -->
-                <nav class="cc-tabs" aria-label="Sections">
-                    <a class="cc-tab" href="/frontend/pages/seeker/seekerhomepage.html">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                        <span class="tab-long">Current job postings</span><span class="tab-short">Jobs</span>
-                    </a>
-                    <a class="cc-tab" href="/frontend/pages/recruiter/my-postings.html" aria-current="page">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 12h6M9 16h4"/></svg>
-                        <span class="tab-long">My postings</span><span class="tab-short">Postings</span>
-                    </a>
-                </nav>
-            </div>
-        </aside>
+    <!-- summary/statistics (filled in from the backend) -->
+    <section class="stats">
+      <div class="stat">
+        <p class="stat-value" id="stat-published">–</p>
+        <p class="stat-label">Live postings</p>
+      </div>
+      <div class="stat">
+        <p class="stat-value" id="stat-applicants">–</p>
+        <p class="stat-label">Applicants</p>
+      </div>
+      <div class="stat">
+        <p class="stat-value" id="stat-drafts">–</p>
+        <p class="stat-label">Drafts</p>
+      </div>
+    </section>
 
-        <!-- RIGHT: the recruiter's postings -->
-        <main class="cc-main">
-            <div class="cc-main">
-
-                <section class="cc-card cc-search-card">
-                    <div class="postings-head">
-                        <h1>My postings</h1>
-                        <a class="cc-btn" href="/frontend/pages/create-job-posting.html">Post a job</a>
-                    </div>
-                    <p class="cc-sub" id="company-line">Postings you've published and drafts you're still working on.</p>
-
-                    <div class="status-filters" role="group" aria-label="Show postings">
-                        <button type="button" class="status-filter" data-filter="all" aria-pressed="true">All<span class="filter-count" id="count-all">0</span></button>
-                        <button type="button" class="status-filter" data-filter="published" aria-pressed="false">Published<span class="filter-count" id="count-published">0</span></button>
-                        <button type="button" class="status-filter" data-filter="draft" aria-pressed="false">Drafts<span class="filter-count" id="count-draft">0</span></button>
-                    </div>
-                </section>
-
-                <!-- Each posting is its own card -->
-                <section class="job-results">
-                    <div class="job-results-head">
-                        <h2 id="list-title">All postings</h2>
-                        <p id="status" class="cc-count" aria-live="polite"></p>
-                    </div>
-                    <ul id="postings-list" class="job-cards"></ul>
-                </section>
-            </div>
-        </main>
+    <!-- filter by status -->
+    <div class="filters">
+      <button type="button" class="filter" data-filter="all" aria-pressed="true">All <span class="count" id="count-all">0</span></button>
+      <button type="button" class="filter" data-filter="published" aria-pressed="false">Published <span class="count" id="count-published">0</span></button>
+      <button type="button" class="filter" data-filter="draft" aria-pressed="false">Drafts <span class="count" id="count-draft">0</span></button>
+      <button type="button" class="filter" data-filter="archived" aria-pressed="false">Archived <span class="count" id="count-archived">0</span></button>
     </div>
 
-    <footer class="cc-footer">
-        <p>&copy; 2026 Career Connect. All rights reserved.</p>
-    </footer>
+    <!-- result of archiving / restoring a posting -->
+    <p class="action-message" id="action-message" role="status"></p>
 
-<!-- Shared code (signed-in user, sidebar, helpers), then this page's own code -->
-<script src="/backend/seeker.js"></script>
+    <!-- loading, empty and error messages -->
+    <p class="postings-message" id="postings-message" role="status">Loading your postings...</p>
+
+    <!-- the recruiter's postings are added here by the script below -->
+    <ul class="postings" id="postings"></ul>
+  </main>
+
 <script>
-    const CREATE_PAGE = "/frontend/pages/create-job-posting.html";
 
-    const list = document.getElementById("postings-list");
-    const statusText = document.getElementById("status");
-    const filterButtons = document.querySelectorAll(".status-filter");
-    const LIST_TITLES = { all: "All postings", published: "Published", draft: "Drafts" };
+  //  Signed-in recruiter
 
-    let allPostings = [];
-    let currentFilter = "all";
+  // The login page saves the user in sessionStorage, or in localStorage
+  // when "Stay signed in" is ticked.
+  let user = null;
+  try {
+    user = JSON.parse(sessionStorage.getItem("currentUser") || localStorage.getItem("user"));
+  } catch {
+    sessionStorage.removeItem("currentUser");
+    localStorage.removeItem("user");
+  }
 
+  // Signed-out user go to login.
+  if (!user || !user.id) {
+    window.location.replace("../auth/login.html");
+  } else {
+    // Show the recruiter's name above "My postings"
+    document.getElementById("recruiter-name").textContent =
+      user.first_name + " " + user.last_name;
+  }
 
-    // ---------- WHO CAN SEE THIS PAGE ----------
-    // Signed-out users go to the login page. Job seekers go to the jobs page.
-    if (!user || !user.id) {
-        window.location.replace("/frontend/pages/auth/login.html");
-    } else if (!isRecruiter) {
-        window.location.replace("/frontend/pages/seeker/seekerhomepage.html");
-    } else if (user.company_name) {
-        document.getElementById("company-line").textContent =
-            "Postings for " + user.company_name + ": published and drafts you're still working on.";
+  // Signing out clears memory of user and we go back to login page
+  document.getElementById("sign-out").addEventListener("click", () => {
+    sessionStorage.removeItem("currentUser");
+    localStorage.removeItem("user");
+  });
+
+  // ----- Load the recruiter's postings from the backend -----
+  const API_URL = "http://localhost:3000/job-postings";
+
+  const list = document.getElementById("postings");
+  const message = document.getElementById("postings-message");
+  const filterButtons = document.querySelectorAll(".filter");
+
+  let allPostings = [];
+  let currentFilter = "all";
+
+  // Words shown on the card for the values stored in the database
+  const WORKPLACE_LABELS = { onsite: "On-site", hybrid: "Hybrid", remote: "Remote" };
+  const TYPE_LABELS = {
+    "full-time": "Full-time",
+    "part-time": "Part-time",
+    "contract": "Contract",
+    "internship": "Internship"
+  };
+
+  // The deadline is saved as a date only, so read it in UTC
+  // to stop it showing one day early in Toronto.
+  function formatDate(value, dateOnly) {
+    if (!value) return null;
+    const options = { month: "short", day: "numeric", year: "numeric" };
+    if (dateOnly) options.timeZone = "UTC";
+    return new Date(value).toLocaleDateString("en-US", options);
+  }
+
+  // One "Label / value" pair in the facts row of a card
+  function addFact(facts, label, value) {
+    const row = document.createElement("div");
+    const dt = document.createElement("dt");
+    const dd = document.createElement("dd");
+    dt.textContent = label;
+    dd.textContent = value;
+    row.append(dt, dd);
+    facts.appendChild(row);
+  }
+
+  // Badge text and colour, and the card's border colour, for each posting status
+  const STATUS_LOOK = {
+    draft:     { badge: "Draft",     badgeClass: "badge-draft",     cardClass: "posting posting-draft" },
+    published: { badge: "Published", badgeClass: "badge-published", cardClass: "posting" },
+    archived:  { badge: "Archived",  badgeClass: "badge-closed",    cardClass: "posting posting-closed" }
+  };
+
+  // "5" or "5 (2 new)": new means still "Applied", not looked at yet
+  function applicantsText(counts) {
+    const total = (counts && counts.total) || 0;
+    const fresh = (counts && counts.Applied) || 0;
+    return fresh ? total + " (" + fresh + " new)" : String(total);
+  }
+
+  // A link or button for the card's actions column
+  function addAction(actions, text, href) {
+    const action = document.createElement(href ? "a" : "button");
+    action.className = "action-btn";
+    action.textContent = text;
+    if (href) action.href = href;
+    else action.type = "button";
+    actions.appendChild(action);
+    return action;
+  }
+
+  // Builds the card for one posting.
+  // textContent is used everywhere so text typed into a posting can't add HTML to the page.
+  function createCard(posting) {
+    const isDraft = posting.status === "draft";
+    const look = STATUS_LOOK[posting.status] || STATUS_LOOK.published;
+
+    const item = document.createElement("li");
+    item.className = look.cardClass;
+
+    const body = document.createElement("div");
+    body.className = "posting-body";
+
+    // badge + posting ID
+    const top = document.createElement("div");
+    top.className = "posting-top";
+
+    const badge = document.createElement("span");
+    badge.className = "badge " + look.badgeClass;
+    badge.textContent = look.badge;
+
+    const postingId = document.createElement("span");
+    if (posting.postingId) {
+      postingId.className = "posting-id";
+      postingId.textContent = posting.postingId;
+    } else {
+      postingId.className = "posting-id posting-id-none";
+      postingId.textContent = "No ID until published";
+    }
+    top.append(badge, postingId);
+
+    // title (drafts may not have one yet)
+    const title = document.createElement("h2");
+    title.className = "posting-title";
+    title.textContent = posting.title || "Untitled draft";
+
+    // location | workplace | type
+    const meta = document.createElement("p");
+    meta.className = "posting-meta";
+    meta.textContent = [
+      posting.location,
+      WORKPLACE_LABELS[posting.workplace],
+      TYPE_LABELS[posting.employmentType]
+    ].filter(Boolean).join(" | ");
+
+    // facts row
+    const facts = document.createElement("dl");
+    facts.className = "posting-facts";
+    if (posting.company) addFact(facts, "Company", posting.company);
+    addFact(facts, "Deadline", formatDate(posting.deadline, true) || "No deadline");
+    if (isDraft) {
+      addFact(facts, "Last edited", formatDate(posting.updatedAt));
+    } else {
+      addFact(facts, "Applicants", applicantsText(posting.applicationCounts));
+      addFact(facts, "Posted", formatDate(posting.createdAt));
     }
 
+    body.append(top, title, meta, facts);
 
-    // ---------- ONE CARD PER POSTING ----------
-    //
-    //   Junior Web Developer                          [Published]
-    //   Northwind Labs
-    //   📍 Montreal   🏢 Hybrid   🕒 Full-time   💵 $55,000 - $65,000 / year
-    //   Build and maintain web pages for clients...
-    //   ─────────────────────────────────────────────────
-    //   ID A-000000001 · Posted Nov 2, 2026      [View posting] [Edit →]
-    function makePostingItem(posting) {
-        const isDraft = posting.status === "draft";
+    // actions
+    const actions = document.createElement("div");
+    actions.className = "posting-actions";
+    const editLink = "create-job-posting.html?id=" + encodeURIComponent(posting._id);
+    const applicantsLink = "applicants.html?posting=" + encodeURIComponent(posting._id);
 
-        // Not clickable as a whole: the button at the bottom says what happens
-        const card = el("li", null, "job-card no-overlay");
-        card.dataset.status = isDraft ? "draft" : "published";
-
-        // Top: title + company, status on the right
-        const top = el("div", null, "job-top");
-        const titleBox = el("div");
-        titleBox.appendChild(el("h3", posting.title || "Untitled draft", "job-title"));
-        if (posting.company) titleBox.appendChild(el("p", posting.company, "job-company"));
-        top.appendChild(titleBox);
-
-        const badge = el("span", isDraft ? "Draft" : "Published", "cc-badge");
-        badge.dataset.status = isDraft ? "Draft" : "Published";
-        top.appendChild(badge);
-        card.appendChild(top);
-
-        // Key facts with icons
-        const facts = el("ul", null, "job-facts");
-        if (posting.location) facts.appendChild(fact("location", posting.location));
-        if (posting.workplace) facts.appendChild(fact("workplace", prettyLabel(posting.workplace)));
-        if (posting.employmentType) facts.appendChild(fact("type", prettyLabel(posting.employmentType)));
-        const pay = formatSalary(posting.salary);
-        if (pay) facts.appendChild(fact("pay", pay, "is-pay"));
-        if (posting.deadline) {
-            // Saved as a date only, so read it in UTC (otherwise it shows a day early in Toronto)
-            const deadline = new Date(posting.deadline).toLocaleDateString("en-CA", { month: "short", day: "numeric", timeZone: "UTC" });
-            facts.appendChild(fact("deadline", "Apply by " + deadline, "is-deadline"));
-        }
-        if (facts.children.length) card.appendChild(facts);
-
-        if (posting.description) card.appendChild(el("p", posting.description, "job-desc"));
-
-        // Bottom: ID and date on the left, the next step on the right
-        const bottom = el("div", null, "job-bottom");
-        const info = isDraft
-            ? "No ID until published · Last edited " + formatDate(posting.updatedAt)
-            : "ID " + posting.postingId + " · Posted " + formatDate(posting.createdAt);
-        bottom.appendChild(el("span", info, "job-id"));
-
-        const actions = el("div", null, "posting-actions");
-
-        // Published postings: see it the way job seekers do
-        if (!isDraft) {
-            const view = el("a", "View posting", "job-cta is-secondary");
-            view.href = DETAIL_PAGE + "?id=" + encodeURIComponent(posting.postingId);
-            actions.appendChild(view);
-        }
-
-        // Edit / Finish draft open the posting in the create page's edit mode
-        const edit = el("a", isDraft ? "Finish draft" : "Edit", "job-cta");
-        edit.href = CREATE_PAGE + "?id=" + encodeURIComponent(posting._id);
-        edit.appendChild(icon("arrow", 14));
-        actions.appendChild(edit);
-
-        bottom.appendChild(actions);
-        card.appendChild(bottom);
-
-        return card;
+    if (posting.status === "draft") {
+      // Finish draft opens the posting in the create page's edit mode
+      addAction(actions, "Finish draft", editLink);
+    } else if (posting.status === "published") {
+      addAction(actions, "View applicants", applicantsLink);
+      addAction(actions, "Edit", editLink);
+      const archive = addAction(actions, "Archive");
+      archive.classList.add("action-btn-danger");
+      archive.addEventListener("click", () => setArchived(posting, true, archive));
+    } else {
+      // Archived: applications can still be reviewed, and the posting can be restored
+      addAction(actions, "View applicants", applicantsLink);
+      const restore = addAction(actions, "Restore");
+      restore.addEventListener("click", () => setArchived(posting, false, restore));
     }
 
+    item.append(body, actions);
+    return item;
+  }
 
-    // ---------- FILTERS AND COUNTS ----------
+  // Archive (hide from job seekers) or restore a posting
+  const actionMessage = document.getElementById("action-message");
 
-    function updateCounts() {
-        const published = allPostings.filter(p => p.status === "published").length;
-        const drafts = allPostings.filter(p => p.status === "draft").length;
-        document.getElementById("count-all").textContent = allPostings.length;
-        document.getElementById("count-published").textContent = published;
-        document.getElementById("count-draft").textContent = drafts;
+  async function setArchived(posting, archived, button) {
+    button.disabled = true;
+    actionMessage.textContent = "";
+
+    try {
+      const response = await fetch(API_URL + "/" + encodeURIComponent(posting._id) + "/archive", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: user.id, archived: archived })
+      });
+      const result = await response.json();
+
+      if (!response.ok) {
+        actionMessage.textContent = result.message || "Something went wrong. Please try again.";
+        button.disabled = false;
+        return;
+      }
+
+      posting.status = result.posting.status;
+      actionMessage.textContent = result.message + " " + (posting.title || "") +
+        (archived ? " is hidden from job seekers." : " is visible to job seekers again.");
+      updateCounts();
+      render();
+    } catch (error) {
+      actionMessage.textContent = "Could not reach the server. Check that the backend is running.";
+      button.disabled = false;
     }
+  }
 
-    function showPostings() {
-        const shown = currentFilter === "all"
-            ? allPostings
-            : allPostings.filter(p => p.status === currentFilter);
+  // Shows the postings that match the selected filter
+  function render() {
+    const shown = currentFilter === "all"
+      ? allPostings
+      : allPostings.filter((posting) => posting.status === currentFilter);
 
-        document.getElementById("list-title").textContent = LIST_TITLES[currentFilter];
-        statusText.textContent = shown.length + (shown.length === 1 ? " posting" : " postings");
+    list.replaceChildren(...shown.map(createCard));
 
-        list.innerHTML = "";
-        if (allPostings.length === 0) {
-            emptyMessage(list, "You haven't created any postings yet. Use \"Post a job\" to make your first one.");
-        } else if (shown.length === 0) {
-            emptyMessage(list, "No postings match this filter.");
-        } else {
-            shown.forEach(posting => list.appendChild(makePostingItem(posting)));
-        }
+    if (allPostings.length === 0) {
+      message.textContent = "You haven't created any postings yet. Use \"Post a job\" to make your first one.";
+      message.hidden = false;
+    } else if (shown.length === 0) {
+      message.textContent = "No postings match this filter.";
+      message.hidden = false;
+    } else {
+      message.hidden = true;
     }
+  }
 
-    filterButtons.forEach(button => {
-        button.addEventListener("click", () => {
-            currentFilter = button.dataset.filter;
-            filterButtons.forEach(other => other.setAttribute("aria-pressed", String(other === button)));
-            showPostings();
-        });
+  // Updates the numbers at the top and on the filter buttons
+  function updateCounts() {
+    const count = (status) => allPostings.filter((posting) => posting.status === status).length;
+    const applicants = allPostings.reduce(
+      (sum, posting) => sum + ((posting.applicationCounts && posting.applicationCounts.total) || 0), 0);
+
+    document.getElementById("stat-published").textContent = count("published");
+    document.getElementById("stat-applicants").textContent = applicants;
+    document.getElementById("stat-drafts").textContent = count("draft");
+    document.getElementById("count-all").textContent = allPostings.length;
+    document.getElementById("count-published").textContent = count("published");
+    document.getElementById("count-draft").textContent = count("draft");
+    document.getElementById("count-archived").textContent = count("archived");
+  }
+
+  // Filter buttons
+  filterButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      currentFilter = button.dataset.filter;
+      filterButtons.forEach((other) => {
+        other.setAttribute("aria-pressed", String(other === button));
+      });
+      render();
     });
+  });
 
+  async function loadPostings() {
+    try {
+      const response = await fetch(API_URL + "/recruiter/" + encodeURIComponent(user.id));
+      const result = await response.json();
 
-    // ---------- LOAD FROM THE BACKEND ----------
-    // GET /job-postings/recruiter/<userId>: drafts and published, newest edits first
+      if (!response.ok) {
+        message.textContent = result.message || "Could not load your postings.";
+        return;
+      }
 
-    async function loadPostings() {
-        statusText.textContent = "Loading...";
-        try {
-            const res = await fetch(API_URL + "/recruiter/" + encodeURIComponent(user.id));
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.message);
-            allPostings = data.postings || [];
-            updateCounts();
-            showPostings();
-        } catch (err) {
-            statusText.textContent = "";
-            emptyMessage(list, "Couldn't load your postings. Is the server running?");
-            console.error(err);
-        }
+      allPostings = result.postings || [];
+      updateCounts();
+      render();
+    } catch (error) {
+      message.textContent = "Could not reach the server. Check that the backend is running.";
     }
+  }
 
-    if (isRecruiter) loadPostings();
+  // Only load when someone is signed in
+  if (user && user.id) {
+    loadPostings();
+  }
 </script>
+
+<!-- notification bell -->
+<script src="../../js/notification_bell.js"></script>
 </body>
 </html>

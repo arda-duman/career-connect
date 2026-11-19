@@ -799,7 +799,7 @@ body.seeker-page {
 /* Headline numbers */
 .kpi-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(3, 1fr);   /* 6 tiles = 2 even rows */
   gap: 12px;
   margin-bottom: 14px;
 }
@@ -1314,3 +1314,190 @@ a.cc-tab,
 a.cc-tab:hover,
 a.cc-tab:focus { text-decoration: none; }
 
+
+/* "2 jobs you applied to are hidden (see My applications)" under the results */
+.cc-count a {
+  font-weight: 600;
+  color: var(--c-blue);
+}
+
+/* ---------- UNDO AN APPLICATION (My applications) ---------- */
+.app-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* Quiet button, turns red on hover so it doesn't look like the main action */
+.app-undo,
+.app-undo:hover,
+.app-undo:focus {
+  margin: 0;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--c-muted);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.app-undo:hover { color: var(--c-error); background: #fdecea; }
+.app-undo:focus-visible { border-color: var(--c-error); }
+.app-undo[disabled] { opacity: 0.6; cursor: default; }
+
+/* Green message after an undo */
+.undo-notice {
+  margin: 0 0 12px;
+  padding: 12px 16px;
+  font-size: 0.92rem;
+  background: #eef8f1;
+  border: 1px solid #bfe3cb;
+  border-left: 4px solid #2e9a52;
+  border-radius: 8px;
+}
+
+.undo-notice a { font-weight: 600; color: var(--c-blue); }
+
+
+/* ---------- Interviews (My applications) ---------- */
+.interview-tag {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--c-muted, #6b7280);
+    border: 1px dashed currentColor;
+    border-radius: 999px;
+    padding: 2px 10px;
+}
+
+.interview-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 24px;
+    margin: 12px 0 4px;
+}
+.interview-details dt {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--c-muted, #6b7280);
+}
+.interview-details dd { margin: 2px 0 0; font-weight: 500; }
+.interview-details dd.is-placeholder { color: var(--c-muted, #6b7280); font-style: italic; font-weight: 400; }
+
+.interview-jump {
+    font-size: 0.9rem;
+    color: var(--c-blue);
+    text-decoration: none;
+}
+.interview-jump:hover { text-decoration: underline; }
+
+.interview-empty {
+    list-style: none;
+    border: 1px dashed #cfd6e4;
+    border-radius: 10px;
+    padding: 18px 20px;
+    color: var(--c-muted, #6b7280);
+}
+.interview-empty strong { color: inherit; display: block; margin-bottom: 4px; }
+.interview-empty p { margin: 0; }
+
+/* Jumping to an application from an interview card */
+.app-card:target { box-shadow: 0 0 0 2px var(--c-blue); }
+
+@media (max-width: 600px) {
+    .interview-details { grid-template-columns: 1fr; }
+}
+
+
+/* ---------- Favorites (saved jobs) ---------- */
+
+/* Heart + "View details" at the bottom of a posting card */
+.job-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Sits above the link that makes the whole card clickable */
+.fav-btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  color: var(--c-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  box-shadow: none;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+.fav-btn:hover { color: #c2334d; background: #fdf1f3; }
+.fav-btn:focus-visible { outline: 2px solid var(--c-blue); outline-offset: 2px; }
+.fav-btn.is-saved { color: #c2334d; }
+.fav-btn.is-saved svg { fill: currentColor; }
+
+/* "Saved (2)" filter, same shape as the other pills */
+.cc-saved-toggle,
+.cc-saved-toggle:focus {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--c-muted);
+  background: var(--c-card);
+  border: 1px solid #c9c8c1;
+  border-radius: 999px;
+  box-shadow: none;
+  cursor: pointer;
+}
+.cc-saved-toggle[hidden] { display: none; }
+.cc-saved-toggle:hover { border-color: var(--c-ink); color: var(--c-ink); }
+.cc-saved-toggle.is-active { color: #fff; background: var(--c-blue); border-color: var(--c-blue); }
+.cc-saved-count {
+  min-width: 20px;
+  padding: 0 6px;
+  font-size: 0.78rem;
+  line-height: 18px;
+  text-align: center;
+  color: inherit;
+  background: rgba(0, 0, 0, 0.07);
+  border-radius: 999px;
+}
+.cc-saved-toggle.is-active .cc-saved-count { background: rgba(255, 255, 255, 0.25); }
+
+
+/* Interview details sent as a note by the employer */
+.interview-note {
+    margin: 12px 0 4px;
+    padding: 12px 14px;
+    background: var(--c-hover, #f4f5f9);
+    border-left: 3px solid var(--c-blue);
+    border-radius: 6px;
+}
+.interview-note-label {
+    margin: 0 0 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--c-muted, #6b7280);
+}
+.interview-note-text { margin: 0; font-weight: 500; white-space: pre-line; }

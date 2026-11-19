@@ -1,7 +1,8 @@
 const mongoose = require('mongoose');
 
+// Drafts can be unfinished. Published and archived postings need every required field.
 function requiredToPublish(){
-    return this.status === "published";
+    return this.status !== "draft";
 }
 
 const screeningQuestionSchema = new mongoose.Schema(
@@ -30,7 +31,9 @@ postingNumber : { type: Number, unique: true, sparse: true},
 
 postingId: { type: String, unique: true, sparse: true},
 
-status: { type: String, enum: ["draft", "published"], default: "draft"},
+// archived: hidden from job seekers (no new applications), but kept with its
+// applications so the recruiter can still review them or restore the posting
+status: { type: String, enum: ["draft", "published", "archived"], default: "draft"},
 
 title: { type : String, trim: true, maxlength: 150, required: [requiredToPublish, "Job title is required."] },
 

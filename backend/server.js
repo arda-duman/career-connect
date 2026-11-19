@@ -1,8 +1,7 @@
-
 const path = require("path");
 
-
 const User = require("./models/User");
+const { hashPassword, verifyPassword, isHashed } = require("./passwords");
 const jobPostingRoutes = require("./job_postings");
 
 require("dotenv").config({
@@ -27,6 +26,9 @@ app.use(express.json());
 
 // Register job posting routes
 app.use("/job-postings", jobPostingRoutes);
+
+// Register notification routes (the bell on every signed-in page)
+app.use("/notifications", require("./notificationRoutes"));
 
 // Test route
 app.get("/", (req, res) => {
@@ -71,11 +73,12 @@ app.post("/register", async (req, res) => {
             });
         }
 
+        // Save a hash of the password, never the password itself
         await User.create({
             first_name,
             last_name,
             email: normalizedEmail,
-            password,
+            password: await hashPassword(password),
             role,
             company_name: role === "recruiter" ? company_name.trim() : undefined
         });
@@ -108,10 +111,19 @@ app.post("/login", async (req, res) => {
             email: email.trim().toLowerCase()
         });
 
-        if (!user || user.password !== password) {
+        if (!user || !(await verifyPassword(password, user.password))) {
             return res.status(401).json({
                 message: "Incorrect email or password."
             });
+        }
+
+        // Accounts made before hashing still have a plain-text password:
+        // replace it with a hash now that we know it's correct
+        if (!isHashed(user.password)) {
+            await User.updateOne(
+                { _id: user._id },
+                { password: await hashPassword(password) }
+            );
         }
 
         return res.json({
@@ -137,7 +149,7 @@ app.use("/job-postings", require("./job_postings"));
 // ===== Job applications (Feature 3) =====
 const Application = require("./models/Application");
 const JobPosting = require("./models/job_posting");
-
+const { onNewApplication, onStatusChange, startReminderSchedule } = require("./notification_triggers");
 const isObjectId = (v) => typeof v === "string" && /^[a-f0-9]{24}$/i.test(v);
 
 // Applications stay open through the whole deadline day.
@@ -201,6 +213,9 @@ app.post("/applications", async (req, res) => {
       coverLetter: letter,
       answers: savedAnswers,
     });
+    
+    // Tell the recruiter (never blocks the application)
+    await onNewApplication(job, application, user);
 
     res.status(201).json({
       message: "Your application was submitted.",
@@ -238,15 +253,18 @@ app.get("/applications/user/:userId", async (req, res) => {
   }
 });
 
-// Change an application's status (the recruiter dashboard will use this).
-// Body: { status, note }
-app.patch("/applications/:id/status", async (req, res) => {
+// Undo (withdraw) an application, so the job shows up again in Current job postings
+// and the seeker can apply to it again. The application is deleted, because a user
+// can only have one application per job (unique index on job + applicant).
+// Only allowed while the employer hasn't replied yet; after that, their decision stays.
+// Body: { userId }
+const UNDO_ALLOWED = ["Applied", "Under Review"];
+
+app.delete("/applications/:id", async (req, res) => {
   try {
-    const { status, note } = req.body;
-    if (!Application.STATUSES.includes(status)) {
-      return res.status(400).json({
-        message: `Status must be one of: ${Application.STATUSES.join(", ")}.`,
-      });
+    const { userId } = req.body || {};
+    if (!isObjectId(userId)) {
+      return res.status(401).json({ message: "Please sign in to undo an application." });
     }
 
     const application = isObjectId(req.params.id)
@@ -256,16 +274,30 @@ app.patch("/applications/:id/status", async (req, res) => {
       return res.status(404).json({ message: "Application not found." });
     }
 
-    if (application.status !== status) {
-      application.setStatus(status, note);
-      await application.save();
+    if (String(application.applicant) !== userId) {
+      return res.status(403).json({ message: "You can only undo your own applications." });
     }
-    res.json({ message: "Status updated.", application });
+
+    if (!UNDO_ALLOWED.includes(application.status)) {
+      return res.status(409).json({
+        message: `This application can't be undone because the employer already replied (${application.status}).`,
+      });
+    }
+
+    await Application.deleteOne({ _id: application._id });
+    res.json({
+      message: `Application ${application.applicationId} was undone.`,
+      applicationId: application.applicationId,
+    });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "Could not update the status." });
+    res.status(500).json({ message: "Could not undo the application." });
   }
 });
+
+// Changing an application's status is done by the recruiter dashboard with
+// PATCH /job-postings/:id/applications/:applicationId (in job_postings.js),
+// which also checks that the recruiter owns the posting.
 
 // Get a user's profile (without the password or the resume file itself)
 app.get("/profile/:id", async (req, res) => {
@@ -340,6 +372,9 @@ async function startServer() {
         app.listen(PORT, () => {
             console.log(`Server running on http://localhost:${PORT}`);
         });
+        
+        // Deadline reminders: check now, then every 6 hours
+        startReminderSchedule();
     } catch (error) {
         console.error("Startup failed:", error.message);
         process.exit(1);

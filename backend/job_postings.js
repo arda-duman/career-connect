@@ -2,6 +2,8 @@ const express = require("express");
 const mongoose = require("mongoose");
 const JobPosting = require("./models/job_posting");
 const Counter = require("./models/Counter");
+const Application = require("./models/Application");
+const { onStatusChange } = require("./notification_triggers");
 
 const router = express.Router();
 
@@ -209,7 +211,8 @@ router.get("/", async (req, res) => {
 
 
 // GET /job-postings/recruiter/<userId>
-// Lists every posting made by a recruiter. It includes drafts and published postings, sorted by last updated.
+// Lists every posting made by a recruiter (drafts, published and archived), sorted by last updated.
+// Each posting also gets applicationCounts, e.g. { total: 5, Applied: 2, Interview: 1, ... }.
 // The userId is the MongoDB ObjectId of the recruiter, not the postingId.
 router.get("/recruiter/:userId", async (req, res) => {
   try {
@@ -218,7 +221,26 @@ router.get("/recruiter/:userId", async (req, res) => {
     const postings = await JobPosting.find({ createdBy: userId })
       .sort({ updatedAt: -1 });
 
-    res.json({ postings });
+    // Count the applications of all these postings in one query, grouped by posting and status
+    const groups = await Application.aggregate([
+      { $match: { job: { $in: postings.map((posting) => posting._id) } } },
+      { $group: { _id: { job: "$job", status: "$status" }, count: { $sum: 1 } } },
+    ]);
+
+    const counts = {};
+    for (const group of groups) {
+      const job = String(group._id.job);
+      counts[job] = counts[job] || { total: 0 };
+      counts[job][group._id.status] = group.count;
+      counts[job].total += group.count;
+    }
+
+    res.json({
+      postings: postings.map((posting) => ({
+        ...posting.toObject(),
+        applicationCounts: counts[String(posting._id)] || { total: 0 },
+      })),
+    });
   } catch (error) {
     if (error.name === "CastError") {
       return res.status(400).json({ message: "That user ID is not valid." });
@@ -252,6 +274,151 @@ router.get("/manage/:id", async (req, res) => {
     res.status(500).json({ message: "Could not load the posting. Please try again." });
   }
 });
+
+
+// ===== RECRUITER DASHBOARD: applications and archiving =====
+
+// Loads a posting and checks that the signed-in recruiter created it.
+// Sends the error itself and returns null when something is wrong.
+async function findOwnPosting(req, res, userId) {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    res.status(400).json({ message: "That posting ID is not valid." });
+    return null;
+  }
+  const posting = await JobPosting.findById(req.params.id);
+  if (!posting) {
+    res.status(404).json({ message: "That posting no longer exists." });
+    return null;
+  }
+  if (!isOwner(posting, userId)) {
+    res.status(403).json({ message: "You can only manage your own postings." });
+    return null;
+  }
+  return posting;
+}
+
+// The applicant details a recruiter needs to review an application
+// (never the password or the resume file itself)
+const APPLICANT_FIELDS =
+  "first_name last_name email phone location headline bio skills education experience portfolio resume.file_name";
+
+// GET /job-postings/<id>/applications?userId=<recruiter id>
+// Lists the applications received for one posting, newest first, with each
+// applicant's profile. Only the recruiter who created the posting can see them.
+router.get("/:id/applications", async (req, res) => {
+  try {
+    const posting = await findOwnPosting(req, res, req.query.userId);
+    if (!posting) return;
+
+    const applications = await Application.find({ job: posting._id })
+      .sort({ createdAt: -1 })
+      .populate("applicant", APPLICANT_FIELDS);
+
+    res.json({
+      posting: {
+        id: posting._id,
+        postingId: posting.postingId || null,
+        title: posting.title,
+        company: posting.company,
+        status: posting.status,
+      },
+      statuses: Application.STATUSES,
+      applications: applications.map((application) => {
+        const result = application.toObject();
+        const applicant = result.applicant || {};
+        // Say whether there is a resume to open, without sending the file
+        result.applicant = { ...applicant, hasResume: Boolean(applicant.resume && applicant.resume.file_name) };
+        delete result.applicant.resume;
+        return result;
+      }),
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Could not load the applications. Please try again." });
+  }
+});
+
+// PATCH /job-postings/<id>/applications/<applicationId>
+// Changes an application's status (Applied, Under Review, Interview, Offered, Rejected).
+// Body: { userId, status, note }. The note is optional and is shown to the applicant
+// in their status history (e.g. "Interview on Monday at 10am").
+// Only the recruiter who created the posting can do this.
+router.patch("/:id/applications/:applicationId", async (req, res) => {
+  try {
+    const { userId, status } = req.body || {};
+    const note = typeof req.body?.note === "string" ? req.body.note.trim() : "";
+
+    if (!Application.STATUSES.includes(status)) {
+      return res.status(400).json({
+        message: "Status must be one of: " + Application.STATUSES.join(", ") + ".",
+      });
+    }
+
+    const posting = await findOwnPosting(req, res, userId);
+    if (!posting) return;
+
+    const application = mongoose.isValidObjectId(req.params.applicationId)
+      ? await Application.findById(req.params.applicationId)
+      : null;
+
+    // The application must belong to this posting
+    if (!application || String(application.job) !== String(posting._id)) {
+      return res.status(404).json({ message: "Application not found." });
+    }
+
+    if (application.status === status && !note) {
+      return res.json({ message: "The status is already " + status + ".", application });
+    }
+
+    const previousStatus = application.status;
+    application.setStatus(status, note || undefined);
+    await application.save();
+
+    res.json({ message: "Status changed to " + status + ".", application });
+
+    // Tell the candidate (an "Interview" status sends an interview invitation).
+    // Sent after answering, so a slow notification never delays the recruiter's page.
+    onStatusChange(application, previousStatus, note);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Could not update the status. Please try again." });
+  }
+});
+
+// PATCH /job-postings/<id>/archive
+// Body: { userId, archived: true } archives a published posting: job seekers no longer
+// see it and can't apply, but its applications are kept.
+// Body: { userId, archived: false } restores it (published again, same posting ID).
+router.patch("/:id/archive", async (req, res) => {
+  try {
+    const { userId, archived } = req.body || {};
+    if (typeof archived !== "boolean") {
+      return res.status(400).json({ message: "Say whether to archive (true) or restore (false)." });
+    }
+
+    const posting = await findOwnPosting(req, res, userId);
+    if (!posting) return;
+
+    if (archived && posting.status !== "published") {
+      return res.status(409).json({ message: "Only published postings can be archived." });
+    }
+    if (!archived && posting.status !== "archived") {
+      return res.status(409).json({ message: "Only archived postings can be restored." });
+    }
+
+    posting.status = archived ? "archived" : "published";
+    await posting.save();
+
+    res.json({
+      message: archived ? "Posting archived." : "Posting restored.",
+      posting: { id: posting._id, postingId: posting.postingId, status: posting.status },
+    });
+  } catch (error) {
+    sendSaveError(res, error);
+  }
+});
+
+// ===== END OF RECRUITER DASHBOARD =====
 
 
 // GET /job-postings/A-000000001

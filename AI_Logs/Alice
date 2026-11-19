@@ -51,3 +51,37 @@ Claude ran npm audit fix on a copy of our project and confirmed 0 vulnerabilitie
 Decision: Accepted.
 Reflection: AI explained the warning in simple terms, so I understood the risk instead of just ignoring it.
 Responsible Person: Alice-Joair Saad
+
+**Log #6**
+User story #18 - View and manage notifications (Feature #3)
+Purpose of AI Use: Planning how to split Feature #3 between my teammate and me
+Chat Link or Prompt/Response: https://claude.ai/share/4373bef0-2c67-41cb-b856-b60bfa02c135
+AI-Suggested Content: Suggested a front-end/back-end split built on a shared contract (notification schema and endpoints). My teammate takes the API and triggers, and I take the notification bell UI. It also gave a task list for each person.
+Validation: Reviewed the split with my teammate and compared it to the feature requirements.
+Decision: Partially accepted. We kept the front-end/back-end split and wrote our own shared contract branch.
+Reflection: AI helped us divide the work clearly so we could work in parallel without blocking each other.
+Responsible Person: Alice-Joair Saad
+
+
+**Log #7**
+User story #17 - Notifications and Reminders (Feature #3, notification bell UI)
+Purpose of AI Use: Building the front-end notification bell and the backend routes it uses to load and mark notifications
+Chat Link or Prompt/Response: https://claude.ai/share/030c6fd2-622a-41c1-a3ea-d2c562a92ee6
+AI-Suggested Content: Discussed how to write a reusable notification bell (notification_bell.js + notifications.css) with an unread count, a dropdown list, 
+and a “Mark all as read” option.
+Suggested building the bell in three layers (HTML/CSS, JavaScript behaviour, then backend data) and gave a starter HTML/CSS/JS example. After reviewing our project, it recommended writing the bell once
+as a shared script and stylesheet that each page loads. It also pointed out issues in our project: two different nav styles, two pages with no nav bar. Helped generate 5 tests for the CI pipeline.
+Validation: Reviewed the code, ran node --test (the 5 notification tests pass), and tested the bell with a notification.
+Decision: Partially accepted. Kept the bell and the routes, renamed the script to notification_bell.js and changed the list limit to 9.
+Reflection: AI sped up the UI work and caught a few bugs. I still had to adapt it to our page structure and make sure it fit the shared notification contract of me and my teammate who worked on back-end of this feature.
+Responsible Person: Alice-Joair Saad
+
+**Log #8**
+User story #17 - View and manage notifications (Feature #3)
+Purpose of AI Use: Checking that my teammate’s notification triggers work with my notification bell and routes before merging
+Chat Link or Prompt/Response: https://claude.ai/share/bf6d54b1-eb8f-4a18-b0f0-1674c8e60db4
+AI-Suggested Content: Ran my teammate’s trigger tests together with my code. It found that server.js didn’t call the triggers yet and gave an updated version that calls them. It also found problems in my own files: the bell file was named notifications_bell.js, while the pages and tests load notification_bell.js. Some tests expected files in places they aren’t in (frontend/js/seeker.js, pages/seeker/myapplications.html). And a long recruiter note could stop a notification from being created.
+Validation: Ran node --test in the backend to check that my teammate’s trigger tests and my notification tests pass. 
+Decision: Partially accepted. I used the server.js changes and fixed the bell file name.
+Reflection: AI helped catch integration problems between our two parts before merging.
+Responsible Person: Alice-Joair Saad
