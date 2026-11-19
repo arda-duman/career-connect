@@ -594,3 +594,411 @@ Decision: accepted, will have to implement later
 
 
 Reflection: AI assistance was useful because it helped me think how to write scalable code that can change easily
+
+AI log for the tests in the CI pipeline. There are many improvements that AI has underligned such as auhtentication.
+
+Here is the code I wrote for testing some features of my career-connect web application. Analyze the code and tell me if there are improvements that I can make
+I went through your entire test file. Overall, this is a pretty solid testing foundation for your Career-Connect application. You're testing actual Express routes through HTTP requests, mocking database operations, and checking both successful and unsuccessful scenarios.
+
+There are, however, several improvements I'd recommend, particularly if you want this to resemble production-quality backend testing.
+
+I'll separate them by priority.
+
+1. Most important improvements
+1.1 Authentication and authorization
+High priority
+This is the biggest issue I noticed.
+
+Your tests currently authenticate users by passing userId through query parameters or request bodies.
+
+For example:
+
+const result = await send(
+  "PATCH",
+  "/" + posting._id + "/applications/" + application._id,
+  {
+    userId: OWNER,
+    status: "Interview",
+    note: "Interview on Monday at 10am"
+  }
+);
+
+And:
+
+GET /manage/:id?userId=OWNER
+
+The problem: A user could potentially modify the userId and impersonate another recruiter.
+
+If your actual application relies on this mechanism, it is a serious security vulnerability.
+
+A better approach is to use authentication middleware:
+
+app.use((req, res, next) => {
+  req.user = {
+    _id: OWNER,
+    role: "recruiter"
+  };
+
+  next();
+});
+
+Then your routes should use:
+
+const userId = req.user._id;
+
+Your tests should simulate authenticated users rather than sending user IDs in requests.
+
+You should also test:
+
+Unauthenticated users receive 401.
+
+Job seekers cannot access recruiter routes.
+
+Recruiters cannot modify another recruiter's postings.
+
+Recruiters cannot modify applications belonging to another posting.
+
+Your existing ownership tests are a good start. The authentication mechanism is what I'd improve.
+
+1.2 Improve your database mocks
+Medium-high priority
+Currently, your mocks are relatively simple:
+
+function mockPosting(t, posting) {
+  t.mock.method(JobPosting, "findById", async () => posting);
+
+  return t.mock.method(posting, "save", async function () {
+    return this;
+  });
+}
+
+This works, but it has limitations.
+
+For example, findById always returns the same posting, regardless of which ID is requested.
+
+That means a test could accidentally request the wrong posting ID and still pass.
+
+I'd improve it:
+
+function mockPosting(t, posting) {
+  t.mock.method(JobPosting, "findById", async (id) => {
+    return id.toString() === posting._id.toString()
+      ? posting
+      : null;
+  });
+
+  return t.mock.method(posting, "save", async function () {
+    return this;
+  });
+}
+
+This makes your tests more realistic and helps catch incorrect database queries.
+
+You should apply the same idea to mockApplication().
+
+1.3 Test error handling
+Medium-high priority
+I noticed that you test validation errors, authorization errors and missing application relationships.
+
+However, I don't see tests for unexpected database failures.
+
+For example:
+
+test("returns 500 when database saving fails", async (t) => {
+  const posting = makePosting();
+
+  t.mock.method(JobPosting, "findById", async () => posting);
+
+  t.mock.method(posting, "save", async () => {
+    throw new Error("Database unavailable");
+  });
+
+  const result = await send("PUT", "/" + posting._id, {
+    ...formFields(posting, { title: "Updated title" }),
+    createdBy: OWNER
+  });
+
+  assert.strictEqual(result.status, 500);
+});
+
+You should consider testing:
+
+Database connection failures.
+
+Failed .save() operations.
+
+Failed aggregation queries.
+
+Invalid MongoDB ObjectIds.
+
+Unexpected exceptions in route handlers.
+
+This is particularly important because your CI tests currently replace database operations with mocks.
+
+2. Improve your test coverage
+Your current tests cover four major areas:
+
+Feature
+
+Current coverage
+
+Edit postings
+
+Good
+
+Application management
+
+Good
+
+Candidate status updates
+
+Good
+
+Archive and restore
+
+Good
+
+Frontend pages
+
+Basic
+
+Here are additional scenarios I'd consider.
+
+2.1 Posting management
+Attempt to edit a nonexistent posting (404).
+
+Attempt to edit an archived posting.
+
+Attempt to publish a draft with missing required fields.
+
+Verify that editing a posting doesn't overwrite fields that should remain unchanged.
+
+Verify that recruiters cannot modify system-generated fields such as postingNumber and postingId.
+
+2.2 Applications
+Posting with multiple applicants.
+
+Applications with missing applicant profiles.
+
+Applications with no cover letter.
+
+Invalid posting ID.
+
+Invalid application ID.
+
+Verify that applications are returned in descending chronological order.
+
+Verify pagination if you intend to support large numbers of applications.
+
+One particularly important test:
+
+Can a recruiter access an application if the applicant's profile has been deleted?
+
+Your application retrieval should handle this gracefully.
+
+2.3 Status updates
+You already have good status validation tests.
+
+I'd add:
+
+Empty status.
+
+Missing status.
+
+Invalid note types.
+
+Extremely long notes.
+
+Verify that status history records the correct timestamp.
+
+Verify that status history preserves previous entries.
+
+Also, consider whether a recruiter should be allowed to move an application backwards, for example, from Interview to Applied.
+
+That's a business rule worth explicitly defining and testing.
+
+3. Improve your test architecture
+3.1 Use beforeEach instead of repeating setup
+You currently repeat similar setup code across many tests.
+
+For example:
+
+const posting = makePosting();
+mockPosting(t, posting);
+
+const application = makeApplication(posting);
+const save = mockApplication(t, application);
+
+You could introduce reusable setup functions:
+
+function setupPostingTest(t, changes = {}) {
+  const posting = makePosting(changes);
+  const save = mockPosting(t, posting);
+
+  return { posting, save };
+}
+
+Then:
+
+test("recruiter can archive posting", async (t) => {
+  const { posting, save } = setupPostingTest(t);
+
+  const result = await send(
+    "PATCH",
+    `/${posting._id}/archive`,
+    { userId: OWNER, archived: true }
+  );
+
+  assert.strictEqual(result.status, 200);
+  assert.strictEqual(save.mock.callCount(), 1);
+});
+
+This reduces repetition and makes individual tests easier to understand.
+
+Don't overdo abstraction, though. Tests should remain readable without jumping between too many helper functions.
+
+3.2 Replace fragile frontend tests
+This is another important improvement.
+
+For example:
+
+assert.ok(html.includes('method: "PATCH"'));
+
+This checks whether a particular string exists in your HTML.
+
+The problem is that your test doesn't actually verify that the frontend works.
+
+You could completely break the JavaScript functionality while keeping that string in the file.
+
+I'd recommend:
+
+Backend integration tests for API behavior.
+
+Frontend tests using a framework such as Playwright for browser interactions.
+
+Unit tests for individual frontend functions where appropriate.
+
+For example, Playwright could verify that:
+
+A recruiter opens My Postings.
+
+They click View Applicants.
+
+The applications appear.
+
+They change an applicant's status.
+
+The updated status appears on the page.
+
+This tests the actual user experience rather than the source code's text.
+
+4. Small code improvements
+A few smaller things I noticed.
+
+A. Use assert/strict
+
+Instead of:
+
+const assert = require("node:assert");
+
+Use:
+
+const assert = require("node:assert/strict");
+
+This gives you strict assertion behavior by default.
+
+B. Improve your server cleanup
+
+Currently:
+
+after(() => server.close());
+
+I'd use:
+
+after(async () => {
+  if (server) {
+    await new Promise((resolve, reject) => {
+      server.close((err) => {
+        if (err) reject(err);
+        else resolve();
+      });
+    });
+  }
+});
+
+This ensures the server has actually closed before the test process finishes.
+
+C. Improve your request helper
+
+Your current send() assumes every response contains valid JSON.
+
+Consider handling empty responses and malformed JSON so that your tests fail with clearer errors.
+
+D. Test the actual ordering of applications
+
+You mock .sort() but don't verify what sort parameters are passed.
+
+For example:
+
+assert.deepStrictEqual(
+  sort.mock.calls[0].arguments[0],
+  { createdAt: -1 }
+);
+
+This verifies that your route actually requests newest-first ordering.
+
+5. My recommended implementation order
+If I were working on Career-Connect, I'd prioritize improvements like this:
+
+Priority 1: Security
+
+Critical
+Replace client-provided user IDs with authenticated sessions/JWT middleware.
+
+Test unauthenticated access.
+
+Test role-based permissions.
+
+Priority 2: Backend reliability
+
+High
+Improve database mocks.
+
+Add database failure tests.
+
+Test invalid IDs and nonexistent resources.
+
+Priority 3: Frontend testing
+
+High
+Introduce Playwright.
+
+Test actual recruiter workflows.
+
+Replace HTML string assertions.
+
+Priority 4: Maintainability
+
+Medium
+Introduce reusable test setup functions.
+
+Improve server cleanup.
+
+Add sorting and pagination tests.
+
+6. One thing I particularly like about your implementation
+Your tests follow the Arrange, Act, Assert structure consistently.
+
+You also make a distinction between testing the actual route logic and mocking database interactions.
+
+That's a reasonable approach for fast CI tests.
+
+However, remember that mock-based tests do not prove that your application works correctly with MongoDB.
+
+I'd eventually introduce a separate integration-test suite using a temporary MongoDB instance (for example, mongodb-memory-server). That would allow you to test actual Mongoose queries, population, aggregation, validation and database relationships.
+
+My overall assessment: Your current test suite is well organized and covers the main recruiter workflows. I wouldn't rewrite it. I'd strengthen authentication, improve the mocks, and introduce real browser and database integration tests incrementally.
+
+One thing I'd like to examine next is your actual job_postings.js route implementation. Your test file tells me what you expect the application to do, but reviewing the routes would let me identify actual security vulnerabilities, inefficient queries and potential bugs rather than just improvements to the tests.
+
+Reflection: We must use some kind of middleware to assure that a user cannot guess the ID and gain access to their page.
