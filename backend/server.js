@@ -133,6 +133,7 @@ app.use("/job-postings", require("./job_postings"));
 
 // ===== Job applications (Feature 3) =====
 const Application = require("./models/Application");
+const { onStatusChange } = require("./notification_triggers");
 const JobPosting = require("./models/job_posting");
 const { onNewApplication, onStatusChange, startReminderSchedule } = require("./notification_triggers");
 const isObjectId = (v) => typeof v === "string" && /^[a-f0-9]{24}$/i.test(v);
