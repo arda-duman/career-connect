@@ -139,7 +139,9 @@
 
     function makeJobItem(job) {
         const card = el("li", null, "job-card");
-        const detailUrl = DETAIL_PAGE + "?id=" + encodeURIComponent(job.postingId || "");
+        // A saved, unfinished application for this job? Then the card goes straight back to the form
+        const draft = job.postingId ? myDrafts[job.postingId] : null;
+        const detailUrl = DETAIL_PAGE + "?id=" + encodeURIComponent(job.postingId || "") + (draft ? "&apply=1" : "");
 
         // Top: title + company, posted date on the right
         const top = el("div", null, "job-top");
@@ -155,8 +157,8 @@
         const posted = formatPosted(job.createdAt);
         if (posted) {
             const postedBox = el("span", null, "job-posted");
-            const days = (Date.now() - new Date(job.createdAt)) / 86400000;
-            if (days < 7) postedBox.appendChild(el("span", "New", "job-new"));
+            // "New" only for the last couple of days, so it still means something
+            if (Analytics.isNewPosting(job.createdAt)) postedBox.appendChild(el("span", "New", "job-new"));
             postedBox.appendChild(document.createTextNode(posted.replace("Posted ", "")));
             postedBox.title = formatDate(job.createdAt);
             top.appendChild(postedBox);
@@ -170,21 +172,22 @@
         if (job.employmentType) facts.appendChild(fact("type", prettyLabel(job.employmentType)));
         const pay = formatSalary(job.salary);
         if (pay) facts.appendChild(fact("pay", pay, "is-pay"));
-        if (job.deadline) {
-            const deadline = new Date(job.deadline).toLocaleDateString("en-CA", { month: "short", day: "numeric", timeZone: "UTC" });
-            facts.appendChild(fact("deadline", "Apply by " + deadline, "is-deadline"));
-        }
+        // "Apply by Dec 20", or "Closes in 3 days" / "Closes tomorrow" when it's close
+        const deadline = Analytics.deadlineInfo(job.deadline);
+        if (deadline) facts.appendChild(fact("deadline", deadline.text, "is-deadline" + (deadline.soon ? " is-soon" : "")));
         if (facts.children.length) card.appendChild(facts);
 
         // Short description (cut to 2 lines by CSS)
         if (job.description) card.appendChild(el("p", job.description, "job-desc"));
 
-        // Bottom: posting ID, then the heart (save) and "View details"
+        // Bottom: "Unfinished application" when there's a draft, then the heart (save)
+        // and "View details" (or "Continue"). Posting IDs aren't shown here: the
+        // "Have a posting ID?" box covers that.
         const bottom = el("div", null, "job-bottom");
-        bottom.appendChild(el("span", job.postingId ? "ID " + job.postingId : "", "job-id"));
+        if (draft) bottom.appendChild(el("span", "Unfinished application", "job-draft-tag"));
         const actions = el("div", null, "job-actions");
         if (userId && job.postingId) actions.appendChild(makeFavButton(job));
-        const cta = el("span", "View details", "job-cta");
+        const cta = el("span", draft ? "Continue" : "View details", "job-cta");
         cta.appendChild(icon("arrow", 14));
         cta.setAttribute("aria-hidden", "true");
         actions.appendChild(cta);
@@ -199,6 +202,8 @@
     // the "Saved" pill shows only those jobs.
 
     const userId = user && (user.id || user._id);
+    // Unfinished applications ("Save for later" on the job page), keyed by posting ID
+    const myDrafts = userId && !isRecruiter ? loadDrafts() : {};
     const savedToggle = document.getElementById("saved-only");
     let savedOnly = false;
 

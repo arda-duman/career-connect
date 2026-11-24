@@ -94,6 +94,8 @@
                         <h2>My applications</h2>
                         <p id="apps-status" class="cc-count" aria-live="polite"></p>
                     </div>
+                    <!-- Filter by status: All / Pending / Interview / Offered / Rejected -->
+                    <div class="app-filters" id="app-filters" role="group" aria-label="Filter applications by status" hidden></div>
                     <!-- "Application undone" message, with a link back to Current job postings -->
                     <div class="undo-notice" id="undo-notice" role="status" aria-live="polite" hidden></div>
                     <ul id="apps-list" class="job-cards"></ul>
@@ -238,8 +240,14 @@
         if (job && job.employmentType) facts.appendChild(fact("type", prettyLabel(job.employmentType)));
         if (facts.children.length) card.appendChild(facts);
 
-        // The full application, shown right away
-        card.appendChild(makeFullApplication(app));
+        // What was sent (answers, cover letter, resume), folded so the list stays easy to scan
+        const sent = el("details", null, "app-sent");
+        const sentLabel = el("summary", "Show what I sent");
+        sent.appendChild(sentLabel);
+        sent.appendChild(makeFullApplication(app));
+        sent.addEventListener("toggle", () => {
+            sentLabel.textContent = sent.open ? "Hide what I sent" : "Show what I sent";
+        });
 
         // Latest update, then the full history in a fold-out
         // Status changes oldest first, so the last one is the latest
@@ -270,6 +278,8 @@
                 card.appendChild(details);
             }
         }
+
+        card.appendChild(sent);
 
         // Bottom: application number, Undo (while the employer hasn't replied) and "View job"
         const bottom = el("div", null, "job-bottom");
@@ -362,6 +372,14 @@
         if (app._id) {
             const see = el("a", "See application", "interview-jump");
             see.href = "#app-" + app._id;
+            // A status filter could be hiding it: show everything first, then jump
+            see.addEventListener("click", () => {
+                if (statusFilter !== "all") {
+                    statusFilter = "all";
+                    renderAppFilters();
+                    renderAppList();
+                }
+            });
             actions.appendChild(see);
         }
         if (job.postingId) {
@@ -556,6 +574,52 @@
         return list.length;
     }
 
+    // ---------- FILTER BY STATUS ----------
+    // Chips above the list (analytics.js STATUS_FILTERS). Chips with no applications
+    // are left out, except "All".
+
+    let submittedApps = [];
+    let statusFilter = "all";
+
+    function renderAppFilters() {
+        const bar = document.getElementById("app-filters");
+        const counts = Analytics.statusFilterCounts(submittedApps);
+        bar.innerHTML = "";
+        // The chosen chip has nothing left (for example after an undo): back to All
+        if (statusFilter !== "all" && !counts[statusFilter]) statusFilter = "all";
+
+        Analytics.STATUS_FILTERS
+            .filter(f => f.key === "all" || counts[f.key])
+            .forEach(f => {
+                const chip = el("button", null, "app-filter");
+                chip.type = "button";
+                chip.dataset.filter = f.key;
+                chip.setAttribute("aria-pressed", f.key === statusFilter ? "true" : "false");
+                chip.appendChild(document.createTextNode(f.label + " "));
+                chip.appendChild(el("span", String(counts[f.key]), "app-filter-count"));
+                chip.addEventListener("click", () => {
+                    statusFilter = f.key;
+                    renderAppFilters();
+                    renderAppList();
+                });
+                bar.appendChild(chip);
+            });
+        // Only worth showing when there's more than one status to choose from
+        bar.hidden = bar.children.length <= 2;
+    }
+
+    function renderAppList() {
+        const appsList = document.getElementById("apps-list");
+        const appsStatus = document.getElementById("apps-status");
+        const shown = Analytics.filterByStatus(submittedApps, statusFilter);
+        appsList.innerHTML = "";
+        appsStatus.textContent = statusFilter === "all"
+            ? submittedApps.length + (submittedApps.length === 1 ? " application" : " applications")
+            : shown.length + " of " + submittedApps.length;
+        // Newest first (calculation in ../../js/analytics.js)
+        Analytics.sortNewestFirst(shown).forEach(app => appsList.appendChild(makeAppItem(app)));
+    }
+
     async function loadApplications() {
         const appsList = document.getElementById("apps-list");
         const appsStatus = document.getElementById("apps-status");
@@ -581,16 +645,15 @@
 
             renderInterviews(data.applications);
 
+            submittedApps = data.applications;
             if (!data.applications.length) {
                 appsStatus.textContent = "";
+                document.getElementById("app-filters").hidden = true;
                 emptyMessage(appsList, "You haven't submitted any applications yet.");
                 return;
             }
-            appsStatus.textContent = data.applications.length +
-                (data.applications.length === 1 ? " application" : " applications");
-
-            // Newest first (calculation in ../../js/analytics.js)
-            Analytics.sortNewestFirst(data.applications).forEach(app => appsList.appendChild(makeAppItem(app)));
+            renderAppFilters();
+            renderAppList();
         } catch (err) {
             appsStatus.textContent = "";
             emptyMessage(appsList, "Couldn't load your applications. Is the server running?");

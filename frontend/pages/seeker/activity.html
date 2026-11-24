@@ -151,8 +151,11 @@
         const appliedIds = apps.map(a => a.job && a.job.postingId).filter(Boolean);
         const drafts = Analytics.unfinishedDrafts(loadDrafts(), appliedIds).length;
 
+        // Compared with last week, without a discouraging minus sign:
+        // "+2 vs last week", "Same as last week", or "3 last week"
         const weekSub = stats.weekChange === 0 ? "Same as last week"
-            : (stats.weekChange > 0 ? "+" : "−") + Math.abs(stats.weekChange) + " vs last week";
+            : stats.weekChange > 0 ? "+" + stats.weekChange + " vs last week"
+            : stats.lastWeek + " last week";
 
         row.appendChild(kpiTile("Applications sent", stats.total,
             drafts ? drafts + " unfinished" : "All time"));

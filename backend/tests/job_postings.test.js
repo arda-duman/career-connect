@@ -141,3 +141,64 @@ test("signed-in pages work with both Stay signed in and a normal login", () => {
 
 // Dashboard pages (My applications, Activity, sidebar links, Save for later and broken links)
 // are tested in dashboard.test.js.
+
+
+
+// ---------- USABILITY: JOB CARDS AND THE APPLY FORM ----------
+
+const Analytics = require(path.join(REPO_ROOT, "frontend", "js", "analytics.js"));
+
+test("'New' is only shown for postings from the last 2 days", () => {
+  const now = new Date(2026, 10, 24, 12);
+  const daysAgo = days => new Date(now.getTime() - days * 86400000).toISOString();
+  assert.strictEqual(Analytics.isNewPosting(daysAgo(0.5), now), true);
+  assert.strictEqual(Analytics.isNewPosting(daysAgo(1.9), now), true);
+  assert.strictEqual(Analytics.isNewPosting(daysAgo(2), now), false);
+  assert.strictEqual(Analytics.isNewPosting(daysAgo(6), now), false);
+  assert.strictEqual(Analytics.isNewPosting(null, now), false);
+  assert.ok(readPage("seekerhomepage.html").includes("Analytics.isNewPosting(job.createdAt)"));
+});
+
+test("deadlines in the next 7 days say how soon they close", () => {
+  const now = new Date(2026, 10, 24, 13);   // Nov 24, 1 p.m.
+  const text = deadline => Analytics.deadlineInfo(deadline, now);
+  assert.deepStrictEqual(text("2026-11-24"), { text: "Closes today", soon: true });
+  assert.deepStrictEqual(text("2026-11-25"), { text: "Closes tomorrow", soon: true });
+  assert.deepStrictEqual(text("2026-12-01"), { text: "Closes in 7 days", soon: true });
+  assert.deepStrictEqual(text("2026-12-20T00:00:00Z"), { text: "Apply by Dec 20", soon: false });
+  assert.strictEqual(text("2026-11-23").closed, true);
+  assert.strictEqual(text(null), null);
+  assert.strictEqual(text("not a date"), null);
+  assert.ok(readPage("seekerhomepage.html").includes('"is-deadline" + (deadline.soon ? " is-soon" : "")'));
+});
+
+test("job cards don't show the posting ID (the 'Have a posting ID?' box covers it)", () => {
+  const page = readPage("seekerhomepage.html");
+  const card = page.slice(page.indexOf("function makeJobItem"), page.indexOf("// ---------- FAVORITES"));
+  assert.ok(!card.includes('"ID " + job.postingId'), "the posting ID shouldn't be on the card");
+  assert.ok(page.includes('id="id-form"'), "the posting ID search should still be there");
+});
+
+test("a job with an unfinished application says so and opens the filled-in form", () => {
+  const page = readPage("seekerhomepage.html");
+  assert.ok(page.includes('const myDrafts = userId && !isRecruiter ? loadDrafts() : {};'));
+  assert.ok(page.includes('(draft ? "&apply=1" : "")'), "the card should go straight back to the form");
+  assert.ok(page.includes('"Unfinished application"') && page.includes('draft ? "Continue" : "View details"'));
+});
+
+test("the apply form shows a complete profile as a short summary with Edit", () => {
+  const html = readPage("jobdetail.html");
+  assert.ok(html.includes('id="profile-summary"') && html.includes('id="profile-edit-btn"'), "missing the summary and its Edit button");
+  assert.ok(html.includes('<div id="profile-fields">'), "the profile fields should be grouped so they can be hidden");
+  assert.ok(html.includes("const showSummary = !editingProfile && profileComplete();"), "summary only when name and email are filled in");
+  assert.ok(html.includes("if (profileFields.contains(firstBad)) showProfileFields(false);"), "an error in a profile field should open the fields");
+  assert.ok(html.includes("if (Object.keys(draft.profileEdits || {}).length) showProfileFields(false);"), "a draft with profile changes should open the fields");
+});
+
+test("the apply form checks the resume setting that job postings actually save (documents.cv)", () => {
+  const html = readPage("jobdetail.html");
+  assert.ok(html.includes("return docs.cv || docs.resume || \"optional\";"));
+  assert.ok(html.includes("const resumeSetting = resumeRequirement();"));
+  assert.ok(require(path.join(__dirname, "..", "models", "job_posting.js")).schema.path("documents.cv"),
+    "job postings should still have documents.cv");
+});

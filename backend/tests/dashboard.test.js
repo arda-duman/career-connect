@@ -86,8 +86,8 @@ describe("US-1 View my application history", () => {
   test("AC-1.2 applications are sorted newest first", () => {
     const order = Analytics.sortNewestFirst(APPS).map(a => a.applicationId);
     assert.deepStrictEqual(order, ["A", "B", "E", "C", "D", "F", "G", "H"]);
-    assert.ok(historyPage().includes("Analytics.sortNewestFirst(data.applications)"),
-      "applications.html (My applications) should show the applications newest first");
+    assert.ok(historyPage().includes("Analytics.sortNewestFirst(shown)"),
+      "applications.html (My applications) should show the applications newest first (after the status filter)");
   });
 
   test("AC-1.2 sorting doesn't change the original list", () => {
@@ -516,8 +516,13 @@ describe("US-9 Don't show jobs I already applied to", () => {
   });
 
   test("AC-9.3 unfinished applications don't hide the job", () => {
-    // Drafts live in the browser, not in the applications list, so only submitted ones count
-    assert.ok(!homePage().includes("loadDrafts()"), "the Jobs page shouldn't hide jobs based on drafts");
+    // Drafts live in the browser, not in the applications list, so only submitted ones count.
+    // The Jobs page reads drafts only to tag the card "Unfinished application".
+    const page = homePage();
+    assert.ok(page.includes("allJobs = Analytics.notYetApplied(data.postings, myApplications)"),
+      "only submitted applications should hide jobs");
+    const filtering = page.slice(page.indexOf("function filterShownJobs"), page.indexOf("async function loadMyApplications"));
+    assert.ok(!filtering.includes("myDrafts"), "drafts shouldn't be used to hide jobs");
     assert.strictEqual(Analytics.notYetApplied(postings, []).length, 4);
   });
 
@@ -734,5 +739,72 @@ describe("US-11 See my interviews", () => {
     assert.ok(script.includes("Application.STATUSES.includes(status)"), "should only accept real statuses");
     assert.ok(script.includes("app.setStatus(status, note)"), "should keep the status history like the PATCH route");
     assert.ok(script.includes("process.env.MONGODB_URI"), "should use the same database as server.js");
+  });
+});
+
+
+
+// ---------- USABILITY: MY APPLICATIONS AND ACTIVITY ----------
+
+describe("My applications is easy to scan", () => {
+  const list = [
+    app("A", day(2026, 11, 1), "Applied"), app("B", day(2026, 11, 2), "Under Review"),
+    app("C", day(2026, 11, 3), "Interview"), app("D", day(2026, 11, 4), "Rejected"),
+    app("E", day(2026, 11, 5), undefined)
+  ];
+
+  test("what was sent is folded under 'Show what I sent'", () => {
+    const page = historyPage();
+    assert.ok(page.includes('el("details", null, "app-sent")'), "answers and cover letter should be in a fold-out");
+    assert.ok(page.includes('"Show what I sent"') && page.includes('"Hide what I sent"'));
+    assert.ok(page.includes("sent.appendChild(makeFullApplication(app))"));
+  });
+
+  test("the status filter groups Applied and Under Review as Pending", () => {
+    assert.deepStrictEqual(Analytics.STATUS_FILTERS.map(f => f.label), ["All", "Pending", "Interview", "Offered", "Rejected"]);
+    assert.deepStrictEqual(Analytics.filterByStatus(list, "pending").map(a => a.applicationId), ["A", "B", "E"],
+      "no status counts as Applied, so it's pending");
+    assert.deepStrictEqual(Analytics.filterByStatus(list, "rejected").map(a => a.applicationId), ["D"]);
+  });
+
+  test("All (or an unknown filter) keeps every application, without changing the list", () => {
+    assert.strictEqual(Analytics.filterByStatus(list, "all").length, 5);
+    assert.strictEqual(Analytics.filterByStatus(list, "nope").length, 5);
+    assert.notStrictEqual(Analytics.filterByStatus(list, "all"), list);
+    assert.deepStrictEqual(Analytics.filterByStatus(undefined, "pending"), []);
+  });
+
+  test("each chip shows its count", () => {
+    assert.deepStrictEqual(Analytics.statusFilterCounts(list), { all: 5, pending: 3, interview: 1, offered: 0, rejected: 1 });
+  });
+
+  test("the page shows the chips, hides empty ones and goes back to All when a filter runs out", () => {
+    const page = historyPage();
+    assert.ok(page.includes('id="app-filters"'), "missing the filter chips");
+    assert.ok(page.includes('.filter(f => f.key === "all" || counts[f.key])'), "chips with no applications should be left out");
+    assert.ok(page.includes('if (statusFilter !== "all" && !counts[statusFilter]) statusFilter = "all";'));
+    assert.ok(page.includes('chip.setAttribute("aria-pressed"'), "the chosen chip should be announced as pressed");
+  });
+
+  test("'See application' on an interview clears the filter first, so the card is there to jump to", () => {
+    const page = historyPage();
+    const jump = page.slice(page.indexOf('const see = el("a", "See application"'));
+    assert.ok(jump.slice(0, 600).includes('statusFilter = "all"'));
+  });
+});
+
+describe("Activity reads at a glance", () => {
+  test("each status bar uses that status's colour", () => {
+    const css = read("frontend", "css", "seeker.css");
+    for (const status of ["Applied", "Under Review", "Interview", "Offered", "Rejected"]) {
+      const rule = new RegExp('\\.status-row\\[data-status="' + status + '"\\]\\s+\\.status-fill\\s*\\{\\s*background:');
+      assert.ok(rule.test(css), "no colour for " + status);
+    }
+  });
+
+  test("a slower week is shown as last week's number, not a minus sign", () => {
+    const page = activityPage();
+    assert.ok(page.includes('stats.lastWeek + " last week"'));
+    assert.ok(!page.includes('"−"'), "no minus sign in the week comparison");
   });
 });

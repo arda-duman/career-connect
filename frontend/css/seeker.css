@@ -1501,3 +1501,116 @@ a.cc-tab:focus { text-decoration: none; }
     color: var(--c-muted, #6b7280);
 }
 .interview-note-text { margin: 0; font-weight: 500; white-space: pre-line; }
+
+
+/* ---------- MY APPLICATIONS: COMPACT CARDS + STATUS FILTER ---------- */
+
+/* "Show what I sent" and "Status history": same chevron fold-outs */
+.app-history > summary,
+.app-sent > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--c-blue);
+  cursor: pointer;
+  list-style: none;
+}
+.app-history > summary::-webkit-details-marker,
+.app-sent > summary::-webkit-details-marker { display: none; }
+.app-history > summary::before,
+.app-sent > summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+.app-history[open] > summary::before,
+.app-sent[open] > summary::before { transform: rotate(45deg); }
+.app-sent > summary:hover { text-decoration: underline; }
+.app-history > summary:focus-visible,
+.app-sent > summary:focus-visible { outline: 2px solid var(--c-blue); outline-offset: 2px; border-radius: 4px; }
+.app-sent[open] > .app-full { margin-top: 10px; }
+
+/* Status chips above the list */
+.app-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.app-filters[hidden] { display: none; }
+.app-filter,
+.app-filter:focus {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--c-muted);
+  background: var(--c-card);
+  border: 1px solid #c9c8c1;
+  border-radius: 999px;
+  box-shadow: none;
+  cursor: pointer;
+}
+.app-filter:hover { color: var(--c-ink); border-color: var(--c-ink); }
+.app-filter:focus-visible { outline: 2px solid var(--c-blue); outline-offset: 2px; }
+.app-filter[aria-pressed="true"] { color: #fff; background: var(--c-blue); border-color: var(--c-blue); }
+.app-filter-count {
+  min-width: 20px;
+  padding: 0 6px;
+  font-size: 0.78rem;
+  line-height: 18px;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.07);
+  border-radius: 999px;
+}
+.app-filter[aria-pressed="true"] .app-filter-count { background: rgba(255, 255, 255, 0.25); }
+
+/* Phones: application number on its own line, Undo and View job together below */
+@media (max-width: 600px) {
+  .app-card .job-bottom { flex-wrap: wrap; row-gap: 8px; }
+  .app-card .job-bottom .job-id { flex-basis: 100%; }
+  .app-card .app-actions { margin-left: 0; width: 100%; justify-content: space-between; }
+}
+
+
+/* ---------- JOB CARDS: DRAFTS, DEADLINES, HEADINGS ---------- */
+
+/* "Unfinished application" on a job with a saved draft */
+.job-draft-tag {
+  padding: 3px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #6b4b00;
+  background: #fff1c2;
+  border-radius: 999px;
+}
+/* Keep the heart and button on the right when there's no tag on the left */
+.job-bottom .job-actions { margin-left: auto; }
+
+/* Deadline in the next few days */
+.job-fact.is-deadline.is-soon { font-weight: 700; color: var(--c-error); }
+.job-fact.is-deadline.is-soon svg { color: var(--c-error); }
+
+/* Phones: the results count goes under the heading instead of squeezing beside it */
+@media (max-width: 600px) {
+  .job-results-head { flex-direction: column; align-items: flex-start; gap: 2px; }
+}
+
+
+/* ---------- ACTIVITY: STATUS BARS IN EACH STATUS'S COLOUR ---------- */
+/* Same colours as the badges on My applications */
+.status-row[data-status="Applied"]      .status-fill { background: #7d8ce6; }
+.status-row[data-status="Under Review"] .status-fill { background: #e0a526; }
+.status-row[data-status="Interview"]    .status-fill { background: var(--c-blue); }
+.status-row[data-status="Offered"]      .status-fill { background: #2e9e55; }
+.status-row[data-status="Rejected"]     .status-fill { background: var(--c-error); }
