@@ -92,6 +92,11 @@
 
                     <!-- Filter pills: options are filled in from the postings -->
                     <div class="cc-filters">
+                        <label class="visually-hidden" for="location-filter">Location</label>
+                        <select id="location-filter" class="cc-pill">
+                            <option value="">Location</option>
+                        </select>
+
                         <label class="visually-hidden" for="employment-type">Job type</label>
                         <select id="employment-type" class="cc-pill">
                             <option value="">Job type</option>
@@ -136,6 +141,7 @@
     const statusText = document.getElementById("status");
     const typeSelect = document.getElementById("employment-type");
     const workplaceSelect = document.getElementById("workplace");
+    const locationSelect = document.getElementById("location-filter");
 
     function makeJobItem(job) {
         const card = el("li", null, "job-card");
@@ -273,15 +279,28 @@
         });
     }
 
-    // Does this job match the job type and workplace pills?
+    // Location pill: one option per city, "Montreal, QC (3)", A to Z.
+    // Rebuilt from the open postings each time they load; keeps the chosen city.
+    function setLocationOptions(jobs) {
+        const chosen = locationSelect.value;
+        const options = Analytics.locationOptions(jobs);
+        locationSelect.length = 1;   // keep the "Location" placeholder
+        options.forEach(city => locationSelect.appendChild(new Option(city.label + " (" + city.count + ")", city.key)));
+        locationSelect.value = options.some(city => city.key === chosen) ? chosen : "";
+        locationSelect.hidden = options.length < 2;   // one city only: nothing to choose
+    }
+
+    // Does this job match the location, job type and workplace pills?
     function matchesPills(job) {
+        const locationOk = !locationSelect.value || Analytics.cityKey(job.location) === locationSelect.value;
         const typeOk = !typeSelect.value || filterKey(job.employmentType) === typeSelect.value;
         const workplaceOk = !workplaceSelect.value || filterKey(job.workplace) === workplaceSelect.value;
-        return typeOk && workplaceOk;
+        return locationOk && typeOk && workplaceOk;
     }
 
     // Highlights a pill when its filter is in use
     function updatePills() {
+        locationSelect.classList.toggle("is-active", locationSelect.value !== "");
         typeSelect.classList.toggle("is-active", typeSelect.value !== "");
         workplaceSelect.classList.toggle("is-active", workplaceSelect.value !== "");
     }
@@ -322,16 +341,10 @@
 
     // Does this job match every word typed in the search bar?
     // Checks the title, company, city, job type, workplace and description.
+    // Title, company, location, ID, type, workplace, description and requirements;
+    // accents don't matter ("montreal" finds "Montréal")
     function matchesSearch(job, searchText) {
-        const words = searchText.toLowerCase().split(/\s+/).filter(Boolean);
-        if (!words.length) return true;
-
-        const jobText = [
-            job.title, job.company, job.location, job.postingId,
-            job.employmentType, job.workplace, job.description
-        ].filter(Boolean).join(" ").toLowerCase();
-
-        return words.every(word => jobText.includes(word));
+        return Analytics.matchesKeywords(job, searchText);
     }
 
     // The postings from the last server request, kept so typing can filter them instantly
@@ -379,6 +392,7 @@
             allJobs = Analytics.notYetApplied(data.postings, myApplications);
             appliedHidden = data.postings.length - allJobs.length;
             addFilterOptions(allJobs);
+            setLocationOptions(allJobs);
             filterShownJobs();
         } catch (err) {
             statusText.textContent = "";
@@ -413,12 +427,14 @@
     });
 
     // Filter pills apply right away
+    locationSelect.addEventListener("change", filterShownJobs);
     typeSelect.addEventListener("change", filterShownJobs);
     workplaceSelect.addEventListener("change", filterShownJobs);
 
     document.getElementById("show-all").addEventListener("click", () => {
         document.getElementById("keyword").value = "";
         document.getElementById("posting-id").value = "";
+        locationSelect.value = "";
         typeSelect.value = "";
         workplaceSelect.value = "";
         savedOnly = false;

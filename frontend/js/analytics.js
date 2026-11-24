@@ -219,6 +219,51 @@
         return { text: "Apply by " + dateText, soon: false };
     }
 
+    // ---------- SEARCH AND LOCATION FILTER (Current job postings) ----------
+
+    // Lower case without accents, so "Montréal" and "montreal" match
+    function plainText(text) {
+        return String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    }
+
+    // The city part of a location, as a key: "Montréal, QC" -> "montreal"
+    function cityKey(location) {
+        return plainText(String(location || "").split(",")[0]).replace(/[^a-z0-9]/g, "");
+    }
+
+    // The Location filter's options: one per city, the way most postings write it,
+    // with how many open jobs are there, A to Z. [{ key, label, count }]
+    function locationOptions(jobs) {
+        const byCity = {};
+        (jobs || []).forEach(job => {
+            const key = cityKey(job && job.location);
+            if (!key) return;
+            const city = byCity[key] || (byCity[key] = { key, count: 0, spellings: {} });
+            const label = String(job.location).trim();
+            city.count++;
+            city.spellings[label] = (city.spellings[label] || 0) + 1;
+        });
+        return Object.values(byCity)
+            .map(city => ({
+                key: city.key,
+                label: Object.keys(city.spellings).sort((a, b) => city.spellings[b] - city.spellings[a])[0],
+                count: city.count
+            }))
+            .sort((a, b) => a.label.localeCompare(b.label, "en-CA"));
+    }
+
+    // Every word typed appears somewhere in the posting (title, company, location,
+    // posting ID, job type, workplace, description or requirements), accents ignored
+    function matchesKeywords(job, searchText) {
+        const words = plainText(searchText).split(/\s+/).filter(Boolean);
+        if (!words.length) return true;
+        const jobText = plainText([
+            job.title, job.company, job.location, job.postingId,
+            job.employmentType, job.workplace, job.description, job.requirements
+        ].filter(Boolean).join(" "));
+        return words.every(word => jobText.includes(word));
+    }
+
     // ---------- STATUS BREAKDOWN ----------
 
     // [{ status, count, percent }] in STATUS_ORDER, then any unknown statuses.
@@ -328,6 +373,7 @@
         TO_BE_CONFIRMED, interviews, interviewDetails, interviewView,
         STATUS_FILTERS, filterByStatus, statusFilterCounts,
         NEW_FOR_DAYS, CLOSING_SOON_DAYS, isNewPosting, deadlineInfo,
+        plainText, cityKey, locationOptions, matchesKeywords,
         DAY, STATUS_ORDER, PENDING, RESPONDED,
         statusOf, appliedOn, sortedHistory, latestChange, sortNewestFirst, unfinishedDrafts, canUndo,
         appliedJobIds, notYetApplied,

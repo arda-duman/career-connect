@@ -202,3 +202,38 @@ test("the apply form checks the resume setting that job postings actually save (
   assert.ok(require(path.join(__dirname, "..", "models", "job_posting.js")).schema.path("documents.cv"),
     "job postings should still have documents.cv");
 });
+
+
+// ---------- SEARCH BY KEYWORD AND FILTER BY LOCATION ----------
+
+test("keyword search also looks in the requirements, and ignores accents and case", () => {
+  const job = { title: "Web Developer", company: "Northwind", location: "Montréal, QC", requirements: "React and Node.js", description: "Build our portal." };
+  assert.strictEqual(Analytics.matchesKeywords(job, "react"), true, "a skill only in the requirements should be found");
+  assert.strictEqual(Analytics.matchesKeywords(job, "MONTREAL developer"), true, "accents and case shouldn't matter");
+  assert.strictEqual(Analytics.matchesKeywords(job, "react python"), false, "every word typed must be there");
+  assert.strictEqual(Analytics.matchesKeywords(job, "   "), true, "an empty search shows everything");
+  assert.ok(readPage("seekerhomepage.html").includes("return Analytics.matchesKeywords(job, searchText);"));
+});
+
+test("the Location filter lists each city once, with how many jobs, A to Z", () => {
+  const jobs = [
+    { location: "Montreal, QC" }, { location: "Montréal, QC" }, { location: "Montreal, QC" },
+    { location: "Laval, QC" }, { location: "Toronto, ON" }, { location: "" }, {}
+  ];
+  assert.deepStrictEqual(Analytics.locationOptions(jobs), [
+    { key: "laval", label: "Laval, QC", count: 1 },
+    { key: "montreal", label: "Montreal, QC", count: 3 },
+    { key: "toronto", label: "Toronto, ON", count: 1 }
+  ]);
+  assert.strictEqual(Analytics.cityKey("Montréal, QC"), Analytics.cityKey("montreal"));
+  assert.deepStrictEqual(Analytics.locationOptions(undefined), []);
+});
+
+test("the Location filter sits with the other filters and is cleared by Clear filters", () => {
+  const page = readPage("seekerhomepage.html");
+  assert.ok(page.includes('<label class="visually-hidden" for="location-filter">Location</label>'), "the filter needs a label for screen readers");
+  assert.ok(page.includes("Analytics.cityKey(job.location) === locationSelect.value"), "jobs should be filtered by city");
+  assert.ok(page.includes("return locationOk && typeOk && workplaceOk;"), "location works together with the other filters");
+  const clear = page.slice(page.indexOf('getElementById("show-all").addEventListener'));
+  assert.ok(clear.includes('locationSelect.value = "";'), "Clear filters should reset the location");
+});

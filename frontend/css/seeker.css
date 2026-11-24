@@ -1614,3 +1614,6 @@ a.cc-tab:focus { text-decoration: none; }
 .status-row[data-status="Interview"]    .status-fill { background: var(--c-blue); }
 .status-row[data-status="Offered"]      .status-fill { background: #2e9e55; }
 .status-row[data-status="Rejected"]     .status-fill { background: var(--c-error); }
+
+/* Location pill is hidden when every open job is in the same city */
+.cc-pill[hidden] { display: none; }
