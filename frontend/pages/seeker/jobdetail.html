@@ -134,6 +134,15 @@
 
         .cc-logout:hover { background: var(--c-soft); }
 
+        /* Signed out: Register next to Sign in */
+        .cc-user [hidden] { display: none !important; }
+        .cc-register {
+          font-weight: 600;
+          color: var(--c-muted);
+          text-decoration: none;
+        }
+        .cc-register:hover { color: var(--c-ink); text-decoration: underline; }
+
 
         /* ---------- PAGE ---------- */
         .detail-page {
@@ -943,9 +952,9 @@
     </header>
 
     <main class="cc-wrap detail-page" id="page">
-        <a class="back-link" href="/frontend/pages/seeker/seekerhomepage.html">
+        <a class="back-link" id="back-link" href="/frontend/pages/seeker/seekerhomepage.html">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
-            Back to jobs
+            <span id="back-text">Back to jobs</span>
         </a>
 
         <!-- Loading / error message -->
@@ -1361,6 +1370,53 @@
             sessionStorage.removeItem("currentUser");
         } catch (err) {}
     });
+
+    // Signed out: "Register" and "Sign in" (coming back to this job) instead of "Log out"
+    if (!user) {
+        const area = document.querySelector(".cc-user");
+        document.getElementById("user-name").hidden = true;
+        document.getElementById("logout").hidden = true;
+        const register = el("a", "Register", "cc-register");
+        register.href = "/frontend/pages/auth/registration.html";
+        const signIn = el("a", "Sign in", "cc-logout");
+        signIn.href = LOGIN_PAGE + "?next=" + encodeURIComponent("../seeker/jobdetail.html" + window.location.search);
+        area.append(register, signIn);
+    }
+
+
+    // ---------- BACK LINK ----------
+    // Goes back to where the job was opened from: My applications, Activity or the jobs list.
+    // Going back to the jobs list uses the browser's history when possible, so the search,
+    // filters and scroll position are still there.
+    const BACK_TARGETS = [
+        { path: "/frontend/pages/auth/jobs/applications.html", text: "Back to My applications" },
+        { path: "/frontend/pages/seeker/activity.html", text: "Back to Activity" },
+        { path: "/frontend/pages/seeker/seekerhomepage.html", text: "Back to jobs" }
+    ];
+
+    function setUpBackLink() {
+        let from = null;
+        try {
+            const referrer = new URL(document.referrer);
+            if (referrer.origin === window.location.origin) {
+                from = BACK_TARGETS.find(target => target.path === referrer.pathname) || null;
+            }
+        } catch (err) {
+            // No referrer (opened directly or from a bookmark): keep "Back to jobs"
+        }
+        const backLink = document.getElementById("back-link");
+        if (!from) return;
+        backLink.href = from.path;
+        document.getElementById("back-text").textContent = from.text;
+        backLink.addEventListener("click", event => {
+            // Same as the browser's Back button, which keeps the previous page as it was
+            if (window.history.length > 1) {
+                event.preventDefault();
+                window.history.back();
+            }
+        });
+    }
+    setUpBackLink();
 
 
     // ---------- SHOW THE JOB ----------

@@ -237,3 +237,41 @@ test("the Location filter sits with the other filters and is cleared by Clear fi
   const clear = page.slice(page.indexOf('getElementById("show-all").addEventListener'));
   assert.ok(clear.includes('locationSelect.value = "";'), "Clear filters should reset the location");
 });
+
+
+
+// ---------- NAVIGATION ----------
+
+test("signed out, the header offers Sign in and Register instead of Log out", () => {
+  const seekerJs = fs.readFileSync(path.join(REPO_ROOT, "backend", "seeker.js"), "utf8");
+  assert.ok(seekerJs.includes("if (!user) showSignedOutHeader();"), "Jobs, My applications and Activity");
+  assert.ok(readPage("jobdetail.html").includes('const signIn = el("a", "Sign in", "cc-logout");'), "the job page");
+});
+
+test("after signing in, seekers come back to the page they were on (only our own pages)", () => {
+  const html = readPage("login.html");
+  const match = html.match(/const ownPage = (\/.*\/);/);
+  assert.ok(match, "login.html should check the page to come back to");
+  const ownPage = eval(match[1]);
+  const accepted = next => ownPage.test(next) && !next.includes("..", 3);
+  for (const next of ["jobs/applications.html", "../seeker/activity.html", "../seeker/jobdetail.html?id=A-000000005&apply=1"]) {
+    assert.ok(accepted(next), next + " should be accepted");
+  }
+  for (const next of ["https://example.com", "//example.com/x.html", "../seeker/../../../x.html", "javascript:alert(1)", "../recruiter/my-postings.html"]) {
+    assert.ok(!accepted(next), next + " should be refused");
+  }
+});
+
+test("the job page's back link returns to where the job was opened from", () => {
+  const html = readPage("jobdetail.html");
+  for (const text of ["Back to My applications", "Back to Activity", "Back to jobs"]) {
+    assert.ok(html.includes('text: "' + text + '"'), "missing " + text);
+  }
+  assert.ok(html.includes("referrer.origin === window.location.origin"), "only pages from this site count");
+});
+
+test("the profile page has the Jobs / Applications / Activity links on phones too", () => {
+  const html = readPage("profile-management.html");
+  assert.ok(!/\.summary-links\s*\{\s*display:\s*none/.test(html), "the shortcuts shouldn't be hidden on small screens");
+  assert.ok(html.includes('<span class="link-short">Jobs</span>'));
+});

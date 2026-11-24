@@ -409,8 +409,10 @@ describe("US-7 Clear messages when there's nothing to show", () => {
   });
 
   test("AC-7.2 when not logged in the pages ask the seeker to log in", () => {
-    assert.ok(historyPage().includes("Log in to see your applications."));
-    assert.ok(activityPage().includes("Log in to see your activity."));
+    // "Log in to see your ..." with "Log in" as a link back to this page (signInMessage in seeker.js)
+    assert.ok(historyPage().includes('signInMessage("to see your applications.")'));
+    assert.ok(activityPage().includes('signInMessage("to see your activity.")'));
+    assert.ok(seekerJs().includes("function signInUrl()"), "the link should bring the seeker back after signing in");
   });
 
   test("AC-7.3 when the server can't be reached the pages say so", () => {

@@ -627,7 +627,8 @@
 
         appsList.innerHTML = "";
         if (!userId) {
-            emptyMessage(appsList, "Log in to see your applications.");
+            emptyMessage(appsList, "");
+            appsList.firstChild.appendChild(signInMessage("to see your applications."));
             return;
         }
 

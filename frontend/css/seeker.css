@@ -1617,3 +1617,15 @@ a.cc-tab:focus { text-decoration: none; }
 
 /* Location pill is hidden when every open job is in the same city */
 .cc-pill[hidden] { display: none; }
+
+
+/* ---------- SIGNED OUT: Sign in / Register in the header ---------- */
+.cc-user [hidden] { display: none !important; }
+.cc-register {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--c-muted);
+  text-decoration: none;
+}
+.cc-register:hover { color: var(--c-ink); text-decoration: underline; }
+.cc-empty a { font-weight: 700; color: var(--c-blue); }

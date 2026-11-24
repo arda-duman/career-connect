@@ -299,7 +299,8 @@
         const emptyText = document.getElementById("activity-empty-text");
 
         if (!user || !(user.id || user._id)) {
-            emptyText.textContent = "Log in to see your activity.";
+            emptyText.textContent = "";
+            emptyText.appendChild(signInMessage("to see your activity."));
             empty.hidden = false;
             return;
         }
