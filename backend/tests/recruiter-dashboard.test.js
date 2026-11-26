@@ -698,3 +698,104 @@ describe("Interview details", () => {
     assert.strictEqual(save.mock.callCount(), 0);
   });
 });
+
+
+// ===================================================================
+describe("Create job postings", () => {
+  // Saving is recorded instead of written, and the posting number comes from a stand-in counter
+  function mockCreate(t, nextNumber = 7) {
+    const save = t.mock.method(JobPosting.prototype, "save", async function () { return this; });
+    const counter = t.mock.method(Counter, "next", async () => nextNumber);
+    return { save, counter };
+  }
+
+  const NEW_POSTING = {
+    title: "Data Analyst",
+    company: "Northwind Labs",
+    location: "Montreal, QC",
+    description: "Turn data into decisions.",
+    requirements: "SQL, Excel",
+    contactEmail: "jobs@northwind.com",
+    createdBy: OWNER,
+  };
+
+  test("publishing a posting gives it the next posting ID", async (t) => {
+    const { save, counter } = mockCreate(t, 7);
+
+    const result = await send("POST", "", { ...NEW_POSTING, action: "publish" });
+
+    assert.strictEqual(result.status, 201, result.body.message);
+    assert.strictEqual(result.body.message, "Posting published.");
+    assert.strictEqual(result.body.posting.status, "published");
+    assert.strictEqual(result.body.posting.postingId, "A-000000007");
+    assert.strictEqual(counter.mock.callCount(), 1);
+    assert.strictEqual(save.mock.callCount(), 1);
+    const saved = save.mock.calls[0].this;
+    assert.strictEqual(String(saved.createdBy), OWNER, "the posting belongs to the recruiter who created it");
+    assert.strictEqual(saved.documents.cv, "required", "a resume is required unless the recruiter changes it");
+  });
+
+  test("a draft can be unfinished and gets no posting ID", async (t) => {
+    const { save, counter } = mockCreate(t);
+
+    const result = await send("POST", "", { title: "Backend Developer", createdBy: OWNER, action: "draft" });
+
+    assert.strictEqual(result.status, 201, result.body.message);
+    assert.strictEqual(result.body.message, "Draft saved.");
+    assert.strictEqual(result.body.posting.status, "draft");
+    assert.strictEqual(result.body.posting.postingId, null);
+    assert.strictEqual(counter.mock.callCount(), 0, "drafts don't use up a posting number");
+    assert.strictEqual(save.mock.callCount(), 1);
+  });
+
+  test("publishing checks the required fields, without using up a posting number", async (t) => {
+    const { save, counter } = mockCreate(t);
+    const missingCompany = { ...NEW_POSTING, company: "", action: "publish" };
+    const badSalary = { ...NEW_POSTING, salary: { min: 90000, max: 50000, period: "year" }, action: "publish" };
+
+    const noCompany = await send("POST", "", missingCompany);
+    const wrongSalary = await send("POST", "", badSalary);
+
+    assert.strictEqual(noCompany.status, 400);
+    assert.strictEqual(noCompany.body.message, "Company name is required.");
+    assert.strictEqual(wrongSalary.status, 400);
+    assert.strictEqual(wrongSalary.body.message, "Minimum salary can't be greater than maximum salary.");
+    assert.strictEqual(counter.mock.callCount(), 0);
+    assert.strictEqual(save.mock.callCount(), 0);
+  });
+
+  test("saving a draft again updates the same draft instead of making a new one", async (t) => {
+    const draft = makePosting({ status: "draft", postingNumber: undefined, postingId: undefined, company: "" });
+    const findById = t.mock.method(JobPosting, "findById", async () => draft);
+    const { save } = mockCreate(t);
+
+    const result = await send("POST", "", { ...NEW_POSTING, id: String(draft._id), action: "draft" });
+
+    assert.strictEqual(result.status, 201, result.body.message);
+    assert.strictEqual(findById.mock.callCount(), 1);
+    assert.strictEqual(String(result.body.posting.id), String(draft._id), "same draft");
+    assert.strictEqual(draft.company, "Northwind Labs", "the new details are saved on it");
+    assert.strictEqual(save.mock.callCount(), 1);
+  });
+
+  test("another recruiter cannot overwrite someone else's draft", async (t) => {
+    const draft = makePosting({ status: "draft", postingNumber: undefined, postingId: undefined });
+    t.mock.method(JobPosting, "findById", async () => draft);
+    const { save } = mockCreate(t);
+
+    const result = await send("POST", "", { ...NEW_POSTING, id: String(draft._id), createdBy: OTHER_RECRUITER, action: "draft" });
+
+    assert.strictEqual(result.status, 403);
+    assert.strictEqual(save.mock.callCount(), 0);
+  });
+
+  test("the page can't choose its own posting ID or status", async (t) => {
+    const { save } = mockCreate(t, 8);
+
+    const result = await send("POST", "", { ...NEW_POSTING, postingId: "A-999999999", postingNumber: 999, status: "archived", action: "publish" });
+
+    assert.strictEqual(result.status, 201, result.body.message);
+    assert.strictEqual(result.body.posting.postingId, "A-000000008");
+    assert.strictEqual(save.mock.calls[0].this.status, "published");
+  });
+});
