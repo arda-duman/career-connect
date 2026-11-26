@@ -43,4 +43,7 @@ so a pull request with a lint error shows a red check.
 | `frontend/pages/seeker/jobdetail.html` | `prefer-const`: `savedProfile` is never reassigned | `let` → `const` |
 | `frontend/pages/seeker/jobdetail.html` | `no-empty`: same storage case as `seeker.js` | Comment added |
 
-The commit that fixes these issues references this report in its message.
+### Commit with the fixes
+
+[`76dfaea` – Fix ESLint issues + organized seeker side](https://github.com/arda-duman/career-connect/commit/76dfaea2a15f91b8f667f0f684ce5f69545ef834)
+(branch `final_seeker_side`, November 26, 2026)
