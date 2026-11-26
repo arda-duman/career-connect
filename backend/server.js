@@ -3,6 +3,7 @@ const path = require("path");
 const User = require("./models/User");
 const { hashPassword, verifyPassword, isHashed } = require("./passwords");
 const jobPostingRoutes = require("./job_postings");
+const session = require("express-session");
 
 require("dotenv").config({
     path: path.join(__dirname, ".env")
@@ -23,6 +24,14 @@ app.use(cors({
 
 // Read JSON sent by the frontend
 app.use(express.json());
+
+// Session middleware
+app.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: { httpOnly: true, sameSite: "lax", maxAge: 1000 * 60 * 60 }
+}));
 
 // Register job posting routes
 app.use("/job-postings", jobPostingRoutes);
