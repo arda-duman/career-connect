@@ -576,3 +576,125 @@ describe("Static analysis of the recruiter code", () => {
     assert.ok(fs.readFileSync(path.join(folder, "eslint-recruiter-after.txt"), "utf8").includes("No problems found (0 errors, 0 warnings)."));
   });
 });
+
+
+// ===================================================================
+describe("Interview details", () => {
+  const changeStatus = (posting, application, body) =>
+    send("PATCH", "/" + posting._id + "/applications/" + application._id, { userId: OWNER, ...body });
+
+  test("moving an application to Interview can save the date, format, location and contact", async (t) => {
+    const posting = makePosting();
+    mockPosting(t, posting);
+    const application = makeApplication(posting);
+    const save = mockApplication(t, application);
+
+    const result = await changeStatus(posting, application, {
+      status: "Interview",
+      note: "Bring your portfolio",
+      interview: { date: "2026-12-03T15:00:00.000Z", format: "Video call", location: "  https://meet.example.com/abc  ", contact: "Sam Lee, sam@acme.com" },
+    });
+
+    assert.strictEqual(result.status, 200, result.body.message);
+    assert.strictEqual(save.mock.callCount(), 1);
+    assert.strictEqual(application.status, "Interview");
+    assert.strictEqual(application.interview.date.toISOString(), "2026-12-03T15:00:00.000Z");
+    assert.strictEqual(application.interview.format, "Video call");
+    assert.strictEqual(application.interview.location, "https://meet.example.com/abc", "spaces are trimmed");
+    assert.strictEqual(application.interview.contact, "Sam Lee, sam@acme.com");
+    // The applicant gets the details back with the application (My applications > Interviews)
+    assert.strictEqual(result.body.application.interview.format, "Video call");
+  });
+
+  test("every detail is optional", async (t) => {
+    const posting = makePosting();
+    mockPosting(t, posting);
+    const application = makeApplication(posting);
+    mockApplication(t, application);
+
+    const result = await changeStatus(posting, application, { status: "Interview", interview: { date: "", format: "Phone call", location: "", contact: "" } });
+
+    assert.strictEqual(result.status, 200, result.body.message);
+    assert.strictEqual(application.interview.format, "Phone call");
+    assert.strictEqual(application.interview.date, undefined);
+    assert.strictEqual(application.interview.location, undefined);
+  });
+
+  test("changing only the details of an interview saves them without a new history entry", async (t) => {
+    const posting = makePosting();
+    mockPosting(t, posting);
+    const application = makeApplication(posting, {
+      status: "Interview",
+      statusHistory: [{ status: "Applied" }, { status: "Interview" }],
+      interview: { date: new Date("2026-12-03T15:00:00Z"), format: "Video call" },
+    });
+    const save = mockApplication(t, application);
+
+    const result = await changeStatus(posting, application, { status: "Interview", interview: { date: "2026-12-04T15:00:00.000Z", format: "In person", location: "1455 De Maisonneuve W." } });
+
+    assert.strictEqual(result.status, 200, result.body.message);
+    assert.strictEqual(result.body.message, "Interview details saved.");
+    assert.strictEqual(save.mock.callCount(), 1);
+    assert.strictEqual(application.statusHistory.length, 2, "no extra history entry");
+    assert.strictEqual(application.interview.format, "In person");
+    assert.strictEqual(application.interview.date.toISOString(), "2026-12-04T15:00:00.000Z");
+  });
+
+  test("sending the same details again changes nothing", async (t) => {
+    const posting = makePosting();
+    mockPosting(t, posting);
+    const application = makeApplication(posting, {
+      status: "Interview",
+      interview: { date: new Date("2026-12-03T15:00:00Z"), format: "Video call" },
+    });
+    const save = mockApplication(t, application);
+
+    const result = await changeStatus(posting, application, { status: "Interview", interview: { date: "2026-12-03T15:00:00.000Z", format: "Video call" } });
+
+    assert.strictEqual(result.status, 200);
+    assert.strictEqual(save.mock.callCount(), 0);
+  });
+
+  test("a wrong date or format is refused and nothing is saved", async (t) => {
+    const posting = makePosting();
+    mockPosting(t, posting);
+    const application = makeApplication(posting);
+    const save = mockApplication(t, application);
+
+    const badDate = await changeStatus(posting, application, { status: "Interview", interview: { date: "next Tuesday-ish" } });
+    const badFormat = await changeStatus(posting, application, { status: "Interview", interview: { format: "Carrier pigeon" } });
+    const notAnObject = await changeStatus(posting, application, { status: "Interview", interview: "tomorrow" });
+
+    assert.strictEqual(badDate.status, 400);
+    assert.strictEqual(badFormat.status, 400);
+    assert.strictEqual(notAnObject.status, 400);
+    assert.strictEqual(save.mock.callCount(), 0);
+    assert.strictEqual(application.status, "Applied");
+  });
+
+  test("details can only go with the Interview status", async (t) => {
+    const posting = makePosting();
+    mockPosting(t, posting);
+    const application = makeApplication(posting);
+    const save = mockApplication(t, application);
+
+    const result = await changeStatus(posting, application, { status: "Offered", interview: { format: "Video call" } });
+
+    assert.strictEqual(result.status, 400);
+    assert.strictEqual(save.mock.callCount(), 0);
+  });
+
+  test("another recruiter cannot set interview details", async (t) => {
+    const posting = makePosting();
+    mockPosting(t, posting);
+    const application = makeApplication(posting);
+    const save = mockApplication(t, application);
+
+    const result = await send("PATCH", "/" + posting._id + "/applications/" + application._id, {
+      userId: OTHER_RECRUITER, status: "Interview", interview: { format: "Video call" },
+    });
+
+    assert.strictEqual(result.status, 403);
+    assert.strictEqual(save.mock.callCount(), 0);
+  });
+});

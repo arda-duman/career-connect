@@ -377,6 +377,45 @@
 .status-form input { flex: 1 1 220px; }
 .status-form .action-btn { color: #fff; background: var(--c-blue); }
 .status-form .action-btn:hover { background: var(--c-deep); }
+/* Interview details (shown when "Interview" is selected) */
+.interview-fields {
+  display: grid;
+  /* two columns when there's room, one field per row otherwise
+     (the date-and-time box is wide, and wider on Windows) */
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px 14px;
+  flex-basis: 100%;
+  margin: 4px 0;
+  padding: 12px 14px 14px;
+  background: var(--c-card);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r);
+}
+.interview-fields legend {
+  padding: 0 6px;
+  font-weight: 700;
+}
+.interview-field { display: grid; gap: 4px; min-width: 0; }
+.interview-field label { font-size: 0.88rem; }
+.interview-fields input,
+.interview-fields select {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 10px;
+  font: inherit;
+  font-size: 0.92rem;
+  color: var(--c-ink);
+  background: var(--c-card);
+  border: 1px solid #c9c8c1;
+  border-radius: 6px;
+}
+.interview-fields input:focus,
+.interview-fields select:focus {
+  border-color: var(--c-blue);
+  box-shadow: 0 0 0 1px var(--c-blue);
+  outline: none;
+}
+
 .status-feedback {
   flex-basis: 100%;
   min-height: 1.2em;

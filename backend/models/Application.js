@@ -4,6 +4,9 @@ const Counter = require("./Counter");
 // The five statuses required by the Sprint 2 spec.
 const STATUSES = ["Applied", "Under Review", "Interview", "Offered", "Rejected"];
 
+// How an interview takes place (chosen by the recruiter on the Applicants page)
+const INTERVIEW_FORMATS = ["In person", "Video call", "Phone call"];
+
 const applicationSchema = new mongoose.Schema(
   {
     // Confirmation number, e.g. 42 -> "APP-00042"
@@ -33,6 +36,15 @@ const applicationSchema = new mongoose.Schema(
         note: { type: String, trim: true },
       },
     ],
+
+    // Interview details the recruiter adds with the "Interview" status.
+    // The applicant sees them in My applications > Interviews. Every field is optional.
+    interview: {
+      date: { type: Date },
+      format: { type: String, enum: INTERVIEW_FORMATS },
+      location: { type: String, trim: true, maxlength: 300 },
+      contact: { type: String, trim: true, maxlength: 200 },
+    },
   },
   { timestamps: true, collection: "applications" } // createdAt = submission time
 );
@@ -54,5 +66,6 @@ applicationSchema.methods.setStatus = function (status, note) {
 };
 
 applicationSchema.statics.STATUSES = STATUSES;
+applicationSchema.statics.INTERVIEW_FORMATS = INTERVIEW_FORMATS;
 
 module.exports = mongoose.model("Application", applicationSchema);

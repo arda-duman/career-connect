@@ -151,6 +151,25 @@
     return new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   }
 
+  // "Dec 3, 2026, 10:00 AM" (in the recruiter's time zone)
+  function formatDateTime(value) {
+    return new Date(value).toLocaleString("en-US", {
+      month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit"
+    });
+  }
+
+  // A saved date as the value of a date-and-time field ("2026-12-03T10:00", local time)
+  function toDateTimeInput(value) {
+    const date = value ? new Date(value) : null;
+    if (!date || Number.isNaN(date.getTime())) return "";
+    const pad = (number) => String(number).padStart(2, "0");
+    return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate()) +
+      "T" + pad(date.getHours()) + ":" + pad(date.getMinutes());
+  }
+
+  // How an interview takes place (the same list as the backend, models/Application.js)
+  const INTERVIEW_FORMATS = ["In person", "Video call", "Phone call"];
+
   // "Under Review" -> "badge-under-review", used for the status colours
   function statusClass(status) {
     return "badge-" + status.toLowerCase().replace(/\s+/g, "-");
@@ -228,6 +247,12 @@
     const facts = el("dl", null, "posting-facts");
     addFact(facts, "Applied", formatDate(application.createdAt));
     addFact(facts, "Location", applicant.location);
+    // Interview date and format at a glance (the full details are in the status form)
+    const interview = application.interview || {};
+    if (application.status === "Interview" && (interview.date || interview.format)) {
+      addFact(facts, "Interview", [interview.date ? formatDateTime(interview.date) : "", interview.format]
+        .filter(Boolean).join(" · "));
+    }
 
     body.append(top, el("h2", fullName(applicant), "posting-title"), meta, facts);
     body.appendChild(createReview(application));
@@ -304,6 +329,72 @@
     return review;
   }
 
+  // One labelled field of the interview details
+  function interviewField(labelText, input) {
+    const field = el("div", null, "interview-field");
+    const label = el("label", labelText);
+    label.htmlFor = input.id;
+    field.append(label, input);
+    return field;
+  }
+
+  // Interview details: shown only when the Interview status is selected.
+  // Every field is optional; the applicant sees them in My applications > Interviews.
+  function createInterviewFields(application) {
+    const saved = application.interview || {};
+    const id = (name) => "interview-" + name + "-" + application._id;
+
+    const box = el("fieldset", null, "interview-fields");
+    box.appendChild(el("legend", "Interview details (optional)"));
+
+    const date = el("input");
+    date.id = id("date");
+    date.type = "datetime-local";
+    date.value = toDateTimeInput(saved.date);
+
+    const format = el("select");
+    format.id = id("format");
+    const none = el("option", "Not decided yet");
+    none.value = "";
+    format.appendChild(none);
+    for (const name of INTERVIEW_FORMATS) {
+      const option = el("option", name);
+      option.value = name;
+      option.selected = name === saved.format;
+      format.appendChild(option);
+    }
+
+    const location = el("input");
+    location.id = id("location");
+    location.type = "text";
+    location.maxLength = 300;
+    location.placeholder = "Address or video call link";
+    location.value = saved.location || "";
+
+    const contact = el("input");
+    contact.id = id("contact");
+    contact.type = "text";
+    contact.maxLength = 200;
+    contact.placeholder = "Name, email or phone";
+    contact.value = saved.contact || "";
+
+    box.append(
+      interviewField("Date and time", date),
+      interviewField("Format", format),
+      interviewField("Location or link", location),
+      interviewField("Contact", contact)
+    );
+
+    // What the backend expects: { date (ISO, so the time zone is kept), format, location, contact }
+    box.values = () => ({
+      date: date.value ? new Date(date.value).toISOString() : "",
+      format: format.value,
+      location: location.value,
+      contact: contact.value
+    });
+    return box;
+  }
+
   // Change status: a dropdown, an optional note for the applicant, and Save
   function createStatusForm(application) {
     const form = el("form", null, "status-form");
@@ -327,14 +418,19 @@
     note.id = noteId;
     note.type = "text";
     note.maxLength = 300;
-    note.placeholder = "e.g. Interview on Monday at 10am";
+    note.placeholder = "e.g. Please bring a copy of your portfolio";
 
     const save = el("button", "Save status", "action-btn");
     save.type = "submit";
     const feedback = el("p", null, "status-feedback");
     feedback.setAttribute("role", "status");
 
-    form.append(statusLabel, select, noteLabel, note, save, feedback);
+    const interviewFields = createInterviewFields(application);
+    const showInterviewFields = () => { interviewFields.hidden = select.value !== "Interview"; };
+    select.addEventListener("change", showInterviewFields);
+    showInterviewFields();
+
+    form.append(statusLabel, select, noteLabel, note, interviewFields, save, feedback);
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -347,7 +443,13 @@
           {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ userId: user.id, status: select.value, note: note.value })
+            body: JSON.stringify({
+              userId: user.id,
+              status: select.value,
+              note: note.value,
+              // Interview details only go with the Interview status
+              interview: select.value === "Interview" ? interviewFields.values() : undefined
+            })
           }
         );
         const result = await response.json();
@@ -360,6 +462,7 @@
         // Keep the new status and history, then redraw the counts and cards
         application.status = result.application.status;
         application.statusHistory = result.application.statusHistory;
+        application.interview = result.application.interview;
         renderStatusFilters();
         renderList(application._id, result.message);
       } catch (error) {
