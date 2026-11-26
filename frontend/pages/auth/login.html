@@ -95,12 +95,14 @@
     form.appendChild(message);
 
     // Where to go after signing in: the jobs page.
-    // Job seekers go back to the applications page instead
-    // if that's where they came from.
+    // Job seekers go back to the page they came from instead (My applications,
+    // Activity, or the job they wanted to apply to). Only our own seeker pages are
+    // accepted, so a link can't send someone to another website after they sign in.
     function nextPage(user) {
       if (user && user.role === "recruiter") return HOME_PAGE;
       const next = new URLSearchParams(window.location.search).get("next");
-      return next && next.startsWith("jobs/") ? next : HOME_PAGE;
+      const ownPage = /^(jobs\/|\.\.\/seeker\/)[\w\-.\/]+\.html(\?[\w\-=&%.]*)?$/;
+      return next && ownPage.test(next) && !next.includes("..", 3) ? next : HOME_PAGE;
     }
 
     // Already signed in with "Stay signed in"? Skip the form.

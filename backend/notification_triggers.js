@@ -8,7 +8,7 @@ const JobPosting = require("./models/job_posting");
 
 // Pages a notification opens when clicked
 const LINKS = {
-  seekerApplications: "/frontend/pages/auth/jobs/applications.html",
+  seekerApplications: "/frontend/pages/seeker/applications.html",
   recruiterPostings: "/frontend/pages/recruiter/my-postings.html",
 };
 

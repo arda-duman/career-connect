@@ -161,6 +161,109 @@
         };
     }
 
+    // ---------- FILTERING MY APPLICATIONS BY STATUS ----------
+
+    // The chips above My applications, in order. "Pending" groups Applied + Under Review.
+    const STATUS_FILTERS = [
+        { key: "all", label: "All" },
+        { key: "pending", label: "Pending", statuses: PENDING },
+        { key: "interview", label: "Interview", statuses: ["Interview"] },
+        { key: "offered", label: "Offered", statuses: ["Offered"] },
+        { key: "rejected", label: "Rejected", statuses: ["Rejected"] }
+    ];
+
+    // The applications that belong under one chip ("all", or an unknown key, keeps everything)
+    function filterByStatus(apps, key) {
+        const filter = STATUS_FILTERS.find(f => f.key === key);
+        const list = apps || [];
+        if (!filter || !filter.statuses) return list.slice();
+        return list.filter(app => app && filter.statuses.includes(statusOf(app)));
+    }
+
+    // { all: 8, pending: 3, interview: 1, ... } for the counts on the chips
+    function statusFilterCounts(apps) {
+        const counts = {};
+        STATUS_FILTERS.forEach(f => { counts[f.key] = filterByStatus(apps, f.key).length; });
+        return counts;
+    }
+
+    // ---------- JOB CARDS (Current job postings) ----------
+
+    const NEW_FOR_DAYS = 2;       // "New" badge only for postings this recent
+    const CLOSING_SOON_DAYS = 7;  // deadlines this close are highlighted
+
+    function isNewPosting(createdAt, now) {
+        if (!createdAt) return false;
+        const age = ((now || new Date()) - new Date(createdAt)) / DAY;
+        return age >= 0 && age < NEW_FOR_DAYS;
+    }
+
+    // How to show a deadline: { text, soon } or null when there's no deadline.
+    // Deadlines are saved as a calendar date (midnight UTC), so the deadline's day is
+    // read in UTC (like the rest of the page) and compared with today's local date.
+    // Counts whole days, so "Closes today" means it's the last day to apply.
+    function deadlineInfo(deadline, now) {
+        if (!deadline) return null;
+        const end = new Date(deadline);
+        if (isNaN(end)) return null;
+        const today = new Date(now || new Date());
+        const endDay = Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate());
+        const todayDay = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+        const days = Math.round((endDay - todayDay) / DAY);
+        const dateText = end.toLocaleDateString("en-CA", { month: "short", day: "numeric", timeZone: "UTC" });
+
+        if (days < 0) return { text: "Applications closed", soon: false, closed: true };
+        if (days === 0) return { text: "Closes today", soon: true };
+        if (days === 1) return { text: "Closes tomorrow", soon: true };
+        if (days <= CLOSING_SOON_DAYS) return { text: "Closes in " + days + " days", soon: true };
+        return { text: "Apply by " + dateText, soon: false };
+    }
+
+    // ---------- SEARCH AND LOCATION FILTER (Current job postings) ----------
+
+    // Lower case without accents, so "Montréal" and "montreal" match
+    function plainText(text) {
+        return String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    }
+
+    // The city part of a location, as a key: "Montréal, QC" -> "montreal"
+    function cityKey(location) {
+        return plainText(String(location || "").split(",")[0]).replace(/[^a-z0-9]/g, "");
+    }
+
+    // The Location filter's options: one per city, the way most postings write it,
+    // with how many open jobs are there, A to Z. [{ key, label, count }]
+    function locationOptions(jobs) {
+        const byCity = {};
+        (jobs || []).forEach(job => {
+            const key = cityKey(job && job.location);
+            if (!key) return;
+            const city = byCity[key] || (byCity[key] = { key, count: 0, spellings: {} });
+            const label = String(job.location).trim();
+            city.count++;
+            city.spellings[label] = (city.spellings[label] || 0) + 1;
+        });
+        return Object.values(byCity)
+            .map(city => ({
+                key: city.key,
+                label: Object.keys(city.spellings).sort((a, b) => city.spellings[b] - city.spellings[a])[0],
+                count: city.count
+            }))
+            .sort((a, b) => a.label.localeCompare(b.label, "en-CA"));
+    }
+
+    // Every word typed appears somewhere in the posting (title, company, location,
+    // posting ID, job type, workplace, description or requirements), accents ignored
+    function matchesKeywords(job, searchText) {
+        const words = plainText(searchText).split(/\s+/).filter(Boolean);
+        if (!words.length) return true;
+        const jobText = plainText([
+            job.title, job.company, job.location, job.postingId,
+            job.employmentType, job.workplace, job.description, job.requirements
+        ].filter(Boolean).join(" "));
+        return words.every(word => jobText.includes(word));
+    }
+
     // ---------- STATUS BREAKDOWN ----------
 
     // [{ status, count, percent }] in STATUS_ORDER, then any unknown statuses.
@@ -248,7 +351,7 @@
             })
             .filter(days => days != null && days >= 0);
 
-        const interviews = list.filter(reachedInterview).length;
+        const interviewCount = list.filter(reachedInterview).length;
 
         return {
             total: list.length,
@@ -259,8 +362,8 @@
             responded: responded.length,
             responseRate: list.length ? Math.round((responded.length / list.length) * 100) : 0,
             avgResponseDays: waits.length ? Math.round(waits.reduce((s, d) => s + d, 0) / waits.length) : null,
-            interviews,
-            interviewRate: list.length ? Math.round((interviews / list.length) * 100) : 0,
+            interviews: interviewCount,
+            interviewRate: list.length ? Math.round((interviewCount / list.length) * 100) : 0,
             offers: list.filter(a => statusOf(a) === "Offered").length,
             rejected: list.filter(a => statusOf(a) === "Rejected").length
         };
@@ -268,6 +371,9 @@
 
     const Analytics = {
         TO_BE_CONFIRMED, interviews, interviewDetails, interviewView,
+        STATUS_FILTERS, filterByStatus, statusFilterCounts,
+        NEW_FOR_DAYS, CLOSING_SOON_DAYS, isNewPosting, deadlineInfo,
+        plainText, cityKey, locationOptions, matchesKeywords,
         DAY, STATUS_ORDER, PENDING, RESPONDED,
         statusOf, appliedOn, sortedHistory, latestChange, sortNewestFirst, unfinishedDrafts, canUndo,
         appliedJobIds, notYetApplied,

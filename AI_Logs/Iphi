@@ -680,3 +680,177 @@ I learned that documentation written with AI still has to be checked against wha
 
 **Responsible Person:**
 Iphigénie Prud'homme
+
+
+# Sprint 4
+
+----------------------------------------------------------------------
+**Task ID/Title:** Check the Job Seeker Side Before the Sprint 3 Demo
+
+**Date:** November 19, 2026
+
+**Purpose of AI Use:**
+AI was used to check that every seeker page still worked after merging my teammates' latest changes, the day of the demo.
+
+**Chat Link or Prompt/Response:**
+No chat link included. I asked "can you check if everything seems good"
+
+**AI-Suggested Content:**
+* Ran all 137 automated tests and loaded each seeker page in a browser with test data.
+* Found a typo in seekerhomepage.html (statusText had become sta54tusText) that made Current job postings show no jobs at all, and fixed only that line.
+* Explained the new recruiter accounts my teammates added and confirmed they don't affect the seeker pages.
+
+**Validation:**
+After the fix, Current job postings, the job page, My applications and Activity all loaded with no errors in the browser. The tests didn't catch the typo because they read the page code without running it, which is why the browser check matters.
+
+**Decision:**
+**Accepted.**
+
+**Reflection:**
+I learned that passing tests don't guarantee a page works in the browser, so I check the pages by hand before a demo.
+
+**Responsible Person:**
+Iphigénie Prud'homme
+----------------------------------------------------------------------
+**Task ID/Title:** Try a Job Suggestion Feature (Not Kept)
+
+**Date:** November 19, 2026
+
+**Purpose of AI Use:**
+AI was used to explain how AI job matching could work and to build a small keyword-based version to try it.
+
+**Chat Link or Prompt/Response:**
+No chat link included. I asked "how could we do this (dont do it just explain) AI Job Matching Suggestions: Recommend relevant jobs based on user profiles and resumes", then "can we do a mini version on my branch", then "lets undo this".
+
+**AI-Suggested Content:**
+* Explained three approaches: keyword matching, text embeddings, and asking an AI model to rank and explain matches, and recommended a mix.
+* Built a "Recommended for you" section that scored jobs against my profile, with 16 tests.
+* When I asked to undo it, restored the homepage and stylesheet exactly as before and told me which two new files to delete.
+
+**Validation:**
+The AI checked that the restored files matched the earlier versions byte for byte and that all tests passed after the undo.
+
+**Decision:**
+**Rejected.**
+
+**Reflection:**
+Keyword matching isn't really AI, so I decided not to present it as an AI feature. I learned that a feature should be decided with the team before it's built.
+
+**Responsible Person:**
+Iphigénie Prud'homme
+----------------------------------------------------------------------
+**Task ID/Title:** Usability Review and Improvements of the Job Seeker Pages
+
+**Date:** November 24, 2026
+
+**Purpose of AI Use:**
+AI was used to review the usability of the seeker pages and improve how quickly a job seeker finds what they need.
+
+**Chat Link or Prompt/Response:**
+No chat link included. I asked "ok lets take a look at seeker side, i feel like userability can be improved", then "do it".
+
+**AI-Suggested Content:**
+* Reviewed all five seeker pages on a computer and phone screen with realistic test data and listed 10 problems by priority.
+* My applications: each card shows only the essentials, "Show what I sent" folds the answers and cover letter, and status filter chips (All, Pending, Interview, Offered, Rejected) with counts.
+* Current job postings: "Unfinished application" tag with Continue, New badge only for the last 2 days, red "Closes in 3 days" deadlines, no posting ID on cards.
+* Apply form: a complete profile is shown as a one-line summary with Edit, so the questions appear on the first screen.
+* Activity: status bars in each status's colour, and "2 last week" instead of a minus sign.
+* Found and fixed a bug: the apply form never checked the employer's resume requirement because it read the wrong field (documents.resume instead of documents.cv).
+
+**Validation:**
+151 tests passed. The AI compared before and after screenshots with the same data and clicked through every new interaction in a browser (filters, fold-outs, profile Edit, resume check, drafts with profile changes).
+
+**Decision:**
+**Accepted.**
+
+**Reflection:**
+Looking at the pages with realistic data showed problems I didn't notice with one or two test applications, like how long My applications became. I also learned that a field name mismatch between the recruiter and seeker sides can silently disable a rule.
+
+**Responsible Person:**
+Iphigénie Prud'homme
+----------------------------------------------------------------------
+**Task ID/Title:** Search by Requirements and Filter by Location
+
+**Date:** November 24, 2026
+
+**Purpose of AI Use:**
+AI was used to check my seeker side against the "Job Search and Listings" requirement and to fill the gaps.
+
+**Chat Link or Prompt/Response:**
+No chat link included. I asked "do i have all this on seeker side Job Search and Listings: ... Search and filter listings by keywords, location, or category ...", then "yes priority user readibility".
+
+**AI-Suggested Content:**
+* Checked each point: postings from recruiters, keyword search, location, categories and detailed descriptions.
+* Keyword search now also looks in each job's requirements and ignores accents and capitals.
+* A Location filter lists each city once, A to Z, with the number of jobs ("Montreal, QC (3)"), groups different spellings of a city, and works with the other filters.
+
+**Validation:**
+154 tests passed, including new tests for the search and the Location filter. Checked in a browser on a computer and a phone.
+
+**Decision:**
+**Accepted.**
+
+**Reflection:**
+I learned to compare my work against the exact wording of the requirement, since a grader looks for each part (here, a visible location filter).
+
+**Responsible Person:**
+Iphigénie Prud'homme
+----------------------------------------------------------------------
+**Task ID/Title:** Fix Navigation on the Job Seeker Side
+
+**Date:** November 24, 2026
+
+**Purpose of AI Use:**
+AI was used to check every link and navigation path on the seeker side and fix the gaps.
+
+**Chat Link or Prompt/Response:**
+No chat link included. I asked "check navigation", then "yes" and "remove the rpofile strength".
+
+**AI-Suggested Content:**
+* Crawled every link on the five seeker pages (desktop and phone); none were broken.
+* Signed out, the header now shows Register and Sign in instead of Log out, and "Log in to see your applications" is a link.
+* The job page's back link returns to where the job was opened from (My applications, Activity or the job list, keeping the search).
+* The profile page has Jobs / My applications / Activity tabs on phones.
+* Fixed "Sign in to apply": the login page only accepted return addresses in auth/jobs/, so seekers landed on the job list instead of the job. It now accepts seeker pages and still refuses outside websites.
+* Removed the profile strength meter from the profile page.
+
+**Validation:**
+158 tests passed, including tests for the return-address check with unsafe addresses. The AI tested full sign-in round trips in a browser.
+
+**Decision:**
+**Accepted.**
+
+**Reflection:**
+I learned that navigation problems show up in complete flows (sign in and come back) more than in single links, and that a redirect after login must be limited to our own pages for security.
+
+**Responsible Person:**
+Iphigénie Prud'homme
+----------------------------------------------------------------------
+**Task ID/Title:** Sprint 4 Planning Check, Static Analysis and Repository Clean-up
+
+**Date:** November 25, 2026
+
+**Purpose of AI Use:**
+AI was used to check my seeker side against the Sprint 4 requirements and to complete the missing items, except the AI feature.
+
+**Chat Link or Prompt/Response:**
+No chat link included. I asked "check for seeker side only if Plan Sprint 4 using the same approach followed during Sprint 3 ..." (the Sprint 4 requirements), then "do everything except the ai feature".
+
+**AI-Suggested Content:**
+* Checked each Sprint 4 requirement and listed what was done, partly done and missing.
+* Static analysis: added ESLint 9 (with its HTML plugin) for the seeker code, fixed the 6 problems it found (4 errors, 2 warnings), saved before and after reports in docs/static-analysis/, added npm run lint and a CI step.
+* Repository: moved seeker.js from backend/ to frontend/js/ and My applications to frontend/pages/seeker/, left a redirect at the old address so saved notifications still work, removed an unused stylesheet and a temporary script, and fixed the npm test script.
+* Wrote Sprint 4 user stories with one acceptance test each, linked to the automated tests, ready for GitHub Issues.
+* Updated this AI log, wrote my contribution log and this Sprint 4 report.
+
+**Validation:**
+All 159 tests and the lint check passed, including in a simulated CI run from a fresh install. The seeker pages were checked in a browser after the files moved.
+
+**Decision:**
+**Accepted with modifications.**
+
+**Reflection:**
+I learned that static analysis finds a different kind of problem than tests (unused code, silently ignored errors, names hiding other names). I also learned to keep an old address working when moving a page, because links to it may already be saved in the database.
+
+**Responsible Person:**
+Iphigénie Prud'homme

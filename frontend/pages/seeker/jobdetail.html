@@ -134,6 +134,15 @@
 
         .cc-logout:hover { background: var(--c-soft); }
 
+        /* Signed out: Register next to Sign in */
+        .cc-user [hidden] { display: none !important; }
+        .cc-register {
+          font-weight: 600;
+          color: var(--c-muted);
+          text-decoration: none;
+        }
+        .cc-register:hover { color: var(--c-ink); text-decoration: underline; }
+
 
         /* ---------- PAGE ---------- */
         .detail-page {
@@ -628,6 +637,24 @@
 
         .skill-preview:empty { display: none; }
 
+        /* Step 1 when the profile is complete: a short summary with Edit */
+        .profile-summary {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 14px;
+          padding: 14px 16px;
+          background: var(--c-hover, #f7f7f4);
+          border: 1px solid var(--c-line);
+          border-radius: 8px;
+        }
+        .profile-summary[hidden], #profile-fields[hidden] { display: none; }
+        .profile-summary-text { min-width: 0; }
+        .profile-summary-text p { margin: 0; overflow-wrap: anywhere; }
+        .profile-summary-name { font-weight: 700; }
+        .profile-summary-line { font-size: 0.9rem; color: var(--c-muted); }
+        .profile-edit-btn { flex-shrink: 0; }
+
         /* Fold-out for the longer profile parts */
         .more-profile {
           margin: 4px 0 0;
@@ -925,9 +952,9 @@
     </header>
 
     <main class="cc-wrap detail-page" id="page">
-        <a class="back-link" href="/frontend/pages/seeker/seekerhomepage.html">
+        <a class="back-link" id="back-link" href="/frontend/pages/seeker/seekerhomepage.html">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
-            Back to jobs
+            <span id="back-text">Back to jobs</span>
         </a>
 
         <!-- Loading / error message -->
@@ -968,7 +995,7 @@
                     <h2>Application submitted!</h2>
                     <p id="done-number"></p>
                     <p id="done-date"></p>
-                    <p><a href="/frontend/pages/auth/jobs/applications.html">Track it in My applications</a></p>
+                    <p><a href="/frontend/pages/seeker/applications.html">Track it in My applications</a></p>
                 </div>
             </section>
 
@@ -1000,6 +1027,18 @@
                             <h3><span class="step-num">1</span> Your profile</h3>
                             <p class="step-hint">Filled in from your profile. Anything you change here is saved to your profile when you submit.</p>
 
+                            <!-- Complete profile: shown as a short summary, with Edit to open every field -->
+                            <div class="profile-summary" id="profile-summary" hidden>
+                                <div class="profile-summary-text">
+                                    <p class="profile-summary-name" id="ps-name"></p>
+                                    <p class="profile-summary-line" id="ps-contact"></p>
+                                    <p class="profile-summary-line" id="ps-headline"></p>
+                                </div>
+                                <button type="button" class="btn-outline profile-edit-btn" id="profile-edit-btn"
+                                        aria-controls="profile-fields" aria-expanded="false">Edit</button>
+                            </div>
+
+                            <div id="profile-fields">
                             <div class="row">
                                 <div class="q-field">
                                     <label class="q-label" for="p-first">First name <span class="q-required">*</span></label>
@@ -1084,12 +1123,13 @@
                                     </div>
                                 </div>
                             </details>
+                            </div>
                         </section>
 
                         <!-- STEP 2: resume -->
                         <section class="apply-step">
                             <h3><span class="step-num">2</span> Resume</h3>
-                            <p class="step-hint">Uploading here also updates the resume on your profile.</p>
+                            <p class="step-hint" id="resume-hint">Uploading here also updates the resume on your profile.</p>
 
                             <div class="resume-box" id="resume-box">
                                 <div class="resume-file">
@@ -1188,7 +1228,7 @@
     ];
 
     let job = null;            // the posting from the server
-    let savedProfile = {};     // the profile as it was loaded (to see what changed)
+    const savedProfile = {};   // the profile as it was loaded (to see what changed)
     let hasResume = false;
     let coverSetting = "optional";
 
@@ -1328,8 +1368,58 @@
         try {
             localStorage.removeItem("user");
             sessionStorage.removeItem("currentUser");
-        } catch (err) {}
+        } catch (err) {
+            // Storage blocked (private mode): nothing saved, so nothing to forget
+        }
     });
+
+    // Signed out: "Register" and "Sign in" (coming back to this job) instead of "Log out"
+    if (!user) {
+        const area = document.querySelector(".cc-user");
+        document.getElementById("user-name").hidden = true;
+        document.getElementById("logout").hidden = true;
+        const register = el("a", "Register", "cc-register");
+        register.href = "/frontend/pages/auth/registration.html";
+        const signIn = el("a", "Sign in", "cc-logout");
+        signIn.href = LOGIN_PAGE + "?next=" + encodeURIComponent("../seeker/jobdetail.html" + window.location.search);
+        area.append(register, signIn);
+    }
+
+
+    // ---------- BACK LINK ----------
+    // Goes back to where the job was opened from: My applications, Activity or the jobs list.
+    // Going back to the jobs list uses the browser's history when possible, so the search,
+    // filters and scroll position are still there.
+    const BACK_TARGETS = [
+        { path: "/frontend/pages/seeker/applications.html", text: "Back to My applications" },
+        { path: "/frontend/pages/auth/jobs/applications.html", text: "Back to My applications", goTo: "/frontend/pages/seeker/applications.html" },
+        { path: "/frontend/pages/seeker/activity.html", text: "Back to Activity" },
+        { path: "/frontend/pages/seeker/seekerhomepage.html", text: "Back to jobs" }
+    ];
+
+    function setUpBackLink() {
+        let from = null;
+        try {
+            const referrer = new URL(document.referrer);
+            if (referrer.origin === window.location.origin) {
+                from = BACK_TARGETS.find(target => target.path === referrer.pathname) || null;
+            }
+        } catch (err) {
+            // No referrer (opened directly or from a bookmark): keep "Back to jobs"
+        }
+        const backLink = document.getElementById("back-link");
+        if (!from) return;
+        backLink.href = from.goTo || from.path;
+        document.getElementById("back-text").textContent = from.text;
+        backLink.addEventListener("click", event => {
+            // Same as the browser's Back button, which keeps the previous page as it was
+            if (window.history.length > 1) {
+                event.preventDefault();
+                window.history.back();
+            }
+        });
+    }
+    setUpBackLink();
 
 
     // ---------- SHOW THE JOB ----------
@@ -1514,7 +1604,7 @@
             document.createTextNode(status ? " · Status: " : ""),
             el("strong", status || ""),
             document.createTextNode(" · "),
-            link("View in My applications", "/frontend/pages/auth/jobs/applications.html")
+            link("View in My applications", "/frontend/pages/seeker/applications.html")
         ]);
     }
 
@@ -1549,7 +1639,8 @@
 
         setTimeout(() => {
             form.scrollIntoView({ behavior: "smooth", block: "start" });
-            document.getElementById("p-first").focus({ preventScroll: true });
+            const first = profileFields.hidden ? document.getElementById("profile-edit-btn") : document.getElementById("p-first");
+            first.focus({ preventScroll: true });
         }, 50);
     }
 
@@ -1611,6 +1702,7 @@
         // so people notice they can fill it in
         const moreEmpty = ["experience", "education", "bio"].every(n => !form.elements[n].value.trim());
         document.getElementById("more-profile").open = moreEmpty;
+        updateProfileSummary();
     }
 
     async function loadProfile() {
@@ -1632,6 +1724,46 @@
             document.getElementById("resume-name").textContent = "Couldn't check your resume";
         }
     }
+
+    // ---------- STEP 1: SHORT VERSION ----------
+    // With a complete profile (name and a valid email), step 1 is a short summary.
+    // "Edit" opens every field. The fields also open by themselves when something is
+    // missing, a draft changed the profile, or a profile field has an error.
+
+    const profileSummary = document.getElementById("profile-summary");
+    const profileFields = document.getElementById("profile-fields");
+    const profileEditBtn = document.getElementById("profile-edit-btn");
+    let editingProfile = false;
+
+    function profileComplete() {
+        const value = name => form.elements[name].value.trim();
+        return Boolean(value("first_name") && value("last_name") && EMAIL.test(value("email")));
+    }
+
+    function updateProfileSummary() {
+        const showSummary = !editingProfile && profileComplete();
+        profileSummary.hidden = !showSummary;
+        profileFields.hidden = showSummary;
+        profileEditBtn.setAttribute("aria-expanded", showSummary ? "false" : "true");
+        if (!showSummary) return;
+
+        const value = name => form.elements[name].value.trim();
+        document.getElementById("ps-name").textContent = value("first_name") + " " + value("last_name");
+        document.getElementById("ps-contact").textContent =
+            [value("email"), value("phone"), value("location")].filter(Boolean).join(" · ");
+        const headline = [value("headline"), value("skills")].filter(Boolean).join(" · ");
+        const headlineLine = document.getElementById("ps-headline");
+        headlineLine.textContent = headline;
+        headlineLine.hidden = !headline;
+    }
+
+    function showProfileFields(focus) {
+        editingProfile = true;
+        updateProfileSummary();
+        if (focus) document.getElementById("p-first").focus();
+    }
+
+    profileEditBtn.addEventListener("click", () => showProfileFields(true));
 
     function profileChanged() {
         return PROFILE_FIELDS.some(name => form.elements[name].value.trim() !== String(savedProfile[name] || "").trim());
@@ -1806,6 +1938,23 @@
     }
 
 
+    // ---------- STEP 2: RESUME SETTING ----------
+    // Job postings save the resume setting as documents.cv ("required" by default,
+    // "optional" or "off"). Older postings may say documents.resume.
+    function resumeRequirement() {
+        const docs = job.documents || {};
+        return docs.cv || docs.resume || "optional";
+    }
+
+    function setupResumeStep() {
+        if (resumeRequirement() !== "required") return;
+        const hint = document.getElementById("resume-hint");
+        hint.textContent = "";
+        hint.append(el("span", "Required", "q-required"),
+            document.createTextNode(" for this job. Uploading here also updates the resume on your profile."));
+    }
+
+
     // ---------- STEP 4: COVER LETTER ----------
 
     function setupCoverLetter() {
@@ -1944,6 +2093,7 @@
         Object.entries(draft.profileEdits || {}).forEach(([name, value]) => {
             if (form.elements[name]) form.elements[name].value = value;
         });
+        if (Object.keys(draft.profileEdits || {}).length) showProfileFields(false);
         updateSkillPreview();
         updateMoreSummary();
         if (["experience", "education", "bio", "portfolio", "pref_work_arrangement", "employment_type"]
@@ -1974,6 +2124,7 @@
     // Clears the draft and puts the form back to the profile as saved
     function discardDraft() {
         deleteDraft();
+        editingProfile = false;
         fillProfileFields(Object.assign({}, savedProfile));
         form.querySelectorAll('#questions input[type="radio"]').forEach(r => { r.checked = false; });
         form.querySelectorAll('#questions .q-input').forEach(input => { input.value = ""; });
@@ -2036,7 +2187,7 @@
         }
 
         // Resume, if the employer requires one
-        const resumeSetting = job.documents && job.documents.resume;
+        const resumeSetting = resumeRequirement();
         if (resumeSetting === "required" && !hasResume) {
             const box = document.getElementById("resume-box");
             box.classList.add("has-error");
@@ -2057,6 +2208,7 @@
         }
 
         if (firstBad) {
+            if (profileFields.contains(firstBad)) showProfileFields(false);
             applyMessage.textContent = "Some required fields are missing.";
             firstBad.scrollIntoView({ behavior: "smooth", block: "center" });
             const input = firstBad.querySelector("input, textarea");
@@ -2173,6 +2325,7 @@
         }
 
         buildQuestions();
+        setupResumeStep();
         setupCoverLetter();
         await loadProfile();
 

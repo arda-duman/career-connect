@@ -43,9 +43,12 @@ function allFiles(dir) {
   });
 }
 
-// Finds a page by file name anywhere under frontend/pages
+// A page that only forwards to another address (an old address kept for old links)
+const isRedirect = (file) => fs.readFileSync(file, "utf8").includes('http-equiv="refresh"');
+
+// Finds a page by file name anywhere under frontend/pages (skipping redirect pages)
 function findPage(fileName) {
-  const matches = allFiles(PAGES_DIR).filter((file) => path.basename(file) === fileName);
+  const matches = allFiles(PAGES_DIR).filter((file) => path.basename(file) === fileName && !isRedirect(file));
   assert.ok(matches.length > 0, fileName + " was not found under frontend/pages");
   return matches[0];
 }
@@ -54,7 +57,7 @@ function readPage(fileName) {
   return fs.readFileSync(findPage(fileName), "utf8");
 }
 
-// A page's HTML plus any of our own scripts it loads (like /backend/seeker.js),
+// A page's HTML plus any of our own scripts it loads (like /frontend/js/seeker.js),
 // since the shared code (API addresses, sign-in, drafts) lives there
 function pageCode(fileName) {
   const pagePath = findPage(fileName);
@@ -66,7 +69,7 @@ function pageCode(fileName) {
   return [html, ...scripts].join("\n");
 }
 
-// The three sections of the seeker side (My applications is pages/auth/jobs/applications.html)
+// The three sections of the seeker side (all in frontend/pages/seeker/)
 const SEEKER_PAGES = ["seekerhomepage.html", "applications.html", "activity.html"];
 
 
@@ -141,3 +144,158 @@ test("signed-in pages work with both Stay signed in and a normal login", () => {
 
 // Dashboard pages (My applications, Activity, sidebar links, Save for later and broken links)
 // are tested in dashboard.test.js.
+
+
+
+// ---------- USABILITY: JOB CARDS AND THE APPLY FORM ----------
+
+const Analytics = require(path.join(REPO_ROOT, "frontend", "js", "analytics.js"));
+
+test("'New' is only shown for postings from the last 2 days", () => {
+  const now = new Date(2026, 10, 24, 12);
+  const daysAgo = days => new Date(now.getTime() - days * 86400000).toISOString();
+  assert.strictEqual(Analytics.isNewPosting(daysAgo(0.5), now), true);
+  assert.strictEqual(Analytics.isNewPosting(daysAgo(1.9), now), true);
+  assert.strictEqual(Analytics.isNewPosting(daysAgo(2), now), false);
+  assert.strictEqual(Analytics.isNewPosting(daysAgo(6), now), false);
+  assert.strictEqual(Analytics.isNewPosting(null, now), false);
+  assert.ok(readPage("seekerhomepage.html").includes("Analytics.isNewPosting(job.createdAt)"));
+});
+
+test("deadlines in the next 7 days say how soon they close", () => {
+  const now = new Date(2026, 10, 24, 13);   // Nov 24, 1 p.m.
+  const text = deadline => Analytics.deadlineInfo(deadline, now);
+  assert.deepStrictEqual(text("2026-11-24"), { text: "Closes today", soon: true });
+  assert.deepStrictEqual(text("2026-11-25"), { text: "Closes tomorrow", soon: true });
+  assert.deepStrictEqual(text("2026-12-01"), { text: "Closes in 7 days", soon: true });
+  assert.deepStrictEqual(text("2026-12-20T00:00:00Z"), { text: "Apply by Dec 20", soon: false });
+  assert.strictEqual(text("2026-11-23").closed, true);
+  assert.strictEqual(text(null), null);
+  assert.strictEqual(text("not a date"), null);
+  assert.ok(readPage("seekerhomepage.html").includes('"is-deadline" + (deadline.soon ? " is-soon" : "")'));
+});
+
+test("job cards don't show the posting ID (the 'Have a posting ID?' box covers it)", () => {
+  const page = readPage("seekerhomepage.html");
+  const card = page.slice(page.indexOf("function makeJobItem"), page.indexOf("// ---------- FAVORITES"));
+  assert.ok(!card.includes('"ID " + job.postingId'), "the posting ID shouldn't be on the card");
+  assert.ok(page.includes('id="id-form"'), "the posting ID search should still be there");
+});
+
+test("a job with an unfinished application says so and opens the filled-in form", () => {
+  const page = readPage("seekerhomepage.html");
+  assert.ok(page.includes('const myDrafts = userId && !isRecruiter ? loadDrafts() : {};'));
+  assert.ok(page.includes('(draft ? "&apply=1" : "")'), "the card should go straight back to the form");
+  assert.ok(page.includes('"Unfinished application"') && page.includes('draft ? "Continue" : "View details"'));
+});
+
+test("the apply form shows a complete profile as a short summary with Edit", () => {
+  const html = readPage("jobdetail.html");
+  assert.ok(html.includes('id="profile-summary"') && html.includes('id="profile-edit-btn"'), "missing the summary and its Edit button");
+  assert.ok(html.includes('<div id="profile-fields">'), "the profile fields should be grouped so they can be hidden");
+  assert.ok(html.includes("const showSummary = !editingProfile && profileComplete();"), "summary only when name and email are filled in");
+  assert.ok(html.includes("if (profileFields.contains(firstBad)) showProfileFields(false);"), "an error in a profile field should open the fields");
+  assert.ok(html.includes("if (Object.keys(draft.profileEdits || {}).length) showProfileFields(false);"), "a draft with profile changes should open the fields");
+});
+
+test("the apply form checks the resume setting that job postings actually save (documents.cv)", () => {
+  const html = readPage("jobdetail.html");
+  assert.ok(html.includes("return docs.cv || docs.resume || \"optional\";"));
+  assert.ok(html.includes("const resumeSetting = resumeRequirement();"));
+  assert.ok(require(path.join(__dirname, "..", "models", "job_posting.js")).schema.path("documents.cv"),
+    "job postings should still have documents.cv");
+});
+
+
+// ---------- SEARCH BY KEYWORD AND FILTER BY LOCATION ----------
+
+test("keyword search also looks in the requirements, and ignores accents and case", () => {
+  const job = { title: "Web Developer", company: "Northwind", location: "Montréal, QC", requirements: "React and Node.js", description: "Build our portal." };
+  assert.strictEqual(Analytics.matchesKeywords(job, "react"), true, "a skill only in the requirements should be found");
+  assert.strictEqual(Analytics.matchesKeywords(job, "MONTREAL developer"), true, "accents and case shouldn't matter");
+  assert.strictEqual(Analytics.matchesKeywords(job, "react python"), false, "every word typed must be there");
+  assert.strictEqual(Analytics.matchesKeywords(job, "   "), true, "an empty search shows everything");
+  assert.ok(readPage("seekerhomepage.html").includes("return Analytics.matchesKeywords(job, searchText);"));
+});
+
+test("the Location filter lists each city once, with how many jobs, A to Z", () => {
+  const jobs = [
+    { location: "Montreal, QC" }, { location: "Montréal, QC" }, { location: "Montreal, QC" },
+    { location: "Laval, QC" }, { location: "Toronto, ON" }, { location: "" }, {}
+  ];
+  assert.deepStrictEqual(Analytics.locationOptions(jobs), [
+    { key: "laval", label: "Laval, QC", count: 1 },
+    { key: "montreal", label: "Montreal, QC", count: 3 },
+    { key: "toronto", label: "Toronto, ON", count: 1 }
+  ]);
+  assert.strictEqual(Analytics.cityKey("Montréal, QC"), Analytics.cityKey("montreal"));
+  assert.deepStrictEqual(Analytics.locationOptions(undefined), []);
+});
+
+test("the Location filter sits with the other filters and is cleared by Clear filters", () => {
+  const page = readPage("seekerhomepage.html");
+  assert.ok(page.includes('<label class="visually-hidden" for="location-filter">Location</label>'), "the filter needs a label for screen readers");
+  assert.ok(page.includes("Analytics.cityKey(job.location) === locationSelect.value"), "jobs should be filtered by city");
+  assert.ok(page.includes("return locationOk && typeOk && workplaceOk;"), "location works together with the other filters");
+  const clear = page.slice(page.indexOf('getElementById("show-all").addEventListener'));
+  assert.ok(clear.includes('locationSelect.value = "";'), "Clear filters should reset the location");
+});
+
+
+
+// ---------- NAVIGATION ----------
+
+test("signed out, the header offers Sign in and Register instead of Log out", () => {
+  const seekerJs = fs.readFileSync(path.join(REPO_ROOT, "frontend", "js", "seeker.js"), "utf8");
+  assert.ok(seekerJs.includes("if (!user) showSignedOutHeader();"), "Jobs, My applications and Activity");
+  assert.ok(readPage("jobdetail.html").includes('const signIn = el("a", "Sign in", "cc-logout");'), "the job page");
+});
+
+test("after signing in, seekers come back to the page they were on (only our own pages)", () => {
+  const html = readPage("login.html");
+  const match = html.match(/const ownPage = (\/.*\/);/);
+  assert.ok(match, "login.html should check the page to come back to");
+  const ownPage = eval(match[1]);
+  const accepted = next => ownPage.test(next) && !next.includes("..", 3);
+  for (const next of ["jobs/applications.html", "../seeker/activity.html", "../seeker/jobdetail.html?id=A-000000005&apply=1"]) {
+    assert.ok(accepted(next), next + " should be accepted");
+  }
+  for (const next of ["https://example.com", "//example.com/x.html", "../seeker/../../../x.html", "javascript:alert(1)", "../recruiter/my-postings.html"]) {
+    assert.ok(!accepted(next), next + " should be refused");
+  }
+});
+
+test("the job page's back link returns to where the job was opened from", () => {
+  const html = readPage("jobdetail.html");
+  for (const text of ["Back to My applications", "Back to Activity", "Back to jobs"]) {
+    assert.ok(html.includes('text: "' + text + '"'), "missing " + text);
+  }
+  assert.ok(html.includes("referrer.origin === window.location.origin"), "only pages from this site count");
+});
+
+test("the profile page has the Jobs / Applications / Activity links on phones too", () => {
+  const html = readPage("profile-management.html");
+  assert.ok(!/\.summary-links\s*\{\s*display:\s*none/.test(html), "the shortcuts shouldn't be hidden on small screens");
+  assert.ok(html.includes('<span class="link-short">Jobs</span>'));
+});
+
+
+
+// ---------- REPOSITORY LAYOUT (Sprint 4 clean-up) ----------
+
+test("the job seeker pages and their shared code are in the frontend folders", () => {
+  for (const file of ["seekerhomepage.html", "jobdetail.html", "applications.html", "activity.html"]) {
+    assert.ok(fs.existsSync(path.join(PAGES_DIR, "seeker", file)), file + " should be in frontend/pages/seeker/");
+  }
+  assert.ok(fs.existsSync(path.join(REPO_ROOT, "frontend", "js", "seeker.js")), "seeker.js is frontend code: frontend/js/");
+  assert.ok(!fs.existsSync(path.join(REPO_ROOT, "backend", "seeker.js")), "backend/seeker.js should be removed");
+});
+
+test("the old My applications address forwards to the new one (old notifications keep working)", () => {
+  const old = path.join(PAGES_DIR, "auth", "jobs", "applications.html");
+  const html = fs.readFileSync(old, "utf8");
+  assert.ok(html.includes('content="0; url=/frontend/pages/seeker/applications.html"'));
+  assert.ok(html.includes('window.location.replace("/frontend/pages/seeker/applications.html" + window.location.search + window.location.hash)'));
+  const triggers = fs.readFileSync(path.join(__dirname, "..", "notification_triggers.js"), "utf8");
+  assert.ok(triggers.includes('seekerApplications: "/frontend/pages/seeker/applications.html"'), "new notifications should use the new address");
+});
