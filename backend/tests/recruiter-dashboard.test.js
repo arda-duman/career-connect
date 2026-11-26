@@ -555,3 +555,24 @@ describe("Recruiter pages look like the job seeker pages", () => {
     assert.ok(html.includes("showPostingId(posting.postingId)"), "editing should show the posting's real ID");
   });
 });
+
+
+describe("Static analysis of the recruiter code", () => {
+  const ROOT = path.join(__dirname, "..", "..");
+  const RECRUITER_FILES = ["frontend/pages/recruiter/*.html", "frontend/js/recruiter-layout.js",
+    "backend/job_postings.js", "backend/tests/recruiter-dashboard.test.js"];
+
+  test("npm run lint (run by CI) checks every recruiter file, and lint:recruiter checks them alone", () => {
+    const scripts = JSON.parse(fs.readFileSync(path.join(ROOT, "backend", "package.json"), "utf8")).scripts;
+    for (const file of RECRUITER_FILES) {
+      assert.ok(scripts.lint.includes(file), "npm run lint is missing " + file);
+      assert.ok(scripts["lint:recruiter"].includes(file), "npm run lint:recruiter is missing " + file);
+    }
+  });
+
+  test("the before and after reports are kept, and the after report has no problems", () => {
+    const folder = path.join(ROOT, "docs", "static-analysis");
+    assert.ok(fs.existsSync(path.join(folder, "eslint-recruiter-before.txt")));
+    assert.ok(fs.readFileSync(path.join(folder, "eslint-recruiter-after.txt"), "utf8").includes("No problems found (0 errors, 0 warnings)."));
+  });
+});

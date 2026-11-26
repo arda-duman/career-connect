@@ -161,11 +161,11 @@
   }
 
   // One "Label / value" pair in a list of facts
-  function addFact(list, label, value) {
+  function addFact(factList, label, value) {
     if (!value) return;
     const row = el("div");
     row.append(el("dt", label), el("dd", value));
-    list.appendChild(row);
+    factList.appendChild(row);
   }
 
   // ----- Filters -----
