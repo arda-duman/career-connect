@@ -85,4 +85,5 @@ feature and isn't part of this check. ESLint found no problems in the lines of `
 
 ### Commit with the fixes
 
-The commit that fixes these issues references this report in its message.
+[`8d30fc5` – Fix ESLint issue on recruiter side](https://github.com/arda-duman/career-connect/commit/8d30fc5c5f7199b8ec014d0232d124c055020218)
+(branch `final-recruiter-side`, November 26, 2026)
