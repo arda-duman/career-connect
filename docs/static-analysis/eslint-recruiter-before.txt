@@ -1,0 +1,8 @@
+ESLint 9.39.5 report, recruiter side, BEFORE fixes (2026-11-26)
+Command: cd backend && npm run lint:recruiter
+
+
+frontend/pages/recruiter/applicants.html
+  164:20  warning  'list' is already declared in the upper scope on line 28 column 7  no-shadow
+
+✖ 1 problem (0 errors, 1 warning)

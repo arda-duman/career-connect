@@ -1,10 +1,10 @@
-// ESLint (static analysis) for the job seeker side of Career Connect.
+// ESLint (static analysis) for the job seeker and recruiter sides of Career Connect.
 // Run from the backend folder:  npm run lint
 // The CI pipeline runs it on every push and pull request.
 //
 // What it checks: the recommended JavaScript rules (undefined names, unused code,
 // unreachable code, ...) plus a few rules that catch common bugs (=== instead of ==,
-// const/let instead of var). It reads the <script> parts of the seeker pages too.
+// const/let instead of var). It reads the <script> parts of the seeker and recruiter pages too.
 
 // The packages are installed in backend/ (npm install there)
 const path = require("path");
@@ -81,6 +81,43 @@ module.exports = [
         rules: SHARED_RULES
     },
 
+    // ---------- RECRUITER SIDE ----------
+
+    // The <script> parts of the recruiter pages (each page has its own code)
+    {
+        files: ["frontend/pages/recruiter/*.html"],
+        plugins: { html },
+        languageOptions: {
+            ecmaVersion: 2022,
+            sourceType: "script",
+            globals: globals.browser
+        },
+        rules: SHARED_RULES
+    },
+
+    // Header and side card of the recruiter pages
+    {
+        files: ["frontend/js/recruiter-layout.js"],
+        languageOptions: {
+            ecmaVersion: 2022,
+            sourceType: "script",
+            globals: globals.browser
+        },
+        rules: SHARED_RULES
+    },
+
+    // Recruiter routes (postings, applicants, status changes) and their tests (Node)
+    {
+        files: ["backend/job_postings.js", "backend/tests/recruiter-dashboard.test.js"],
+        languageOptions: {
+            ecmaVersion: 2022,
+            sourceType: "commonjs",
+            globals: globals.node
+        },
+        rules: SHARED_RULES
+    },
+
+    // ---------- SEEKER TESTS ----------
     // The seeker tests (Node)
     {
         files: ["backend/tests/dashboard.test.js", "backend/tests/favorites.test.js", "backend/tests/job_postings.test.js"],

@@ -92,7 +92,7 @@
 
     // ---------- INTERVIEWS ----------
 
-    // What isn't known yet shows as this (placeholders until the recruiter side sends details)
+    // What isn't known yet shows as this (the recruiter hasn't filled in that detail)
     const TO_BE_CONFIRMED = "To be confirmed";
 
     // Applications at the interview stage. Ones with an interview date come first
@@ -114,9 +114,9 @@
             });
     }
 
-    // The interview details to show. The recruiter side doesn't send them yet, so every
-    // missing field is a placeholder. When an application has
-    // interview: { date, format, location, contact }, those are used instead.
+    // The interview details to show. The recruiter adds them on the Applicants page with the
+    // Interview status: interview: { date, format, location, contact }, all optional.
+    // Every missing field is a placeholder.
     function interviewDetails(app) {
         const info = (app && app.interview) || {};
         const change = app ? sortedHistory(app).filter(c => c.status === "Interview").pop() : null;
@@ -135,7 +135,7 @@
     // What the interview card shows (see interviewDetails above):
     //   "details"     - the employer sent some details: only those rows are shown,
     //                   plus the employer's note if there is one
-    //   "note"        - only a note (what the recruiter page sends today): the note is
+    //   "note"        - only a note, no details: the note is
     //                   shown as the interview details, with no "To be confirmed" rows
     //   "placeholder" - nothing yet: the four rows say "To be confirmed"
     function interviewView(app) {

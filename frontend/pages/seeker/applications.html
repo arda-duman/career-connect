@@ -70,7 +70,7 @@
             <!-- MY APPLICATIONS -->
             <div class="cc-main">
                 <!-- Applications at the interview stage, with the interview details
-                     (placeholders until the recruiter side sends them) -->
+                     (placeholders for the details the recruiter hasn't filled in) -->
                 <section class="job-results" id="interviews-section" hidden>
                     <div class="job-results-head">
                         <h2>Interviews</h2>
@@ -336,7 +336,7 @@
         card.appendChild(top);
 
         if (view.mode === "note") {
-            // Only a note from the employer (what the recruiter page sends today):
+            // Only a note from the employer, no details:
             // show it as the interview details
             const details = el("div", null, "interview-note");
             details.appendChild(el("p", "Interview details from the employer", "interview-note-label"));

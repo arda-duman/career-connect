@@ -486,3 +486,316 @@ describe("The recruiter pages", () => {
     }
   });
 });
+
+describe("Recruiter pages look like the job seeker pages", () => {
+  const PAGES = ["my-postings.html", "applicants.html", "create-job-posting.html"];
+  const read = (...parts) => fs.readFileSync(path.join(__dirname, "..", "..", "frontend", "pages", ...parts), "utf8");
+  const layoutScript = () => fs.readFileSync(path.join(__dirname, "..", "..", "frontend", "js", "recruiter-layout.js"), "utf8");
+
+  test("every recruiter page uses the seeker layout: header, profile card and side tabs", () => {
+    for (const file of PAGES) {
+      const html = read("recruiter", file);
+      assert.ok(html.includes('href="../../css/seeker.css"'), file + " should load seeker.css");
+      assert.ok(html.includes('<body class="seeker-page recruiter-page">'), file + " should use the seeker page style");
+      assert.ok(html.includes('<header class="cc-header">') && html.includes('class="cc-wrap cc-layout"'), file + " is missing the shared header or layout");
+      assert.ok(html.includes('<script src="../../js/recruiter-layout.js"></script>'), file + " should fill in the recruiter's name");
+    }
+  });
+
+  test("the header has My profile and Log out, and the tabs lead to every recruiter section", () => {
+    for (const file of PAGES) {
+      const html = read("recruiter", file);
+      assert.ok(html.includes('class="cc-header-profile" href="../auth/profile-management.html"'), file + " has no profile link");
+      // Each page's own script signs out from the link with id="sign-out"
+      assert.ok(html.includes('class="cc-logout" href="../auth/login.html" id="sign-out">Log out</a>'), file + " has no Log out");
+      for (const tab of ["my-postings.html", "create-job-posting.html"]) {
+        assert.ok(html.includes('<a class="cc-tab" href="' + tab + '"'), file + " is missing the tab to " + tab);
+      }
+      // Recruiters stay on their side: no tab to the job seekers' job list
+      assert.ok(!html.includes('class="cc-tab" href="../seeker/'), file + " links a tab to the seeker pages");
+    }
+  });
+
+  test("the current section is highlighted (editing a posting counts as My postings)", () => {
+    assert.ok(read("recruiter", "my-postings.html").includes('href="my-postings.html" aria-current="page"'));
+    assert.ok(read("recruiter", "applicants.html").includes('href="my-postings.html" aria-current="page"'));
+    assert.ok(read("recruiter", "create-job-posting.html").includes('href="create-job-posting.html" aria-current="page"'));
+    assert.ok(layoutScript().includes('postingsTab.setAttribute("aria-current", "page")'));
+  });
+
+  test("on the profile page, recruiters are sent back to My postings, not the job seekers' job list", () => {
+    const profile = read("auth", "profile-management.html");
+    const recruiterPart = profile.slice(profile.indexOf("// ---------- RECRUITER VERSION ----------"));
+    assert.ok(recruiterPart.includes('document.querySelector(".cc-logo").href = MY_POSTINGS;'));
+    assert.ok(recruiterPart.includes("backLink.href = MY_POSTINGS;"));
+    assert.ok(recruiterPart.includes('.summary-links a[href="/frontend/pages/seeker/seekerhomepage.html"]\').remove()'));
+    // Post a job is one click away, like on the recruiter pages
+    assert.ok(recruiterPart.includes('postLink.href = "/frontend/pages/recruiter/create-job-posting.html";'));
+    // Job preferences and Resume are only for job seekers
+    assert.ok(recruiterPart.includes('document.querySelector("#pref-work-arrangement").closest("section").hidden = true;'));
+    assert.ok(recruiterPart.includes('document.querySelector("#resume").closest("section").hidden = true;'));
+  });
+
+  test("every recruiter page reads the signed-in user in the same order as the profile and seeker pages", () => {
+    const SAME_ORDER = 'JSON.parse(localStorage.getItem("user") || sessionStorage.getItem("currentUser"))';
+    for (const file of PAGES) assert.ok(read("recruiter", file).includes(SAME_ORDER), file + " reads the user in a different order");
+    assert.ok(layoutScript().includes(SAME_ORDER));
+  });
+
+  test("recruiters who land on the job seeker pages (like after logging in) are sent to My postings", () => {
+    const seeker = fs.readFileSync(path.join(__dirname, "..", "..", "frontend", "js", "seeker.js"), "utf8");
+    assert.ok(seeker.includes("/\\/(seekerhomepage|applications|activity)\\.html$/.test(window.location.pathname)"));
+    assert.ok(seeker.includes('const MY_POSTINGS_PAGE = "/frontend/pages/recruiter/my-postings.html";'));
+  });
+
+  test("the posting ID is shown as text, not as an empty field", () => {
+    const html = read("recruiter", "create-job-posting.html");
+    assert.ok(!html.includes('<input type="text" id="posting_id"'), "the posting ID shouldn't be an input");
+    assert.ok(html.includes('id="posting_id"') && html.includes("Assigned when you publish"));
+    assert.ok(html.includes("showPostingId(posting.postingId)"), "editing should show the posting's real ID");
+  });
+});
+
+
+describe("Static analysis of the recruiter code", () => {
+  const ROOT = path.join(__dirname, "..", "..");
+  const RECRUITER_FILES = ["frontend/pages/recruiter/*.html", "frontend/js/recruiter-layout.js",
+    "backend/job_postings.js", "backend/tests/recruiter-dashboard.test.js"];
+
+  test("npm run lint (run by CI) checks every recruiter file, and lint:recruiter checks them alone", () => {
+    const scripts = JSON.parse(fs.readFileSync(path.join(ROOT, "backend", "package.json"), "utf8")).scripts;
+    for (const file of RECRUITER_FILES) {
+      assert.ok(scripts.lint.includes(file), "npm run lint is missing " + file);
+      assert.ok(scripts["lint:recruiter"].includes(file), "npm run lint:recruiter is missing " + file);
+    }
+  });
+
+  test("the before and after reports are kept, and the after report has no problems", () => {
+    const folder = path.join(ROOT, "docs", "static-analysis");
+    assert.ok(fs.existsSync(path.join(folder, "eslint-recruiter-before.txt")));
+    assert.ok(fs.readFileSync(path.join(folder, "eslint-recruiter-after.txt"), "utf8").includes("No problems found (0 errors, 0 warnings)."));
+  });
+});
+
+
+// ===================================================================
+describe("Interview details", () => {
+  const changeStatus = (posting, application, body) =>
+    send("PATCH", "/" + posting._id + "/applications/" + application._id, { userId: OWNER, ...body });
+
+  test("moving an application to Interview can save the date, format, location and contact", async (t) => {
+    const posting = makePosting();
+    mockPosting(t, posting);
+    const application = makeApplication(posting);
+    const save = mockApplication(t, application);
+
+    const result = await changeStatus(posting, application, {
+      status: "Interview",
+      note: "Bring your portfolio",
+      interview: { date: "2026-12-03T15:00:00.000Z", format: "Video call", location: "  https://meet.example.com/abc  ", contact: "Sam Lee, sam@acme.com" },
+    });
+
+    assert.strictEqual(result.status, 200, result.body.message);
+    assert.strictEqual(save.mock.callCount(), 1);
+    assert.strictEqual(application.status, "Interview");
+    assert.strictEqual(application.interview.date.toISOString(), "2026-12-03T15:00:00.000Z");
+    assert.strictEqual(application.interview.format, "Video call");
+    assert.strictEqual(application.interview.location, "https://meet.example.com/abc", "spaces are trimmed");
+    assert.strictEqual(application.interview.contact, "Sam Lee, sam@acme.com");
+    // The applicant gets the details back with the application (My applications > Interviews)
+    assert.strictEqual(result.body.application.interview.format, "Video call");
+  });
+
+  test("every detail is optional", async (t) => {
+    const posting = makePosting();
+    mockPosting(t, posting);
+    const application = makeApplication(posting);
+    mockApplication(t, application);
+
+    const result = await changeStatus(posting, application, { status: "Interview", interview: { date: "", format: "Phone call", location: "", contact: "" } });
+
+    assert.strictEqual(result.status, 200, result.body.message);
+    assert.strictEqual(application.interview.format, "Phone call");
+    assert.strictEqual(application.interview.date, undefined);
+    assert.strictEqual(application.interview.location, undefined);
+  });
+
+  test("changing only the details of an interview saves them without a new history entry", async (t) => {
+    const posting = makePosting();
+    mockPosting(t, posting);
+    const application = makeApplication(posting, {
+      status: "Interview",
+      statusHistory: [{ status: "Applied" }, { status: "Interview" }],
+      interview: { date: new Date("2026-12-03T15:00:00Z"), format: "Video call" },
+    });
+    const save = mockApplication(t, application);
+
+    const result = await changeStatus(posting, application, { status: "Interview", interview: { date: "2026-12-04T15:00:00.000Z", format: "In person", location: "1455 De Maisonneuve W." } });
+
+    assert.strictEqual(result.status, 200, result.body.message);
+    assert.strictEqual(result.body.message, "Interview details saved.");
+    assert.strictEqual(save.mock.callCount(), 1);
+    assert.strictEqual(application.statusHistory.length, 2, "no extra history entry");
+    assert.strictEqual(application.interview.format, "In person");
+    assert.strictEqual(application.interview.date.toISOString(), "2026-12-04T15:00:00.000Z");
+  });
+
+  test("sending the same details again changes nothing", async (t) => {
+    const posting = makePosting();
+    mockPosting(t, posting);
+    const application = makeApplication(posting, {
+      status: "Interview",
+      interview: { date: new Date("2026-12-03T15:00:00Z"), format: "Video call" },
+    });
+    const save = mockApplication(t, application);
+
+    const result = await changeStatus(posting, application, { status: "Interview", interview: { date: "2026-12-03T15:00:00.000Z", format: "Video call" } });
+
+    assert.strictEqual(result.status, 200);
+    assert.strictEqual(save.mock.callCount(), 0);
+  });
+
+  test("a wrong date or format is refused and nothing is saved", async (t) => {
+    const posting = makePosting();
+    mockPosting(t, posting);
+    const application = makeApplication(posting);
+    const save = mockApplication(t, application);
+
+    const badDate = await changeStatus(posting, application, { status: "Interview", interview: { date: "next Tuesday-ish" } });
+    const badFormat = await changeStatus(posting, application, { status: "Interview", interview: { format: "Carrier pigeon" } });
+    const notAnObject = await changeStatus(posting, application, { status: "Interview", interview: "tomorrow" });
+
+    assert.strictEqual(badDate.status, 400);
+    assert.strictEqual(badFormat.status, 400);
+    assert.strictEqual(notAnObject.status, 400);
+    assert.strictEqual(save.mock.callCount(), 0);
+    assert.strictEqual(application.status, "Applied");
+  });
+
+  test("details can only go with the Interview status", async (t) => {
+    const posting = makePosting();
+    mockPosting(t, posting);
+    const application = makeApplication(posting);
+    const save = mockApplication(t, application);
+
+    const result = await changeStatus(posting, application, { status: "Offered", interview: { format: "Video call" } });
+
+    assert.strictEqual(result.status, 400);
+    assert.strictEqual(save.mock.callCount(), 0);
+  });
+
+  test("another recruiter cannot set interview details", async (t) => {
+    const posting = makePosting();
+    mockPosting(t, posting);
+    const application = makeApplication(posting);
+    const save = mockApplication(t, application);
+
+    const result = await send("PATCH", "/" + posting._id + "/applications/" + application._id, {
+      userId: OTHER_RECRUITER, status: "Interview", interview: { format: "Video call" },
+    });
+
+    assert.strictEqual(result.status, 403);
+    assert.strictEqual(save.mock.callCount(), 0);
+  });
+});
+
+
+// ===================================================================
+describe("Create job postings", () => {
+  // Saving is recorded instead of written, and the posting number comes from a stand-in counter
+  function mockCreate(t, nextNumber = 7) {
+    const save = t.mock.method(JobPosting.prototype, "save", async function () { return this; });
+    const counter = t.mock.method(Counter, "next", async () => nextNumber);
+    return { save, counter };
+  }
+
+  const NEW_POSTING = {
+    title: "Data Analyst",
+    company: "Northwind Labs",
+    location: "Montreal, QC",
+    description: "Turn data into decisions.",
+    requirements: "SQL, Excel",
+    contactEmail: "jobs@northwind.com",
+    createdBy: OWNER,
+  };
+
+  test("publishing a posting gives it the next posting ID", async (t) => {
+    const { save, counter } = mockCreate(t, 7);
+
+    const result = await send("POST", "", { ...NEW_POSTING, action: "publish" });
+
+    assert.strictEqual(result.status, 201, result.body.message);
+    assert.strictEqual(result.body.message, "Posting published.");
+    assert.strictEqual(result.body.posting.status, "published");
+    assert.strictEqual(result.body.posting.postingId, "A-000000007");
+    assert.strictEqual(counter.mock.callCount(), 1);
+    assert.strictEqual(save.mock.callCount(), 1);
+    const saved = save.mock.calls[0].this;
+    assert.strictEqual(String(saved.createdBy), OWNER, "the posting belongs to the recruiter who created it");
+    assert.strictEqual(saved.documents.cv, "required", "a resume is required unless the recruiter changes it");
+  });
+
+  test("a draft can be unfinished and gets no posting ID", async (t) => {
+    const { save, counter } = mockCreate(t);
+
+    const result = await send("POST", "", { title: "Backend Developer", createdBy: OWNER, action: "draft" });
+
+    assert.strictEqual(result.status, 201, result.body.message);
+    assert.strictEqual(result.body.message, "Draft saved.");
+    assert.strictEqual(result.body.posting.status, "draft");
+    assert.strictEqual(result.body.posting.postingId, null);
+    assert.strictEqual(counter.mock.callCount(), 0, "drafts don't use up a posting number");
+    assert.strictEqual(save.mock.callCount(), 1);
+  });
+
+  test("publishing checks the required fields, without using up a posting number", async (t) => {
+    const { save, counter } = mockCreate(t);
+    const missingCompany = { ...NEW_POSTING, company: "", action: "publish" };
+    const badSalary = { ...NEW_POSTING, salary: { min: 90000, max: 50000, period: "year" }, action: "publish" };
+
+    const noCompany = await send("POST", "", missingCompany);
+    const wrongSalary = await send("POST", "", badSalary);
+
+    assert.strictEqual(noCompany.status, 400);
+    assert.strictEqual(noCompany.body.message, "Company name is required.");
+    assert.strictEqual(wrongSalary.status, 400);
+    assert.strictEqual(wrongSalary.body.message, "Minimum salary can't be greater than maximum salary.");
+    assert.strictEqual(counter.mock.callCount(), 0);
+    assert.strictEqual(save.mock.callCount(), 0);
+  });
+
+  test("saving a draft again updates the same draft instead of making a new one", async (t) => {
+    const draft = makePosting({ status: "draft", postingNumber: undefined, postingId: undefined, company: "" });
+    const findById = t.mock.method(JobPosting, "findById", async () => draft);
+    const { save } = mockCreate(t);
+
+    const result = await send("POST", "", { ...NEW_POSTING, id: String(draft._id), action: "draft" });
+
+    assert.strictEqual(result.status, 201, result.body.message);
+    assert.strictEqual(findById.mock.callCount(), 1);
+    assert.strictEqual(String(result.body.posting.id), String(draft._id), "same draft");
+    assert.strictEqual(draft.company, "Northwind Labs", "the new details are saved on it");
+    assert.strictEqual(save.mock.callCount(), 1);
+  });
+
+  test("another recruiter cannot overwrite someone else's draft", async (t) => {
+    const draft = makePosting({ status: "draft", postingNumber: undefined, postingId: undefined });
+    t.mock.method(JobPosting, "findById", async () => draft);
+    const { save } = mockCreate(t);
+
+    const result = await send("POST", "", { ...NEW_POSTING, id: String(draft._id), createdBy: OTHER_RECRUITER, action: "draft" });
+
+    assert.strictEqual(result.status, 403);
+    assert.strictEqual(save.mock.callCount(), 0);
+  });
+
+  test("the page can't choose its own posting ID or status", async (t) => {
+    const { save } = mockCreate(t, 8);
+
+    const result = await send("POST", "", { ...NEW_POSTING, postingId: "A-999999999", postingNumber: 999, status: "archived", action: "publish" });
+
+    assert.strictEqual(result.status, 201, result.body.message);
+    assert.strictEqual(result.body.posting.postingId, "A-000000008");
+    assert.strictEqual(save.mock.calls[0].this.status, "published");
+  });
+});

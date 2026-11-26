@@ -6,7 +6,9 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --test",
-    "lint": "cd .. && eslint frontend/js/seeker.js frontend/js/analytics.js frontend/js/favorites.js frontend/pages/seeker/*.html backend/tests/dashboard.test.js backend/tests/favorites.test.js backend/tests/job_postings.test.js",
+    "lint": "cd .. && eslint frontend/js/seeker.js frontend/js/analytics.js frontend/js/favorites.js frontend/pages/seeker/*.html backend/tests/dashboard.test.js backend/tests/favorites.test.js backend/tests/job_postings.test.js frontend/pages/recruiter/*.html frontend/js/recruiter-layout.js backend/job_postings.js backend/tests/recruiter-dashboard.test.js",
+    "lint:seeker": "cd .. && eslint frontend/js/seeker.js frontend/js/analytics.js frontend/js/favorites.js frontend/pages/seeker/*.html backend/tests/dashboard.test.js backend/tests/favorites.test.js backend/tests/job_postings.test.js",
+    "lint:recruiter": "cd .. && eslint frontend/pages/recruiter/*.html frontend/js/recruiter-layout.js backend/job_postings.js backend/tests/recruiter-dashboard.test.js",
     "lint:report": "cd .. && eslint --format stylish --output-file docs/static-analysis/eslint-seeker-report.txt frontend/js/seeker.js frontend/js/analytics.js frontend/js/favorites.js frontend/pages/seeker/*.html backend/tests/dashboard.test.js backend/tests/favorites.test.js backend/tests/job_postings.test.js"
   },
   "keywords": [],

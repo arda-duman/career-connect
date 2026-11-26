@@ -1,0 +1,4 @@
+ESLint 9.39.5 report, recruiter side, AFTER fixes (2026-11-26)
+Command: cd backend && npm run lint:recruiter
+
+No problems found (0 errors, 0 warnings).

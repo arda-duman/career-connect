@@ -949,6 +949,30 @@
       document.querySelector("#link-applications").href = "/frontend/pages/recruiter/my-postings.html";
       document.querySelector("#link-applications-text").textContent = "My postings";
       document.querySelector("#link-activity").remove();
+
+      // The logo, back link and shortcuts lead back to the recruiter side, not the job seekers' job list
+      const MY_POSTINGS = "/frontend/pages/recruiter/my-postings.html";
+      document.querySelector(".cc-logo").href = MY_POSTINGS;
+      const backLink = document.querySelector(".back-link");
+      backLink.href = MY_POSTINGS;
+      backLink.lastChild.textContent = " Back to my postings";
+      document.querySelector('.summary-links a[href="/frontend/pages/seeker/seekerhomepage.html"]').remove();
+
+      // Same shortcuts as the recruiter pages' tabs: My postings, then Post a job
+      const postingsLink = document.querySelector("#link-applications");
+      const postLink = postingsLink.cloneNode(true);
+      postLink.removeAttribute("id");
+      postLink.href = "/frontend/pages/recruiter/create-job-posting.html";
+      postLink.querySelector("svg").innerHTML = '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>';
+      const postText = postLink.querySelector("#link-applications-text");
+      postText.removeAttribute("id");
+      postText.textContent = "Post a job";
+      postingsLink.after(postLink);
+
+      // Job preferences and Resume are for job seekers (their fields are optional, so nothing is lost)
+      document.querySelector("#pref-work-arrangement").closest("section").hidden = true;
+      document.querySelector("#resume").closest("section").hidden = true;
+      form.elements.headline.placeholder = "Hiring manager";
       document.querySelector(".page-sub").textContent = "Tell job seekers who you are and who you hire for.";
     }
 
