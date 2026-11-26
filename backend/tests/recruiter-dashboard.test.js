@@ -486,3 +486,72 @@ describe("The recruiter pages", () => {
     }
   });
 });
+
+describe("Recruiter pages look like the job seeker pages", () => {
+  const PAGES = ["my-postings.html", "applicants.html", "create-job-posting.html"];
+  const read = (...parts) => fs.readFileSync(path.join(__dirname, "..", "..", "frontend", "pages", ...parts), "utf8");
+  const layoutScript = () => fs.readFileSync(path.join(__dirname, "..", "..", "frontend", "js", "recruiter-layout.js"), "utf8");
+
+  test("every recruiter page uses the seeker layout: header, profile card and side tabs", () => {
+    for (const file of PAGES) {
+      const html = read("recruiter", file);
+      assert.ok(html.includes('href="../../css/seeker.css"'), file + " should load seeker.css");
+      assert.ok(html.includes('<body class="seeker-page recruiter-page">'), file + " should use the seeker page style");
+      assert.ok(html.includes('<header class="cc-header">') && html.includes('class="cc-wrap cc-layout"'), file + " is missing the shared header or layout");
+      assert.ok(html.includes('<script src="../../js/recruiter-layout.js"></script>'), file + " should fill in the recruiter's name");
+    }
+  });
+
+  test("the header has My profile and Log out, and the tabs lead to every recruiter section", () => {
+    for (const file of PAGES) {
+      const html = read("recruiter", file);
+      assert.ok(html.includes('class="cc-header-profile" href="../auth/profile-management.html"'), file + " has no profile link");
+      // Each page's own script signs out from the link with id="sign-out"
+      assert.ok(html.includes('class="cc-logout" href="../auth/login.html" id="sign-out">Log out</a>'), file + " has no Log out");
+      for (const tab of ["my-postings.html", "create-job-posting.html"]) {
+        assert.ok(html.includes('<a class="cc-tab" href="' + tab + '"'), file + " is missing the tab to " + tab);
+      }
+      // Recruiters stay on their side: no tab to the job seekers' job list
+      assert.ok(!html.includes('class="cc-tab" href="../seeker/'), file + " links a tab to the seeker pages");
+    }
+  });
+
+  test("the current section is highlighted (editing a posting counts as My postings)", () => {
+    assert.ok(read("recruiter", "my-postings.html").includes('href="my-postings.html" aria-current="page"'));
+    assert.ok(read("recruiter", "applicants.html").includes('href="my-postings.html" aria-current="page"'));
+    assert.ok(read("recruiter", "create-job-posting.html").includes('href="create-job-posting.html" aria-current="page"'));
+    assert.ok(layoutScript().includes('postingsTab.setAttribute("aria-current", "page")'));
+  });
+
+  test("on the profile page, recruiters are sent back to My postings, not the job seekers' job list", () => {
+    const profile = read("auth", "profile-management.html");
+    const recruiterPart = profile.slice(profile.indexOf("// ---------- RECRUITER VERSION ----------"));
+    assert.ok(recruiterPart.includes('document.querySelector(".cc-logo").href = MY_POSTINGS;'));
+    assert.ok(recruiterPart.includes("backLink.href = MY_POSTINGS;"));
+    assert.ok(recruiterPart.includes('.summary-links a[href="/frontend/pages/seeker/seekerhomepage.html"]\').remove()'));
+    // Post a job is one click away, like on the recruiter pages
+    assert.ok(recruiterPart.includes('postLink.href = "/frontend/pages/recruiter/create-job-posting.html";'));
+    // Job preferences and Resume are only for job seekers
+    assert.ok(recruiterPart.includes('document.querySelector("#pref-work-arrangement").closest("section").hidden = true;'));
+    assert.ok(recruiterPart.includes('document.querySelector("#resume").closest("section").hidden = true;'));
+  });
+
+  test("every recruiter page reads the signed-in user in the same order as the profile and seeker pages", () => {
+    const SAME_ORDER = 'JSON.parse(localStorage.getItem("user") || sessionStorage.getItem("currentUser"))';
+    for (const file of PAGES) assert.ok(read("recruiter", file).includes(SAME_ORDER), file + " reads the user in a different order");
+    assert.ok(layoutScript().includes(SAME_ORDER));
+  });
+
+  test("recruiters who land on the job seeker pages (like after logging in) are sent to My postings", () => {
+    const seeker = fs.readFileSync(path.join(__dirname, "..", "..", "frontend", "js", "seeker.js"), "utf8");
+    assert.ok(seeker.includes("/\\/(seekerhomepage|applications|activity)\\.html$/.test(window.location.pathname)"));
+    assert.ok(seeker.includes('const MY_POSTINGS_PAGE = "/frontend/pages/recruiter/my-postings.html";'));
+  });
+
+  test("the posting ID is shown as text, not as an empty field", () => {
+    const html = read("recruiter", "create-job-posting.html");
+    assert.ok(!html.includes('<input type="text" id="posting_id"'), "the posting ID shouldn't be an input");
+    assert.ok(html.includes('id="posting_id"') && html.includes("Assigned when you publish"));
+    assert.ok(html.includes("showPostingId(posting.postingId)"), "editing should show the posting's real ID");
+  });
+});

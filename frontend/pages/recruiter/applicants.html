@@ -10,27 +10,59 @@
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/seeker.css">
   <link rel="stylesheet" href="../../css/recruiter.css">
 </head>
 
-<body class="recruiter-page">
+<body class="seeker-page recruiter-page">
 
-  <!-- header -->
-  <header class="app-header">
-    <nav class="app-nav">
-      <a href="../../../index.html" class="app-logo">Career Connect</a>
-      <div class="app-links">
-        <a href="my-postings.html" class="app-link">My postings</a>
-        <a href="create-job-posting.html" class="btn-post">Post a job</a>
-        <a href="../auth/login.html" class="app-link app-link-muted" id="sign-out">Sign out</a>
+  <!-- HEADER: the same as on the job seeker pages -->
+  <header class="cc-header">
+    <div class="cc-wrap cc-header-inner">
+      <a class="cc-logo" href="my-postings.html">Career Connect</a>
+      <div class="cc-user">
+        <!-- Avatar + name link to the profile -->
+        <a class="cc-header-profile" href="../auth/profile-management.html" title="View your profile">
+          <span class="cc-mini-avatar" id="mini-avatar" aria-hidden="true">?</span>
+          <span class="cc-user-name" id="user-name">Profile</span>
+        </a>
+        <a class="cc-logout" href="../auth/login.html" id="sign-out">Log out</a>
       </div>
-    </nav>
+    </div>
   </header>
 
-  <main class="dash">
+  <div class="cc-wrap cc-layout">
+    <!-- LEFT: profile card and the recruiter's sections (filled in by recruiter-layout.js) -->
+    <aside class="cc-side">
+      <div class="cc-card">
+        <div class="cc-banner"></div>
+        <div class="cc-profile">
+          <a class="cc-profile-link" href="../auth/profile-management.html">
+            <div class="cc-avatar" id="avatar" aria-hidden="true">?</div>
+            <h2 class="cc-welcome" id="welcome">Welcome!</h2>
+            <p class="cc-role" id="headline">Job recruiter</p>
+          </a>
+          <a class="cc-profile-btn" href="../auth/profile-management.html">View profile</a>
+        </div>
+        <nav class="cc-tabs" aria-label="Sections">
+          <a class="cc-tab" href="my-postings.html" aria-current="page">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 12h6M9 16h4"/></svg>
+            <span class="tab-long">My postings</span><span class="tab-short">Postings</span>
+          </a>
+          <a class="cc-tab" href="create-job-posting.html">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+            <span class="tab-long">Post a job</span><span class="tab-short">Post a job</span>
+          </a>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- RIGHT: the applicants to one posting -->
+    <main class="cc-main dash">
     <a href="my-postings.html" class="back-link">← Back to my postings</a>
-    <p class="eyebrow" id="posting-name"></p>
-    <h1>Applicants</h1>
+      <section class="cc-card rec-head">
+        <p class="eyebrow" id="posting-name"></p>
+        <h1>Applicants</h1>
 
     <!-- filter by status (buttons are added by the script, one per status) -->
     <div class="filters" id="status-filters" aria-label="Filter by status"></div>
@@ -50,13 +82,22 @@
         <option value="oldest">Oldest first</option>
       </select>
     </div>
+      </section>
 
     <!-- loading, empty and error messages -->
     <p class="postings-message" id="applicants-message" role="status">Loading the applicants...</p>
 
     <!-- one card per application, added by the script below -->
     <ul class="postings" id="applicants"></ul>
-  </main>
+    </main>
+  </div>
+
+  <footer class="cc-footer">
+    <p>&copy; 2026 Career Connect. All rights reserved.</p>
+  </footer>
+
+<!-- Name and avatar in the header and side card -->
+<script src="../../js/recruiter-layout.js"></script>
 
 <script>
   // ----- Signed-in recruiter -----
@@ -64,7 +105,7 @@
   // when "Stay signed in" is ticked.
   let user = null;
   try {
-    user = JSON.parse(sessionStorage.getItem("currentUser") || localStorage.getItem("user"));
+    user = JSON.parse(localStorage.getItem("user") || sessionStorage.getItem("currentUser"));
   } catch {
     sessionStorage.removeItem("currentUser");
     localStorage.removeItem("user");

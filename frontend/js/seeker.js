@@ -114,9 +114,10 @@ const user = getUser();
 const isRecruiter = Boolean(user && user.role === "recruiter");
 const MY_POSTINGS_PAGE = "/frontend/pages/recruiter/my-postings.html";
 
-// My applications and Activity are about applying to jobs,
-// so recruiters go to their own section, My postings, instead.
-if (isRecruiter && /\/(applications|activity)\.html$/.test(window.location.pathname)) {
+// Current job postings, My applications and Activity are about finding and applying to jobs,
+// so recruiters go to their own section, My postings, instead
+// (the login page sends every account to Current job postings).
+if (isRecruiter && /\/(seekerhomepage|applications|activity)\.html$/.test(window.location.pathname)) {
     window.location.replace(MY_POSTINGS_PAGE);
 }
 if (user && user.first_name) {
