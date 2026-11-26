@@ -135,6 +135,12 @@ app.post("/login", async (req, res) => {
             );
         }
 
+        await new Promise((resolve, reject) => {
+          req.session.regenerate((err) => (err ? reject(err) : resolve()));
+        });
+        req.session.userId = String(user._id);
+        req.session.role = user.role || "seeker";
+        
         return res.json({
             message: `Welcome, ${user.first_name}!`,
             user: {
