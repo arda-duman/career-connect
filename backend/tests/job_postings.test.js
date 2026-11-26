@@ -43,9 +43,12 @@ function allFiles(dir) {
   });
 }
 
-// Finds a page by file name anywhere under frontend/pages
+// A page that only forwards to another address (an old address kept for old links)
+const isRedirect = (file) => fs.readFileSync(file, "utf8").includes('http-equiv="refresh"');
+
+// Finds a page by file name anywhere under frontend/pages (skipping redirect pages)
 function findPage(fileName) {
-  const matches = allFiles(PAGES_DIR).filter((file) => path.basename(file) === fileName);
+  const matches = allFiles(PAGES_DIR).filter((file) => path.basename(file) === fileName && !isRedirect(file));
   assert.ok(matches.length > 0, fileName + " was not found under frontend/pages");
   return matches[0];
 }
@@ -54,7 +57,7 @@ function readPage(fileName) {
   return fs.readFileSync(findPage(fileName), "utf8");
 }
 
-// A page's HTML plus any of our own scripts it loads (like /backend/seeker.js),
+// A page's HTML plus any of our own scripts it loads (like /frontend/js/seeker.js),
 // since the shared code (API addresses, sign-in, drafts) lives there
 function pageCode(fileName) {
   const pagePath = findPage(fileName);
@@ -66,7 +69,7 @@ function pageCode(fileName) {
   return [html, ...scripts].join("\n");
 }
 
-// The three sections of the seeker side (My applications is pages/auth/jobs/applications.html)
+// The three sections of the seeker side (all in frontend/pages/seeker/)
 const SEEKER_PAGES = ["seekerhomepage.html", "applications.html", "activity.html"];
 
 
@@ -243,7 +246,7 @@ test("the Location filter sits with the other filters and is cleared by Clear fi
 // ---------- NAVIGATION ----------
 
 test("signed out, the header offers Sign in and Register instead of Log out", () => {
-  const seekerJs = fs.readFileSync(path.join(REPO_ROOT, "backend", "seeker.js"), "utf8");
+  const seekerJs = fs.readFileSync(path.join(REPO_ROOT, "frontend", "js", "seeker.js"), "utf8");
   assert.ok(seekerJs.includes("if (!user) showSignedOutHeader();"), "Jobs, My applications and Activity");
   assert.ok(readPage("jobdetail.html").includes('const signIn = el("a", "Sign in", "cc-logout");'), "the job page");
 });
@@ -274,4 +277,25 @@ test("the profile page has the Jobs / Applications / Activity links on phones to
   const html = readPage("profile-management.html");
   assert.ok(!/\.summary-links\s*\{\s*display:\s*none/.test(html), "the shortcuts shouldn't be hidden on small screens");
   assert.ok(html.includes('<span class="link-short">Jobs</span>'));
+});
+
+
+
+// ---------- REPOSITORY LAYOUT (Sprint 4 clean-up) ----------
+
+test("the job seeker pages and their shared code are in the frontend folders", () => {
+  for (const file of ["seekerhomepage.html", "jobdetail.html", "applications.html", "activity.html"]) {
+    assert.ok(fs.existsSync(path.join(PAGES_DIR, "seeker", file)), file + " should be in frontend/pages/seeker/");
+  }
+  assert.ok(fs.existsSync(path.join(REPO_ROOT, "frontend", "js", "seeker.js")), "seeker.js is frontend code: frontend/js/");
+  assert.ok(!fs.existsSync(path.join(REPO_ROOT, "backend", "seeker.js")), "backend/seeker.js should be removed");
+});
+
+test("the old My applications address forwards to the new one (old notifications keep working)", () => {
+  const old = path.join(PAGES_DIR, "auth", "jobs", "applications.html");
+  const html = fs.readFileSync(old, "utf8");
+  assert.ok(html.includes('content="0; url=/frontend/pages/seeker/applications.html"'));
+  assert.ok(html.includes('window.location.replace("/frontend/pages/seeker/applications.html" + window.location.search + window.location.hash)'));
+  const triggers = fs.readFileSync(path.join(__dirname, "..", "notification_triggers.js"), "utf8");
+  assert.ok(triggers.includes('seekerApplications: "/frontend/pages/seeker/applications.html"'), "new notifications should use the new address");
 });

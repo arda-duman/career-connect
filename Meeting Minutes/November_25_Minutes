@@ -1,0 +1,19 @@
+Meeting Minutes — November 25, 2026
+
+Type: Weekly team meeting  
+Present: All
+
+Suggested agenda (Thursday November 26th)
+- Finish the seeker side UI and verify backend functionality.
+- Make progress on authentification issue
+- Identify AI feature priorities, and make some progress on implementation
+
+Discussion
+- Discussed possibility of giving seeker and recruiter side to Iphi to prioritize AI implementation
+- Divided the work:
+    - Iphi: Seeker and possibly recruiter side (full CI and static analysis)
+    - Arda: Authentification and possibly AI feature
+    - Amine: AI feature(s) and bug fixes
+    - Alie and Fred: rest of implementation
+- Set the agenda for Sprint 4
+- Tested the current repo and identified possible upgrades

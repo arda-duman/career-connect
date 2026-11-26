@@ -35,3 +35,7 @@ jobs:
 
       - name: Run automated tests
         run: node --test
+
+      - name: Static analysis (ESLint, job seeker side)
+        # Config: eslint.config.js at the repository root. Reports: docs/static-analysis/
+        run: npm run lint

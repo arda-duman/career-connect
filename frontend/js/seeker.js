@@ -1,5 +1,5 @@
 // Career Connect: shared code for the job seeker pages
-// (seekerhomepage.html, myapplications.html, activity.html).
+// (seekerhomepage.html, applications.html, activity.html in frontend/pages/seeker/).
 // Load it before each page's own script.
 
 // Backend: server.js runs on port 3000
@@ -169,7 +169,9 @@ document.getElementById("logout").addEventListener("click", () => {
     try {
         localStorage.removeItem("user");
         sessionStorage.removeItem("currentUser");
-    } catch (err) {}
+    } catch (err) {
+        // Storage blocked (private mode): nothing saved, so nothing to forget
+    }
 });
 
 
@@ -256,5 +258,9 @@ function loadDrafts() {
 }
 
 function writeDrafts(drafts) {
-    try { localStorage.setItem(draftsKey(), JSON.stringify(drafts)); } catch (err) {}
+    try {
+        localStorage.setItem(draftsKey(), JSON.stringify(drafts));
+    } catch (err) {
+        // Storage full or blocked: the draft just isn't saved, the page keeps working
+    }
 }

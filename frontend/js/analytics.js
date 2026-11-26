@@ -351,7 +351,7 @@
             })
             .filter(days => days != null && days >= 0);
 
-        const interviews = list.filter(reachedInterview).length;
+        const interviewCount = list.filter(reachedInterview).length;
 
         return {
             total: list.length,
@@ -362,8 +362,8 @@
             responded: responded.length,
             responseRate: list.length ? Math.round((responded.length / list.length) * 100) : 0,
             avgResponseDays: waits.length ? Math.round(waits.reduce((s, d) => s + d, 0) / waits.length) : null,
-            interviews,
-            interviewRate: list.length ? Math.round((interviews / list.length) * 100) : 0,
+            interviews: interviewCount,
+            interviewRate: list.length ? Math.round((interviewCount / list.length) * 100) : 0,
             offers: list.filter(a => statusOf(a) === "Offered").length,
             rejected: list.filter(a => statusOf(a) === "Rejected").length
         };

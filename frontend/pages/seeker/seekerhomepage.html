@@ -53,7 +53,7 @@
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                         <span class="tab-long">Current job postings</span><span class="tab-short">Jobs</span>
                     </a>
-                    <a class="cc-tab" href="/frontend/pages/auth/jobs/applications.html">
+                    <a class="cc-tab" href="/frontend/pages/seeker/applications.html">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 12l2 2 4-4"/></svg>
                         <span class="tab-long">My applications</span><span class="tab-short">Applications</span>
                     </a>
@@ -133,7 +133,7 @@
     </footer>
 
 <!-- Shared code (user, helpers, applications list), then this page's own code -->
-<script src="/backend/seeker.js"></script>
+<script src="/frontend/js/seeker.js"></script>
 <script src="/frontend/js/analytics.js"></script>
 <script src="/frontend/js/favorites.js"></script>
 <script>
@@ -315,7 +315,7 @@
             statusText.appendChild(document.createTextNode(" · " + appliedHidden +
                 (appliedHidden === 1 ? " job you applied to is hidden (" : " jobs you applied to are hidden (")));
             const link = el("a", "see My applications");
-            link.href = "/frontend/pages/auth/jobs/applications.html";
+            link.href = "/frontend/pages/seeker/applications.html";
             statusText.appendChild(link);
             statusText.appendChild(document.createTextNode(")"));
         }

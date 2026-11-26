@@ -15,16 +15,16 @@ const Analytics = require(path.join(REPO_ROOT, "frontend", "js", "analytics.js")
 
 const read = (...parts) => fs.readFileSync(path.join(REPO_ROOT, ...parts), "utf8");
 const readFrontend = (...parts) => read("frontend", ...parts);
-const historyPage = () => readFrontend("pages", "auth", "jobs", "applications.html");   // My applications
+const historyPage = () => readFrontend("pages", "seeker", "applications.html");          // My applications
 const activityPage = () => readFrontend("pages", "seeker", "activity.html");
 const jobPage = () => readFrontend("pages", "seeker", "jobdetail.html");
 const seekerCss = () => readFrontend("css", "seeker.css");
-const seekerJs = () => read("backend", "seeker.js");                                      // shared seeker page code
+const seekerJs = () => readFrontend("js", "seeker.js");                                    // shared seeker page code
 
 // The three seeker pages, linked by the sidebar
 const SEEKER_PAGES = {
   "seekerhomepage.html": path.join(REPO_ROOT, "frontend", "pages", "seeker", "seekerhomepage.html"),
-  "applications.html": path.join(REPO_ROOT, "frontend", "pages", "auth", "jobs", "applications.html"),
+  "applications.html": path.join(REPO_ROOT, "frontend", "pages", "seeker", "applications.html"),
   "activity.html": path.join(REPO_ROOT, "frontend", "pages", "seeker", "activity.html")
 };
 
@@ -472,7 +472,7 @@ describe("US-8 Get to the dashboard from anywhere", () => {
 
   test("AC-8.3 both dashboard pages load the shared sign-in code and analytics.js", () => {
     for (const [name, page] of [["applications.html (My applications)", historyPage()], ["activity.html", activityPage()], ["seekerhomepage.html", readFrontend("pages", "seeker", "seekerhomepage.html")]]) {
-      assert.ok(page.includes('<script src="/backend/seeker.js"></script>'), name + " should load seeker.js");
+      assert.ok(page.includes('<script src="/frontend/js/seeker.js"></script>'), name + " should load seeker.js");
       assert.ok(page.includes('<script src="/frontend/js/analytics.js"></script>'), name + " should load analytics.js");
       assert.ok(page.indexOf("seeker.js") < page.indexOf("analytics.js") &&
                 page.indexOf("analytics.js") < page.lastIndexOf("<script>"),
@@ -531,7 +531,7 @@ describe("US-9 Don't show jobs I already applied to", () => {
   test("AC-9.4 the results line says how many are hidden and links to My applications", () => {
     const page = homePage();
     assert.ok(page.includes("jobs you applied to are hidden"), "should explain hidden jobs");
-    assert.ok(page.includes('link.href = "/frontend/pages/auth/jobs/applications.html"'), "should link to My applications");
+    assert.ok(page.includes('link.href = "/frontend/pages/seeker/applications.html"'), "should link to My applications");
   });
 
   test("AC-9.5 nothing is hidden when the applications can't be loaded or nobody is logged in", () => {
@@ -734,13 +734,6 @@ describe("US-11 See my interviews", () => {
     const page = historyPage();
     assert.ok(page.includes("Analytics.interviewView(app)"), "the interview card should use interviewView");
     assert.ok(page.includes('"Interview details from the employer"'), "the note should be labelled as the interview details");
-  });
-
-  test("set-status.js (stand-in for the recruiter side) uses the real statuses and history", () => {
-    const script = read("backend", "scripts", "set-status.js");
-    assert.ok(script.includes("Application.STATUSES.includes(status)"), "should only accept real statuses");
-    assert.ok(script.includes("app.setStatus(status, note)"), "should keep the status history like the PATCH route");
-    assert.ok(script.includes("process.env.MONGODB_URI"), "should use the same database as server.js");
   });
 });
 

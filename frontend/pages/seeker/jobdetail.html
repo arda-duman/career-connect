@@ -995,7 +995,7 @@
                     <h2>Application submitted!</h2>
                     <p id="done-number"></p>
                     <p id="done-date"></p>
-                    <p><a href="/frontend/pages/auth/jobs/applications.html">Track it in My applications</a></p>
+                    <p><a href="/frontend/pages/seeker/applications.html">Track it in My applications</a></p>
                 </div>
             </section>
 
@@ -1228,7 +1228,7 @@
     ];
 
     let job = null;            // the posting from the server
-    let savedProfile = {};     // the profile as it was loaded (to see what changed)
+    const savedProfile = {};   // the profile as it was loaded (to see what changed)
     let hasResume = false;
     let coverSetting = "optional";
 
@@ -1368,7 +1368,9 @@
         try {
             localStorage.removeItem("user");
             sessionStorage.removeItem("currentUser");
-        } catch (err) {}
+        } catch (err) {
+            // Storage blocked (private mode): nothing saved, so nothing to forget
+        }
     });
 
     // Signed out: "Register" and "Sign in" (coming back to this job) instead of "Log out"
@@ -1389,7 +1391,8 @@
     // Going back to the jobs list uses the browser's history when possible, so the search,
     // filters and scroll position are still there.
     const BACK_TARGETS = [
-        { path: "/frontend/pages/auth/jobs/applications.html", text: "Back to My applications" },
+        { path: "/frontend/pages/seeker/applications.html", text: "Back to My applications" },
+        { path: "/frontend/pages/auth/jobs/applications.html", text: "Back to My applications", goTo: "/frontend/pages/seeker/applications.html" },
         { path: "/frontend/pages/seeker/activity.html", text: "Back to Activity" },
         { path: "/frontend/pages/seeker/seekerhomepage.html", text: "Back to jobs" }
     ];
@@ -1406,7 +1409,7 @@
         }
         const backLink = document.getElementById("back-link");
         if (!from) return;
-        backLink.href = from.path;
+        backLink.href = from.goTo || from.path;
         document.getElementById("back-text").textContent = from.text;
         backLink.addEventListener("click", event => {
             // Same as the browser's Back button, which keeps the previous page as it was
@@ -1601,7 +1604,7 @@
             document.createTextNode(status ? " · Status: " : ""),
             el("strong", status || ""),
             document.createTextNode(" · "),
-            link("View in My applications", "/frontend/pages/auth/jobs/applications.html")
+            link("View in My applications", "/frontend/pages/seeker/applications.html")
         ]);
     }
 

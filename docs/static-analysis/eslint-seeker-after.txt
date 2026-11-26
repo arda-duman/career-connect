@@ -1,0 +1,4 @@
+ESLint 9.39.5 report, job seeker side, AFTER fixes (2026-11-25)
+Command: cd backend && npm run lint
+
+No problems found (0 errors, 0 warnings).
