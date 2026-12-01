@@ -597,15 +597,14 @@ describe("US-10 Undo an application", () => {
     assert.ok(fn.indexOf("confirm(") < fn.indexOf("fetch("), "confirmation must come before the request");
   });
 
-  test("AC-10.4 undo sends DELETE with the seeker's ID and the server checks ownership", () => {
+  test("AC-10.4 undo sends DELETE and the server checks the signed-in seeker owns the application", () => {
     const page = historyPage();
     assert.ok(page.includes('API_BASE + "/applications/" + encodeURIComponent(app._id)'), "should call /applications/:id");
     assert.ok(page.includes('method: "DELETE"'), "should use DELETE");
-    assert.ok(page.includes("userId: user.id || user._id"), "should send the logged-in seeker's ID");
     const route = undoRoute();
     assert.ok(route, "server.js is missing DELETE /applications/:id");
-    assert.ok(route.includes("status(401)"), "should refuse when not logged in");
-    assert.ok(route.includes("String(application.applicant) !== userId") && route.includes("status(403)"),
+    assert.ok(route.startsWith('app.delete("/applications/:id", requireAuth'), "should refuse when not logged in (requireAuth answers 401)");
+    assert.ok(route.includes("String(application.applicant) !== req.user.id") && route.includes("status(403)"),
       "should refuse to undo someone else's application");
     assert.ok(route.includes("status(404)"), "should answer 404 for an unknown application");
   });

@@ -126,7 +126,8 @@
           },
           body: JSON.stringify({
             email: document.querySelector("#email").value.trim(),
-            password: document.querySelector("#password").value
+            password: document.querySelector("#password").value,
+            remember: document.querySelector("#remember").checked
           })
         });
 

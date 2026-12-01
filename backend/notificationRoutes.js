@@ -3,6 +3,7 @@
 // in notifications.js; read and mark as read
 const express = require("express");
 const Notification = require("./models/Notification");
+const { requireAuth, requireSelf } = require("./auth");
 
 const router = express.Router();
 
@@ -12,13 +13,11 @@ const isObjectId = (value) => typeof value === "string" && /^[a-f0-9]{24}$/i.tes
 const LIST_LIMIT = 9;
 
 // GET /notifications/user/<userId>
-// The newest notifications for one user, plus how many are unread.
-router.get("/user/:userId", async (req, res) => {
+// The newest notifications of the signed-in user (<userId> must be their own ID),
+// plus how many are unread.
+router.get("/user/:userId", requireAuth, requireSelf("userId"), async (req, res) => {
   try {
-    const { userId } = req.params;
-    if (!isObjectId(userId)) {
-      return res.status(400).json({ message: "Invalid user." });
-    }
+    const userId = req.user.id;
 
     const [notifications, unreadCount] = await Promise.all([
       Notification.find({ userId }).sort({ createdAt: -1 }).limit(LIST_LIMIT),
@@ -33,13 +32,10 @@ router.get("/user/:userId", async (req, res) => {
 });
 
 // PATCH /notifications/user/<userId>/read-all
-// Marks every notification of one user as read.
-router.patch("/user/:userId/read-all", async (req, res) => {
+// Marks every notification of the signed-in user as read.
+router.patch("/user/:userId/read-all", requireAuth, requireSelf("userId"), async (req, res) => {
   try {
-    const { userId } = req.params;
-    if (!isObjectId(userId)) {
-      return res.status(400).json({ message: "Invalid user." });
-    }
+    const userId = req.user.id;
 
     const result = await Notification.updateMany({ userId, isRead: false }, { isRead: true });
     res.json({ message: "All notifications marked as read.", updated: result.modifiedCount });
@@ -50,12 +46,12 @@ router.patch("/user/:userId/read-all", async (req, res) => {
 });
 
 // PATCH /notifications/<notificationId>/read
-// Body: { userId }, so a user can only mark their own notifications.
-router.patch("/:id/read", async (req, res) => {
+// Only the signed-in user's own notifications can be marked.
+router.patch("/:id/read", requireAuth, async (req, res) => {
   try {
     const { id } = req.params;
-    const { userId } = req.body || {};
-    if (!isObjectId(id) || !isObjectId(userId)) {
+    const userId = req.user.id;
+    if (!isObjectId(id)) {
       return res.status(400).json({ message: "Invalid notification." });
     }
 
