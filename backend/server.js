@@ -3,7 +3,7 @@ const path = require("path");
 const User = require("./models/User");
 const { hashPassword, verifyPassword, isHashed } = require("./passwords");
 const jobPostingRoutes = require("./job_postings");
-const session = require("express-session");
+const { sessionMiddleware, signIn, signOut, requireAuth, requireSelf } = require("./auth");
 
 require("dotenv").config({
     path: path.join(__dirname, ".env")
@@ -11,27 +11,26 @@ require("dotenv").config({
 
 const express = require("express");
 const mongoose = require("mongoose");
-const cors = require("cors");
 const resumeRoutes = require("./resumeUpload");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Allow requests from the frontend's Live Server address
-app.use(cors({
-    origin: "http://127.0.0.1:5500"
-}));
-
 // Read JSON sent by the frontend
 app.use(express.json());
 
-// Session middleware
-app.use(session({
-    secret: process.env.SESSION_SECRET,
-    resave: false,
-    saveUninitialized: false,
-    cookie: { httpOnly: true, sameSite: "lax", maxAge: 1000 * 60 * 60 }
-}));
+// Sign-in sessions (see auth.js). Must come before the routes.
+app.use(sessionMiddleware());
+
+// The website is served by this server too: open http://localhost:3000
+// (not Live Server). Pages and API then share one address, so the browser
+// sends the session cookie with every request. Only the frontend folder and
+// index.html are public, never the backend folder (it holds .env).
+const REPO_ROOT = path.join(__dirname, "..");
+app.use("/frontend", express.static(path.join(REPO_ROOT, "frontend")));
+app.get(["/", "/index.html"], (req, res) => {
+    res.sendFile(path.join(REPO_ROOT, "index.html"));
+});
 
 // Register job posting routes
 app.use("/job-postings", jobPostingRoutes);
@@ -40,7 +39,7 @@ app.use("/job-postings", jobPostingRoutes);
 app.use("/notifications", require("./notificationRoutes"));
 
 // Test route
-app.get("/", (req, res) => {
+app.get("/health", (req, res) => {
     res.send("CareerConnect API is running!");
 });
 
@@ -135,12 +134,9 @@ app.post("/login", async (req, res) => {
             );
         }
 
-        await new Promise((resolve, reject) => {
-          req.session.regenerate((err) => (err ? reject(err) : resolve()));
-        });
-        req.session.userId = String(user._id);
-        req.session.role = user.role || "seeker";
-        
+        // Start the session. remember = the "Stay signed in" box on the login page
+        await signIn(req, user, req.body.remember === true);
+
         return res.json({
             message: `Welcome, ${user.first_name}!`,
             user: {
@@ -159,7 +155,25 @@ app.post("/login", async (req, res) => {
         });
     }
 });
-app.use("/job-postings", require("./job_postings"));
+
+// End the session (Log out / Sign out)
+app.post("/logout", async (req, res) => {
+    await signOut(req, res);
+    res.json({ message: "Signed out." });
+});
+
+// Who is signed in? Answers 401 when the session is over.
+app.get("/me", requireAuth, async (req, res) => {
+    try {
+        const user = await User.findById(req.user.id).select("first_name last_name email role company_name");
+        if (!user) {
+            return res.status(401).json({ message: "Please sign in again." });
+        }
+        res.json({ user });
+    } catch (error) {
+        res.status(500).json({ message: "Could not load your account." });
+    }
+});
 
 // ===== Job applications (Feature 3) =====
 const Application = require("./models/Application");
@@ -171,14 +185,14 @@ const isObjectId = (v) => typeof v === "string" && /^[a-f0-9]{24}$/i.test(v);
 const isPastDeadline = (job) =>
   job.deadline && Date.now() >= new Date(job.deadline).getTime() + 24 * 60 * 60 * 1000;
 
-// Submit an application.
-// Body: { userId, jobId, coverLetter, answers: ["yes", "3", ...] }
+// Submit an application as the signed-in user.
+// Body: { jobId, coverLetter, answers: ["yes", "3", ...] }
 // jobId is the posting's _id; answers[i] answers screeningQuestions[i].
-app.post("/applications", async (req, res) => {
+app.post("/applications", requireAuth, async (req, res) => {
   try {
-    const { userId, jobId, coverLetter = "", answers = [] } = req.body;
+    const { jobId, coverLetter = "", answers = [] } = req.body;
 
-    const user = isObjectId(userId) ? await User.findById(userId) : null;
+    const user = await User.findById(req.user.id);
     if (!user) {
       return res.status(401).json({ message: "Please sign in before applying." });
     }
@@ -251,13 +265,11 @@ app.post("/applications", async (req, res) => {
   }
 });
 
-// All applications of one user, newest first.
-app.get("/applications/user/:userId", async (req, res) => {
+// All applications of the signed-in user, newest first.
+// The :userId in the URL must be their own ID.
+app.get("/applications/user/:userId", requireAuth, requireSelf("userId"), async (req, res) => {
   try {
-    if (!isObjectId(req.params.userId)) {
-      return res.status(400).json({ message: "Invalid user." });
-    }
-    const applications = await Application.find({ applicant: req.params.userId })
+    const applications = await Application.find({ applicant: req.user.id })
       .sort({ createdAt: -1 })
       .populate("job", "title company location postingId");
 
@@ -272,16 +284,11 @@ app.get("/applications/user/:userId", async (req, res) => {
 // and the seeker can apply to it again. The application is deleted, because a user
 // can only have one application per job (unique index on job + applicant).
 // Only allowed while the employer hasn't replied yet; after that, their decision stays.
-// Body: { userId }
+// Only the signed-in user who applied can undo it.
 const UNDO_ALLOWED = ["Applied", "Under Review"];
 
-app.delete("/applications/:id", async (req, res) => {
+app.delete("/applications/:id", requireAuth, async (req, res) => {
   try {
-    const { userId } = req.body || {};
-    if (!isObjectId(userId)) {
-      return res.status(401).json({ message: "Please sign in to undo an application." });
-    }
-
     const application = isObjectId(req.params.id)
       ? await Application.findById(req.params.id)
       : null;
@@ -289,7 +296,7 @@ app.delete("/applications/:id", async (req, res) => {
       return res.status(404).json({ message: "Application not found." });
     }
 
-    if (String(application.applicant) !== userId) {
+    if (String(application.applicant) !== req.user.id) {
       return res.status(403).json({ message: "You can only undo your own applications." });
     }
 
@@ -314,31 +321,44 @@ app.delete("/applications/:id", async (req, res) => {
 // PATCH /job-postings/:id/applications/:applicationId (in job_postings.js),
 // which also checks that the recruiter owns the posting.
 
-// Get a user's profile (without the password or the resume file itself)
-app.get("/profile/:id", async (req, res) => {
+// The profile fields a user can change from the profile page.
+// Anything else in the request (password, role, resume, "$set"...) is ignored.
+const PROFILE_FIELDS = [
+    "first_name", "last_name", "email", "phone", "location", "headline",
+    "pref_work_arrangement", "employment_type", "bio", "skills",
+    "education", "experience", "portfolio"
+];
+
+// Get the signed-in user's profile (without the password or the resume file itself).
+// The :id in the URL must be their own ID.
+app.get("/profile/:id", requireAuth, requireSelf("id"), async (req, res) => {
     try {
-        const user = await User.findById(req.params.id).select("-password -resume.data");
+        const user = await User.findById(req.user.id).select("-password -resume.data");
         res.json({ user });
     } catch (error) {
         res.status(500).json({ message: "Could not load the profile." });
     }
 });
 
-// Save a user's profile
-app.put("/profile/:id", async (req, res) => {
+// Save the signed-in user's profile
+app.put("/profile/:id", requireAuth, requireSelf("id"), async (req, res) => {
     try {
-        const profile = req.body || {};
-        delete profile.password; // the password can't be changed from this page
-        delete profile.role;     // nor can the account type
+        const body = req.body || {};
+
+        // Copy only the allowed fields, and only text
+        const profile = {};
+        for (const field of PROFILE_FIELDS) {
+            if (typeof body[field] === "string") profile[field] = body[field];
+        }
+        // Recruiters can update their company name from the profile page
+        if (req.user.role === "recruiter" && typeof body.company_name === "string") {
+            profile.company_name = body.company_name.trim();
+        }
 
         // First name, last name and email are mandatory
         const { first_name, last_name, email } = profile;
 
-        if (
-            typeof first_name !== "string" || !first_name.trim() ||
-            typeof last_name !== "string" || !last_name.trim() ||
-            typeof email !== "string" || !email.trim()
-        ) {
+        if (!first_name || !first_name.trim() || !last_name || !last_name.trim() || !email || !email.trim()) {
             return res.status(400).json({
                 message: "First name, last name and email are required."
             });
@@ -348,18 +368,13 @@ app.put("/profile/:id", async (req, res) => {
         profile.last_name = last_name.trim();
         profile.email = email.trim().toLowerCase(); // same format as sign-up and login
 
-        // Recruiters can update their company name from the profile page
-        if (typeof profile.company_name === "string") {
-            profile.company_name = profile.company_name.trim();
-        }
-
         // "Java, HTML" -> ["Java", "HTML"]
         profile.skills = (profile.skills || "")
             .split(",")
             .map((skill) => skill.trim())
             .filter((skill) => skill !== "");
 
-        const user = await User.findByIdAndUpdate(req.params.id, profile, { returnDocument: "after" })
+        const user = await User.findByIdAndUpdate(req.user.id, { $set: profile }, { returnDocument: "after" })
             .select("-password -resume.data");
 
         res.json({ message: "Profile saved!", user });

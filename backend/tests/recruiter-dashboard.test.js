@@ -37,6 +37,14 @@ let baseUrl;
 before(async () => {
   const app = express();
   app.use(express.json());
+  // Stand-in for the sign-in session: in the real server, express-session fills
+  // req.session from the cookie. Here the test says who is signed in with
+  // headers (no headers = nobody is signed in).
+  app.use((req, res, next) => {
+    const userId = req.get("x-test-user");
+    req.session = userId ? { userId, role: req.get("x-test-role") || "recruiter" } : {};
+    next();
+  });
   app.use("/job-postings", router);
   server = app.listen(0);                       // 0 = any free port
   await new Promise((resolve) => server.once("listening", resolve));
@@ -45,11 +53,26 @@ before(async () => {
 
 after(() => server.close());
 
-// Sends a request to the test server and returns { status, body }
-async function send(method, url, body) {
+// Who sends the request: the user named in it (userId or createdBy in the body,
+// or ?userId= in the URL, like the pages used to send), otherwise the OWNER.
+// The server itself ignores those fields and only trusts the session.
+function senderOf(url, body) {
+  const fromUrl = new URL(url, "http://x").searchParams.get("userId");
+  return (body && (body.userId || body.createdBy)) || fromUrl || OWNER;
+}
+
+// Sends a request to the test server, signed in (see senderOf), and returns { status, body }.
+// options.as = a user ID to sign in as, null = not signed in; options.role = "seeker" or "recruiter"
+async function send(method, url, body, options = {}) {
+  const as = options.as === undefined ? senderOf(url, body) : options.as;
+  const headers = { "Content-Type": "application/json" };
+  if (as) {
+    headers["x-test-user"] = as;
+    headers["x-test-role"] = options.role || "recruiter";
+  }
   const response = await fetch(baseUrl + url, {
     method,
-    headers: { "Content-Type": "application/json" },
+    headers,
     body: body ? JSON.stringify(body) : undefined,
   });
   return { status: response.status, body: await response.json() };
@@ -884,5 +907,75 @@ describe("Job category", () => {
     await send("GET", "");
 
     assert.strictEqual(find.mock.calls[0].arguments[0].category, undefined);
+  });
+});
+
+
+// ===================================================================
+describe("Sign-in sessions on the recruiter routes", () => {
+
+  const NEW_POSTING = {
+    title: "Data Analyst",
+    company: "Northwind Labs",
+    location: "Montreal, QC",
+    category: "Data & Analytics",
+    description: "Turn data into decisions.",
+    requirements: "SQL, Excel",
+    contactEmail: "jobs@northwind.com",
+  };
+
+  test("every recruiter route answers 401 when nobody is signed in", async (t) => {
+    const posting = makePosting();
+    const save = mockPosting(t, posting);
+    const id = String(posting._id);
+    const requests = [
+      ["POST", "", { ...NEW_POSTING, action: "publish" }],
+      ["PUT", "/" + id, formFields(posting)],
+      ["GET", "/recruiter/" + OWNER],
+      ["GET", "/manage/" + id],
+      ["GET", "/" + id + "/applications"],
+      ["PATCH", "/" + id + "/applications/" + new mongoose.Types.ObjectId(), { status: "Interview" }],
+      ["PATCH", "/" + id + "/archive", { archived: true }],
+    ];
+
+    for (const [method, url, body] of requests) {
+      const result = await send(method, url, body, { as: null });
+      assert.strictEqual(result.status, 401, method + " " + url + " should need a sign-in");
+    }
+    assert.strictEqual(save.mock.callCount(), 0, "nothing is saved without a sign-in");
+  });
+
+  test("a job seeker account can't use the recruiter routes (403)", async (t) => {
+    const posting = makePosting();
+    mockPosting(t, posting);
+
+    const create = await send("POST", "", { ...NEW_POSTING, action: "publish" }, { as: OWNER, role: "seeker" });
+    const archive = await send("PATCH", "/" + posting._id + "/archive", { archived: true }, { as: OWNER, role: "seeker" });
+
+    assert.strictEqual(create.status, 403);
+    assert.strictEqual(archive.status, 403);
+  });
+
+  test("a new posting belongs to the signed-in recruiter, whatever createdBy the page sends", async (t) => {
+    const save = t.mock.method(JobPosting.prototype, "save", async function () { return this; });
+    t.mock.method(Counter, "next", async () => 11);
+
+    const result = await send("POST", "", { ...NEW_POSTING, createdBy: OTHER_RECRUITER, action: "publish" }, { as: OWNER });
+
+    assert.strictEqual(result.status, 201, result.body.message);
+    assert.strictEqual(String(save.mock.calls[0].this.createdBy), OWNER);
+  });
+
+  test("a recruiter can't list another recruiter's postings", async () => {
+    const result = await send("GET", "/recruiter/" + OTHER_RECRUITER, undefined, { as: OWNER });
+    assert.strictEqual(result.status, 403);
+  });
+
+  test("job seekers can still browse and search postings without signing in", async (t) => {
+    t.mock.method(JobPosting, "find", () => ({ select: () => ({ sort: async () => [] }) }));
+    t.mock.method(JobPosting, "findOne", async () => makePosting());
+
+    assert.strictEqual((await send("GET", "", undefined, { as: null })).status, 200);
+    assert.strictEqual((await send("GET", "/A-000000002", undefined, { as: null })).status, 200);
   });
 });

@@ -1,6 +1,10 @@
 const express = require("express");
 const multer = require("multer");
+const mongoose = require("mongoose");
 const User = require("./models/User");
+const Application = require("./models/Application");
+const JobPosting = require("./models/job_posting");
+const { requireAuth, requireSelf } = require("./auth");
  
 const router = express.Router();
  
@@ -18,8 +22,8 @@ const upload = multer({
     }
 });
  
-// upload or replace the resume
-router.put("/:id/resume", (req, res) => {
+// upload or replace the signed-in user's resume (:id must be their own ID)
+router.put("/:id/resume", requireAuth, requireSelf("id"), (req, res) => {
     upload.single("resume")(req, res, async (error) => {
         // File is over 5 MB
         if (error && error.code === "LIMIT_FILE_SIZE") {
@@ -43,7 +47,7 @@ router.put("/:id/resume", (req, res) => {
                 data: req.file.buffer
             };
 
-            await User.findByIdAndUpdate(req.params.id, { resume });
+            await User.findByIdAndUpdate(req.user.id, { resume });
             res.json({ message: "Resume uploaded.", file_name: resume.file_name });
         } catch (error) {
             res.status(500).json({ message: "Could not save the resume." });
@@ -51,26 +55,46 @@ router.put("/:id/resume", (req, res) => {
     });
 });
  
-// delete the resume
-router.delete("/:id/resume", async (req, res) => {
+// delete the signed-in user's resume
+router.delete("/:id/resume", requireAuth, requireSelf("id"), async (req, res) => {
     try {
-        await User.findByIdAndUpdate(req.params.id, { $unset: { resume: "" } });
+        await User.findByIdAndUpdate(req.user.id, { $unset: { resume: "" } });
         res.json({ message: "Your resume was deleted." });
     } catch (error) {
         res.status(500).json({ message: "Could not delete the resume." });
     }
 });
+// Who can open a resume: its owner, or a recruiter the person applied to
+// (one of the recruiter's postings has an application from them).
+async function canOpenResume(viewer, ownerId) {
+    if (viewer.id === ownerId) return true;
+    if (viewer.role !== "recruiter") return false;
+    const jobIds = await Application.distinct("job", { applicant: ownerId });
+    if (jobIds.length === 0) return false;
+    return Boolean(await JobPosting.exists({ _id: { $in: jobIds }, createdBy: viewer.id }));
+}
+
 // open the resume
-router.get("/:id/resume", async (req, res) => {
+router.get("/:id/resume", requireAuth, async (req, res) => {
     try {
-        const user = await User.findById(req.params.id).select("resume");
+        const ownerId = req.params.id;
+        if (!mongoose.isValidObjectId(ownerId)) {
+            return res.status(404).json({ message: "No resume found." });
+        }
+        if (!(await canOpenResume(req.user, ownerId))) {
+            return res.status(403).json({ message: "You can't open this resume." });
+        }
+
+        const user = await User.findById(ownerId).select("resume");
 
         if (!user || !user.resume || !user.resume.data) {
             return res.status(404).json({ message: "No resume found." });
         }
 
         res.set("Content-Type", user.resume.content_type);
-        res.set("Content-Disposition", `inline; filename="${user.resume.file_name}"`);
+        // Keep only safe characters, so a file name can't break the header
+        const safeName = String(user.resume.file_name || "resume").replace(/[^\w.\- ]/g, "_");
+        res.set("Content-Disposition", `inline; filename="${safeName}"`);
         res.send(user.resume.data);
     } catch (error) {
         res.status(500).json({ message: "Could not open the resume." });

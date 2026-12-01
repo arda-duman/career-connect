@@ -4,8 +4,14 @@ const JobPosting = require("./models/job_posting");
 const Counter = require("./models/Counter");
 const Application = require("./models/Application");
 const { onStatusChange, onInterviewDetailsChange } = require("./notification_triggers");
+const { requireAuth, requireRole, requireSelf } = require("./auth");
 
 const router = express.Router();
+
+// Every recruiter route below starts with these two checks:
+// signed in (401 otherwise) and a recruiter account (403 otherwise).
+// The signed-in recruiter is then req.user.id.
+const recruiterOnly = [requireAuth, requireRole("recruiter")];
 
 function formatPostingId(number) {
   return "A-" + String(number).padStart(9, "0");
@@ -43,7 +49,6 @@ function pickFields(body) {
     },
     contactEmail: body.contactEmail,
     deadline: body.deadline || undefined,
-    createdBy: body.createdBy || undefined,
   };
 }
 
@@ -69,7 +74,8 @@ function sendSaveError(res, error) {
 // POST /job-postings
 // Body: the posting fields, plus action: "draft" or "publish".
 // Send id to update a draft saved earlier instead of creating a new one.
-router.post("/", async (req, res) => {
+// The owner is always the signed-in recruiter (never a createdBy sent by the page).
+router.post("/", recruiterOnly, async (req, res) => {
   try {
     const publishing = req.body.action === "publish";
     let posting;
@@ -79,7 +85,7 @@ router.post("/", async (req, res) => {
       if (!posting) {
         return res.status(404).json({ message: "That draft no longer exists." });
       }
-      if (!isOwner(posting, req.body.createdBy)) {
+      if (!isOwner(posting, req.user.id)) {
         return res.status(403).json({ message: "You can only edit your own postings." });
       }
       if (posting.status === "published") {
@@ -87,7 +93,7 @@ router.post("/", async (req, res) => {
       }
       posting.set(pickFields(req.body));
     } else {
-      posting = new JobPosting(pickFields(req.body));
+      posting = new JobPosting({ ...pickFields(req.body), createdBy: req.user.id });
     }
 
     posting.status = publishing ? "published" : "draft";
@@ -126,10 +132,9 @@ router.post("/", async (req, res) => {
 
 // PUT /job-postings/<id>
 // Edits a posting (draft or published). Only the recruiter who created it can edit it.
-// Body: the posting fields, createdBy (the signed-in recruiter's ID), and
-// action: "publish" to publish a draft. A published posting stays published
+// Body: the posting fields, and action: "publish" to publish a draft. A published posting stays published
 // and keeps its posting ID.
-router.put("/:id", async (req, res) => {
+router.put("/:id", recruiterOnly, async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
       return res.status(400).json({ message: "That posting ID is not valid." });
@@ -139,14 +144,11 @@ router.put("/:id", async (req, res) => {
     if (!posting) {
       return res.status(404).json({ message: "That posting no longer exists." });
     }
-    if (!isOwner(posting, req.body.createdBy)) {
+    if (!isOwner(posting, req.user.id)) {
       return res.status(403).json({ message: "You can only edit your own postings." });
     }
 
-    // The owner never changes, so createdBy is not copied from the request
-    const fields = pickFields(req.body);
-    delete fields.createdBy;
-    posting.set(fields);
+    posting.set(pickFields(req.body));
 
     const publishing = posting.status === "draft" && req.body.action === "publish";
     if (publishing) {
@@ -217,10 +219,10 @@ router.get("/", async (req, res) => {
 // GET /job-postings/recruiter/<userId>
 // Lists every posting made by a recruiter (drafts, published and archived), sorted by last updated.
 // Each posting also gets applicationCounts, e.g. { total: 5, Applied: 2, Interview: 1, ... }.
-// The userId is the MongoDB ObjectId of the recruiter, not the postingId.
-router.get("/recruiter/:userId", async (req, res) => {
+// The userId is the MongoDB ObjectId of the recruiter, and must be the signed-in recruiter.
+router.get("/recruiter/:userId", recruiterOnly, requireSelf("userId"), async (req, res) => {
   try {
-    const userId = req.params.userId;
+    const userId = req.user.id;
 
     const postings = await JobPosting.find({ createdBy: userId })
       .sort({ updatedAt: -1 });
@@ -255,10 +257,10 @@ router.get("/recruiter/:userId", async (req, res) => {
 });
 
 
-// GET /job-postings/manage/<id>?userId=<recruiter id>
+// GET /job-postings/manage/<id>
 // Returns one posting with all its fields (draft or published), so the
 // recruiter who created it can edit it. Other users get 403.
-router.get("/manage/:id", async (req, res) => {
+router.get("/manage/:id", recruiterOnly, async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
       return res.status(400).json({ message: "That posting ID is not valid." });
@@ -268,7 +270,7 @@ router.get("/manage/:id", async (req, res) => {
     if (!posting) {
       return res.status(404).json({ message: "That posting no longer exists." });
     }
-    if (!isOwner(posting, req.query.userId)) {
+    if (!isOwner(posting, req.user.id)) {
       return res.status(403).json({ message: "You can only edit your own postings." });
     }
 
@@ -284,7 +286,8 @@ router.get("/manage/:id", async (req, res) => {
 
 // Loads a posting and checks that the signed-in recruiter created it.
 // Sends the error itself and returns null when something is wrong.
-async function findOwnPosting(req, res, userId) {
+async function findOwnPosting(req, res) {
+  const userId = req.user.id;
   if (!mongoose.isValidObjectId(req.params.id)) {
     res.status(400).json({ message: "That posting ID is not valid." });
     return null;
@@ -306,12 +309,12 @@ async function findOwnPosting(req, res, userId) {
 const APPLICANT_FIELDS =
   "first_name last_name email phone location headline bio skills education experience portfolio resume.file_name";
 
-// GET /job-postings/<id>/applications?userId=<recruiter id>
+// GET /job-postings/<id>/applications
 // Lists the applications received for one posting, newest first, with each
 // applicant's profile. Only the recruiter who created the posting can see them.
-router.get("/:id/applications", async (req, res) => {
+router.get("/:id/applications", recruiterOnly, async (req, res) => {
   try {
-    const posting = await findOwnPosting(req, res, req.query.userId);
+    const posting = await findOwnPosting(req, res);
     if (!posting) return;
 
     const applications = await Application.find({ job: posting._id })
@@ -344,7 +347,7 @@ router.get("/:id/applications", async (req, res) => {
 
 // PATCH /job-postings/<id>/applications/<applicationId>
 // Changes an application's status (Applied, Under Review, Interview, Offered, Rejected).
-// Body: { userId, status, note }. The note is optional and is shown to the applicant
+// Body: { status, note }. The note is optional and is shown to the applicant
 // in their status history (e.g. "Interview on Monday at 10am").
 // Only the recruiter who created the posting can do this.
 // Interview details sent with the "Interview" status: { date, format, location, contact }.
@@ -390,9 +393,9 @@ function sameInterview(saved, sent) {
   return key(saved) === key(sent);
 }
 
-router.patch("/:id/applications/:applicationId", async (req, res) => {
+router.patch("/:id/applications/:applicationId", recruiterOnly, async (req, res) => {
   try {
-    const { userId, status } = req.body || {};
+    const { status } = req.body || {};
     const note = typeof req.body?.note === "string" ? req.body.note.trim() : "";
 
     if (!Application.STATUSES.includes(status)) {
@@ -407,7 +410,7 @@ router.patch("/:id/applications/:applicationId", async (req, res) => {
       return res.status(400).json({ message: "Interview details can only be saved with the Interview status." });
     }
 
-    const posting = await findOwnPosting(req, res, userId);
+    const posting = await findOwnPosting(req, res);
     if (!posting) return;
 
     const application = mongoose.isValidObjectId(req.params.applicationId)
@@ -449,17 +452,17 @@ router.patch("/:id/applications/:applicationId", async (req, res) => {
 });
 
 // PATCH /job-postings/<id>/archive
-// Body: { userId, archived: true } archives a published posting: job seekers no longer
+// Body: { archived: true } archives a published posting: job seekers no longer
 // see it and can't apply, but its applications are kept.
-// Body: { userId, archived: false } restores it (published again, same posting ID).
-router.patch("/:id/archive", async (req, res) => {
+// Body: { archived: false } restores it (published again, same posting ID).
+router.patch("/:id/archive", recruiterOnly, async (req, res) => {
   try {
-    const { userId, archived } = req.body || {};
+    const { archived } = req.body || {};
     if (typeof archived !== "boolean") {
       return res.status(400).json({ message: "Say whether to archive (true) or restore (false)." });
     }
 
-    const posting = await findOwnPosting(req, res, userId);
+    const posting = await findOwnPosting(req, res);
     if (!posting) return;
 
     if (archived && posting.status !== "published") {
