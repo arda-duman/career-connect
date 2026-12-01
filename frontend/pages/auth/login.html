@@ -101,7 +101,7 @@
     function nextPage(user) {
       if (user && user.role === "recruiter") return HOME_PAGE;
       const next = new URLSearchParams(window.location.search).get("next");
-      const ownPage = /^(jobs\/|\.\.\/seeker\/)[\w\-.\/]+\.html(\?[\w\-=&%.]*)?$/;
+      const ownPage = /^(jobs\/|\.\.\/seeker\/)[\w\-./]+\.html(\?[\w\-=&%.]*)?$/;
       return next && ownPage.test(next) && !next.includes("..", 3) ? next : HOME_PAGE;
     }
 

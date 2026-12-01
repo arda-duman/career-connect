@@ -981,7 +981,9 @@
       try {
         localStorage.removeItem("user");
         sessionStorage.removeItem("currentUser");
-      } catch (error) {}
+      } catch (error) {
+        // Browser storage is blocked (private mode, strict settings): nothing to remove
+      }
     });
 
 
