@@ -102,7 +102,7 @@ Responsible Person: Alice-Joair Saad
 **Log #10**
 User story #19 - Job Category (filter on the job seeker page)
 Purpose of AI Use: Finding out why the Category filter on the job seeker page stayed empty even though a posting had the "Trades & Manufacturing" category
-Chat Link or Prompt/Response: [share link of this chat]
+Chat Link or Prompt/Response: https://claude.ai/share/259b715e-eb9b-4d18-be2c-276b41a6f078
 AI-Suggested Content: Claude first gave a list of checks to find where the category was lost (the server response in DevTools, the model, the recruiter form and the seeker page). 
 After reviewing job_postings.js, create-job-posting.html, models/job_posting.js and seekerhomepage.html, it found that setCategoryOptions() was written but never called. It suggested adding one line in loadJobs(), after setLocationOptions(allJobs);:
 setCategoryOptions(allJobs);
@@ -113,3 +113,12 @@ Reflection: The bug was easy to miss because every part (model, route, form and 
 I learned to check that new functions are actually called, not just written.
 Responsible Person: Alice-Joair Saad
 
+**Log #11**
+User story #19 - Job Category (editing a job posting)
+Purpose of AI Use: Finding out why the category of a job posting didn't seem to update after I edited it
+Chat Link or Prompt/Response: https://claude.ai/share/7f28bd88-9d8d-4659-b599-57c7a1042982
+AI-Suggested Content: Claude gave a list of checks to find where the new category was lost. It suggested using the Network tab in DevTools to look at the PUT request. Depending on what it showed, the problem would be in the form (create-job-posting.html), the route (pickFields() in job_postings.js), the model (models/job_posting.js) or the page display. For the display case, it suggested doing a hard refresh (Ctrl+Shift+R).
+Validation: I refreshed the page and the posting showed the new category. The edit had saved correctly, so the form, route and model didn't need any change.
+Decision: Accepted. The refresh fixed it, so I didn't change any code.
+Reflection: The category was saving correctly the whole time. The page was just showing an old version. 
+Responsible Person: Alice-Joair Saad
