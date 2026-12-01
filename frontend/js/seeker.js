@@ -1,5 +1,5 @@
 // Career Connect: shared code for the job seeker pages
-// (seekerhomepage.html, myapplications.html, activity.html).
+// (seekerhomepage.html, applications.html, activity.html in frontend/pages/seeker/).
 // Load it before each page's own script.
 
 // Backend: server.js runs on port 3000
@@ -114,9 +114,10 @@ const user = getUser();
 const isRecruiter = Boolean(user && user.role === "recruiter");
 const MY_POSTINGS_PAGE = "/frontend/pages/recruiter/my-postings.html";
 
-// My applications and Activity are about applying to jobs,
-// so recruiters go to their own section, My postings, instead.
-if (isRecruiter && /\/(applications|activity)\.html$/.test(window.location.pathname)) {
+// Current job postings, My applications and Activity are about finding and applying to jobs,
+// so recruiters go to their own section, My postings, instead
+// (the login page sends every account to Current job postings).
+if (isRecruiter && /\/(seekerhomepage|applications|activity)\.html$/.test(window.location.pathname)) {
     window.location.replace(MY_POSTINGS_PAGE);
 }
 if (user && user.first_name) {
@@ -169,8 +170,57 @@ document.getElementById("logout").addEventListener("click", () => {
     try {
         localStorage.removeItem("user");
         sessionStorage.removeItem("currentUser");
-    } catch (err) {}
+    } catch (err) {
+        // Storage blocked (private mode): nothing saved, so nothing to forget
+    }
 });
+
+
+// ---------- SIGNED OUT ----------
+// Visitors who aren't signed in see "Sign in" and "Register" in the header instead of
+// "Log out" and an empty profile circle. Signing in brings them back to this page.
+
+const LOGIN_PAGE = "/frontend/pages/auth/login.html";
+const REGISTER_PAGE = "/frontend/pages/auth/registration.html";
+
+// The sign-in page, with this page as the place to come back to.
+// The login page reads "next" relative to its own folder (pages/auth/).
+function signInUrl() {
+    const here = window.location.pathname + window.location.search;
+    const next = here.startsWith("/frontend/pages/auth/") ? here.slice("/frontend/pages/auth/".length)
+        : here.startsWith("/frontend/pages/") ? "../" + here.slice("/frontend/pages/".length)
+        : "";
+    return LOGIN_PAGE + (next ? "?next=" + encodeURIComponent(next) : "");
+}
+
+// "Log in to see your applications." with "Log in" as a link
+function signInMessage(text) {
+    const message = document.createDocumentFragment();
+    const link = el("a", "Log in");
+    link.href = signInUrl();
+    message.append(link, document.createTextNode(" " + text));
+    return message;
+}
+
+function showSignedOutHeader() {
+    const area = document.querySelector(".cc-user");
+    if (!area) return;
+    area.querySelectorAll(".cc-header-profile, #logout").forEach(item => { item.hidden = true; });
+
+    const register = el("a", "Register", "cc-register");
+    register.href = REGISTER_PAGE;
+    const signIn = el("a", "Sign in", "cc-logout cc-signin");
+    signIn.href = signInUrl();
+    area.append(register, signIn);
+
+    // Sidebar: "Sign in" instead of "View profile"
+    const profileBtn = document.querySelector(".cc-profile-btn");
+    if (profileBtn) {
+        profileBtn.textContent = "Sign in";
+        profileBtn.href = signInUrl();
+    }
+}
+if (!user) showSignedOutHeader();
 
 
     // The applications list (used by My applications and Activity)
@@ -209,5 +259,9 @@ function loadDrafts() {
 }
 
 function writeDrafts(drafts) {
-    try { localStorage.setItem(draftsKey(), JSON.stringify(drafts)); } catch (err) {}
+    try {
+        localStorage.setItem(draftsKey(), JSON.stringify(drafts));
+    } catch (err) {
+        // Storage full or blocked: the draft just isn't saved, the page keeps working
+    }
 }

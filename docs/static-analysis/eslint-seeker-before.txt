@@ -1,0 +1,21 @@
+ESLint 9.39.5 report, job seeker side, BEFORE fixes (2026-11-25)
+Command: cd backend && npm run lint
+
+
+frontend/js/analytics.js
+  354:15  warning  'interviews' is already declared in the upper scope on line 100 column 14  no-shadow
+
+frontend/js/seeker.js
+  172:19  error  Empty block statement  no-empty
+  259:84  error  Empty block statement  no-empty
+
+frontend/pages/seeker/activity.html
+  131:11  error  'startOfWeek' is assigned a value but never used  no-unused-vars
+
+frontend/pages/seeker/jobdetail.html
+  1231:9   warning  'savedProfile' is never reassigned. Use 'const' instead  prefer-const
+  1371:23  error    Empty block statement                                    no-empty
+
+✖ 6 problems (4 errors, 2 warnings)
+  0 errors and 1 warning potentially fixable with the `--fix` option.
+

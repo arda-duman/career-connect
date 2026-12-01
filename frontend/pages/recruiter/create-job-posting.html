@@ -11,34 +11,67 @@
 
   <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/seeker.css">
+  <link rel="stylesheet" href="../../css/recruiter.css">
   <link rel="stylesheet" href="../../css/notifications.css">
 </head>
-<body>
+<body class="seeker-page recruiter-page">
 
-  <!-- nav bar -->
-
-<header class="header">
-  <nav class="nav">
-    <a href="../../../index.html" class="logo">Career Connect </a>
-
-    <div class="nav-links">
-      <a href="my-postings.html" class="login">My postings</a>
-      <a href="../auth/login.html" class="btn" id="sign-out">Sign out</a>
+  <!-- HEADER: the same as on the job seeker pages -->
+  <header class="cc-header">
+    <div class="cc-wrap cc-header-inner">
+      <a class="cc-logo" href="my-postings.html">Career Connect</a>
+      <div class="cc-user">
+        <!-- Avatar + name link to the profile -->
+        <a class="cc-header-profile" href="../auth/profile-management.html" title="View your profile">
+          <span class="cc-mini-avatar" id="mini-avatar" aria-hidden="true">?</span>
+          <span class="cc-user-name" id="user-name">Profile</span>
+        </a>
+        <a class="cc-logout" href="../auth/login.html" id="sign-out">Log out</a>
+      </div>
     </div>
-  </nav>
-</header>
+  </header>
 
-  <main class="page">
+  <div class="cc-wrap cc-layout">
+    <!-- LEFT: profile card and the recruiter's sections (filled in by recruiter-layout.js) -->
+    <aside class="cc-side">
+      <div class="cc-card">
+        <div class="cc-banner"></div>
+        <div class="cc-profile">
+          <a class="cc-profile-link" href="../auth/profile-management.html">
+            <div class="cc-avatar" id="avatar" aria-hidden="true">?</div>
+            <h2 class="cc-welcome" id="welcome">Welcome!</h2>
+            <p class="cc-role" id="headline">Job recruiter</p>
+          </a>
+          <a class="cc-profile-btn" href="../auth/profile-management.html">View profile</a>
+        </div>
+        <nav class="cc-tabs" aria-label="Sections">
+          <a class="cc-tab" href="my-postings.html">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 12h6M9 16h4"/></svg>
+            <span class="tab-long">My postings</span><span class="tab-short">Postings</span>
+          </a>
+          <a class="cc-tab" href="create-job-posting.html" aria-current="page">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+            <span class="tab-long">Post a job</span><span class="tab-short">Post a job</span>
+          </a>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- RIGHT: the posting form -->
+    <main class="cc-main">
+      <section class="cc-card posting-card">
     <h1>Create a job posting</h1>
     <p class="intro">Fill in the details below. You can save a draft and come back later.</p>
 
-    <form action="#" method="post">
+    <form action="#" method="post" class="posting-form">
 
       <!-- ===== Posting ID (generated automatically) ===== -->
-      <div class="posting-id">
-        <label for="posting_id">Posting ID</label>
-        <input type="text" id="posting_id" name="posting_id" readonly value="">
-        <p class="note">Assigned in order when you publish. Candidates can search for this posting with this ID.</p>
+      <!-- Not a form field: the server assigns it, so it's shown as text -->
+      <div class="id-box">
+        <span class="group-label">Posting ID</span>
+        <p class="id-value" id="posting_id" aria-live="polite"><span class="posting-id-none">Assigned when you publish</span></p>
+        <p class="section-note">Candidates can search for this posting with this ID.</p>
       </div>
 
       <!-- ===== The basics ===== -->
@@ -56,6 +89,29 @@
           <label for="location">Location</label>
           <input type="text" id="location" name="location" placeholder=" " required>
         </div>
+      </div>
+
+      <!-- Same list as CATEGORIES in backend/models/job_posting.js -->
+      <div class="field">
+        <label for="category">Category</label>
+        <select id="category" name="category" required>
+          <option value="">Choose a category</option>
+          <option>Software &amp; IT</option>
+          <option>Engineering</option>
+          <option>Data &amp; Analytics</option>
+          <option>Design &amp; Creative</option>
+          <option>Marketing &amp; Communications</option>
+          <option>Sales</option>
+          <option>Finance &amp; Accounting</option>
+          <option>Business &amp; Administration</option>
+          <option>Human Resources</option>
+          <option>Health Care</option>
+          <option>Education</option>
+          <option>Customer Service</option>
+          <option>Trades &amp; Manufacturing</option>
+          <option>Hospitality &amp; Retail</option>
+          <option>Other</option>
+        </select>
       </div>
 
       <div class="field">
@@ -210,7 +266,16 @@
       </div>
 
     </form>
-  </main>
+      </section>
+    </main>
+  </div>
+
+  <footer class="cc-footer">
+    <p>&copy; 2026 Career Connect. All rights reserved.</p>
+  </footer>
+
+<!-- Name and avatar in the header and side card -->
+<script src="../../js/recruiter-layout.js"></script>
 
 <script>
 
@@ -219,7 +284,7 @@
     // when "Stay signed in" is ticked.
     let currentUser = null;
     try {
-      currentUser = JSON.parse(sessionStorage.getItem("currentUser") || localStorage.getItem("user"));
+      currentUser = JSON.parse(localStorage.getItem("user") || sessionStorage.getItem("currentUser"));
     } catch {
       sessionStorage.removeItem("currentUser");
       localStorage.removeItem("user");
@@ -303,6 +368,7 @@
         title: formData.get("title")?.trim(),
         company: formData.get("company")?.trim(),
         location: formData.get("location")?.trim(),
+        category: formData.get("category") || undefined,
         workplace: formData.get("workplace"),
         employmentType: formData.get("employment_type"),
 
@@ -362,8 +428,7 @@
 
         // Display the assigned Posting ID after publishing
         if (result.posting?.postingId) {
-          document.getElementById("posting_id").value =
-            result.posting.postingId;
+          showPostingId(result.posting.postingId);
         }
 
         alert(result.message);
@@ -400,6 +465,23 @@
       document.getElementById(id).value = value ?? "";
     }
 
+    // The posting ID is text, not a field: the real ID, or a note until it has one
+    function showPostingId(postingId) {
+      const box = document.getElementById("posting_id");
+      box.textContent = "";
+      if (postingId) {
+        const id = document.createElement("span");
+        id.className = "posting-id";
+        id.textContent = postingId;
+        box.appendChild(id);
+      } else {
+        const none = document.createElement("span");
+        none.className = "posting-id-none";
+        none.textContent = "Assigned when you publish";
+        box.appendChild(none);
+      }
+    }
+
     function checkOption(name, value) {
       const option = form.querySelector('input[name="' + name + '"][value="' + value + '"]');
       if (option) option.checked = true;
@@ -407,10 +489,11 @@
 
     // Puts a saved posting's details into the form
     function fillForm(posting) {
-      setValue("posting_id", posting.postingId);
+      showPostingId(posting.postingId);
       setValue("title", posting.title);
       setValue("company", posting.company);
       setValue("location", posting.location);
+      setValue("category", posting.category);
       checkOption("workplace", posting.workplace);
       checkOption("employment_type", posting.employmentType);
 

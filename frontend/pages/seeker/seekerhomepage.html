@@ -53,7 +53,7 @@
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                         <span class="tab-long">Current job postings</span><span class="tab-short">Jobs</span>
                     </a>
-                    <a class="cc-tab" href="/frontend/pages/auth/jobs/applications.html">
+                    <a class="cc-tab" href="/frontend/pages/seeker/applications.html">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 12l2 2 4-4"/></svg>
                         <span class="tab-long">My applications</span><span class="tab-short">Applications</span>
                     </a>
@@ -92,6 +92,14 @@
 
                     <!-- Filter pills: options are filled in from the postings -->
                     <div class="cc-filters">
+                        <label class="visually-hidden" for="location-filter">Location</label>
+                        <select id="location-filter" class="cc-pill">
+                            <option value="">Location</option>
+                        </select>
+                        <label class="visually-hidden" for="category-filter">Category</label>
+                        <select id="category-filter" class="cc-pill">
+                            <option value="">Category</option>
+                        </select>
                         <label class="visually-hidden" for="employment-type">Job type</label>
                         <select id="employment-type" class="cc-pill">
                             <option value="">Job type</option>
@@ -128,7 +136,7 @@
     </footer>
 
 <!-- Shared code (user, helpers, applications list), then this page's own code -->
-<script src="/backend/seeker.js"></script>
+<script src="/frontend/js/seeker.js"></script>
 <script src="/frontend/js/analytics.js"></script>
 <script src="/frontend/js/favorites.js"></script>
 <script>
@@ -136,10 +144,13 @@
     const statusText = document.getElementById("status");
     const typeSelect = document.getElementById("employment-type");
     const workplaceSelect = document.getElementById("workplace");
-
+    const locationSelect = document.getElementById("location-filter");
+    const categorySelect = document.getElementById("category-filter");
     function makeJobItem(job) {
         const card = el("li", null, "job-card");
-        const detailUrl = DETAIL_PAGE + "?id=" + encodeURIComponent(job.postingId || "");
+        // A saved, unfinished application for this job? Then the card goes straight back to the form
+        const draft = job.postingId ? myDrafts[job.postingId] : null;
+        const detailUrl = DETAIL_PAGE + "?id=" + encodeURIComponent(job.postingId || "") + (draft ? "&apply=1" : "");
 
         // Top: title + company, posted date on the right
         const top = el("div", null, "job-top");
@@ -155,8 +166,8 @@
         const posted = formatPosted(job.createdAt);
         if (posted) {
             const postedBox = el("span", null, "job-posted");
-            const days = (Date.now() - new Date(job.createdAt)) / 86400000;
-            if (days < 7) postedBox.appendChild(el("span", "New", "job-new"));
+            // "New" only for the last couple of days, so it still means something
+            if (Analytics.isNewPosting(job.createdAt)) postedBox.appendChild(el("span", "New", "job-new"));
             postedBox.appendChild(document.createTextNode(posted.replace("Posted ", "")));
             postedBox.title = formatDate(job.createdAt);
             top.appendChild(postedBox);
@@ -170,21 +181,22 @@
         if (job.employmentType) facts.appendChild(fact("type", prettyLabel(job.employmentType)));
         const pay = formatSalary(job.salary);
         if (pay) facts.appendChild(fact("pay", pay, "is-pay"));
-        if (job.deadline) {
-            const deadline = new Date(job.deadline).toLocaleDateString("en-CA", { month: "short", day: "numeric", timeZone: "UTC" });
-            facts.appendChild(fact("deadline", "Apply by " + deadline, "is-deadline"));
-        }
+        // "Apply by Dec 20", or "Closes in 3 days" / "Closes tomorrow" when it's close
+        const deadline = Analytics.deadlineInfo(job.deadline);
+        if (deadline) facts.appendChild(fact("deadline", deadline.text, "is-deadline" + (deadline.soon ? " is-soon" : "")));
         if (facts.children.length) card.appendChild(facts);
 
         // Short description (cut to 2 lines by CSS)
         if (job.description) card.appendChild(el("p", job.description, "job-desc"));
 
-        // Bottom: posting ID, then the heart (save) and "View details"
+        // Bottom: "Unfinished application" when there's a draft, then the heart (save)
+        // and "View details" (or "Continue"). Posting IDs aren't shown here: the
+        // "Have a posting ID?" box covers that.
         const bottom = el("div", null, "job-bottom");
-        bottom.appendChild(el("span", job.postingId ? "ID " + job.postingId : "", "job-id"));
+        if (draft) bottom.appendChild(el("span", "Unfinished application", "job-draft-tag"));
         const actions = el("div", null, "job-actions");
         if (userId && job.postingId) actions.appendChild(makeFavButton(job));
-        const cta = el("span", "View details", "job-cta");
+        const cta = el("span", draft ? "Continue" : "View details", "job-cta");
         cta.appendChild(icon("arrow", 14));
         cta.setAttribute("aria-hidden", "true");
         actions.appendChild(cta);
@@ -199,6 +211,8 @@
     // the "Saved" pill shows only those jobs.
 
     const userId = user && (user.id || user._id);
+    // Unfinished applications ("Save for later" on the job page), keyed by posting ID
+    const myDrafts = userId && !isRecruiter ? loadDrafts() : {};
     const savedToggle = document.getElementById("saved-only");
     let savedOnly = false;
 
@@ -268,16 +282,44 @@
         });
     }
 
-    // Does this job match the job type and workplace pills?
+    // Location pill: one option per city, "Montreal, QC (3)", A to Z.
+    // Rebuilt from the open postings each time they load; keeps the chosen city.
+    function setLocationOptions(jobs) {
+        const chosen = locationSelect.value;
+        const options = Analytics.locationOptions(jobs);
+        locationSelect.length = 1;   // keep the "Location" placeholder
+        options.forEach(city => locationSelect.appendChild(new Option(city.label + " (" + city.count + ")", city.key)));
+        locationSelect.value = options.some(city => city.key === chosen) ? chosen : "";
+        locationSelect.hidden = options.length < 2;   // one city only: nothing to choose
+    }
+    // Category pill: only the categories that have open postings, "Sales (3)", A to Z
+    // with "Other" last. Rebuilt each time the postings load; keeps the chosen category.
+    function setCategoryOptions(jobs) {
+        const chosen = categorySelect.value;
+        const counts = {};
+        jobs.forEach(job => {
+            if (job.category) counts[job.category] = (counts[job.category] || 0) + 1;
+        });
+        const names = Object.keys(counts).sort((a, b) =>
+            (a === "Other") - (b === "Other") || a.localeCompare(b));
+        categorySelect.length = 1;   // keep the "Category" placeholder
+        names.forEach(name => categorySelect.appendChild(new Option(name + " (" + counts[name] + ")", name)));
+        categorySelect.value = names.includes(chosen) ? chosen : "";
+    }
+       // Does this job match the location, category, job type and workplace pills?
     function matchesPills(job) {
+        const locationOk = !locationSelect.value || Analytics.cityKey(job.location) === locationSelect.value;
+                const categoryOk = !categorySelect.value || job.category === categorySelect.value;
         const typeOk = !typeSelect.value || filterKey(job.employmentType) === typeSelect.value;
         const workplaceOk = !workplaceSelect.value || filterKey(job.workplace) === workplaceSelect.value;
-        return typeOk && workplaceOk;
+                return locationOk && categoryOk && typeOk && workplaceOk;
     }
 
     // Highlights a pill when its filter is in use
     function updatePills() {
+        locationSelect.classList.toggle("is-active", locationSelect.value !== "");
         typeSelect.classList.toggle("is-active", typeSelect.value !== "");
+                categorySelect.classList.toggle("is-active", categorySelect.value !== "");
         workplaceSelect.classList.toggle("is-active", workplaceSelect.value !== "");
     }
 
@@ -291,7 +333,7 @@
             statusText.appendChild(document.createTextNode(" · " + appliedHidden +
                 (appliedHidden === 1 ? " job you applied to is hidden (" : " jobs you applied to are hidden (")));
             const link = el("a", "see My applications");
-            link.href = "/frontend/pages/auth/jobs/applications.html";
+            link.href = "/frontend/pages/seeker/applications.html";
             statusText.appendChild(link);
             statusText.appendChild(document.createTextNode(")"));
         }
@@ -317,16 +359,10 @@
 
     // Does this job match every word typed in the search bar?
     // Checks the title, company, city, job type, workplace and description.
+        // Title, company, location, ID, category, type, workplace, description and requirements;
+    // accents don't matter ("montreal" finds "Montréal")
     function matchesSearch(job, searchText) {
-        const words = searchText.toLowerCase().split(/\s+/).filter(Boolean);
-        if (!words.length) return true;
-
-        const jobText = [
-            job.title, job.company, job.location, job.postingId,
-            job.employmentType, job.workplace, job.description
-        ].filter(Boolean).join(" ").toLowerCase();
-
-        return words.every(word => jobText.includes(word));
+        return Analytics.matchesKeywords(job, searchText);
     }
 
     // The postings from the last server request, kept so typing can filter them instantly
@@ -373,7 +409,9 @@
             if (!res.ok) throw new Error(data.message);
             allJobs = Analytics.notYetApplied(data.postings, myApplications);
             appliedHidden = data.postings.length - allJobs.length;
-            addFilterOptions(allJobs);
+                        addFilterOptions(allJobs);
+            setLocationOptions(allJobs);
+            setCategoryOptions(allJobs);
             filterShownJobs();
         } catch (err) {
             statusText.textContent = "";
@@ -408,12 +446,16 @@
     });
 
     // Filter pills apply right away
+    locationSelect.addEventListener("change", filterShownJobs);
+    categorySelect.addEventListener("change", filterShownJobs);
     typeSelect.addEventListener("change", filterShownJobs);
     workplaceSelect.addEventListener("change", filterShownJobs);
 
     document.getElementById("show-all").addEventListener("click", () => {
         document.getElementById("keyword").value = "";
         document.getElementById("posting-id").value = "";
+        locationSelect.value = "";
+        categorySelect.value = "";
         typeSelect.value = "";
         workplaceSelect.value = "";
         savedOnly = false;

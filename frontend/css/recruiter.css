@@ -1,200 +1,147 @@
-/* --- recruiter page styles --- */
+/* Career Connect: styles for the recruiter pages
+   (my-postings.html, applicants.html, create-job-posting.html).
 
-body.recruiter-page {
-  min-height: 100vh;
-  background: var(--paper);
-}
-
-button:focus-visible {
-  outline: 2px solid var(--cobalt);
-  outline-offset: 2px;
-}
+   The recruiter pages use the same layout and look as the job seeker pages:
+   they load seeker.css first (header, profile card, side tabs, cards, colours
+   --c-*) with <body class="seeker-page recruiter-page">.
+   This file only adds what is specific to the recruiter side. */
 
 
-/* --- header/nav --- */
-.app-header {
-  background: var(--paper);
-  border-bottom: 2px solid var(--ink);
-}
+/* ---------- PAGE ---------- */
 
-.app-nav {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px 24px;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 18px 24px;
-}
+/* Top card of each page: name/posting above the title, then numbers and filters */
+.rec-head { padding: 20px; }
 
-.app-logo {
-  font-family: Arial, Helvetica, sans-serif;
-  font-weight: 700;
-  font-size: 1.4rem;
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.app-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 22px;
-}
-
-.app-link {
-  padding: 4px 0;
-  font-weight: 600;
-  color: var(--ink);
-  text-decoration: none;
-  border-bottom: 3px solid transparent;
-}
-.app-link:hover { color: var(--cobalt); }
-
-/* underline under current page */
-.app-link[aria-current="page"] { border-bottom-color: var(--cobalt); }
-
-/* grey sign out button */
-.app-link-muted { color: var(--muted); }
-
-/* blue post a job button */
-.btn-post {
-  display: inline-block;
-  padding: 10px 20px;
-  font-family: var(--display);
-  font-weight: 700;
-  color: #fff;
-  background: var(--cobalt);
-  text-decoration: none;
-}
-.btn-post:hover { background: var(--deep); }
-
-
-/* --- dashboard/page --- */
-.dash {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 48px 24px 72px;
-}
-
-/* small line above title */
 .eyebrow {
-  margin: 0 0 6px;
+  margin: 0 0 2px;
+  font-size: 0.85rem;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--c-muted);
+}
+.eyebrow:empty { display: none; }
+
+.rec-head h1,
+.posting-card h1 {
+  margin: 0 0 16px;
+  font-family: var(--c-head);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
-.dash h1 {
-  margin: 0 0 32px;
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: clamp(2rem, 4.5vw, 2.8rem);
-  line-height: 1.05;
+.back-link {
+  justify-self: start;
+  margin: 0 2px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--c-blue);
+  text-decoration: none;
 }
+.back-link:hover { text-decoration: underline; }
 
 
-/* --- SUMMARY TILES --- */
+/* ---------- MY POSTINGS: NUMBERS ---------- */
 .stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-  max-width: 840px;
-  margin: 0 0 40px;
+  gap: 12px;
+  margin: 0 0 16px;
 }
 
 .stat {
-  padding: 20px 22px;
-  background: #fff;
-  border: 2px solid var(--ink);
-  box-shadow: 6px 6px 0 var(--cobalt);
+  padding: 14px 16px;
+  background: var(--c-page);
+  border-radius: var(--r);
 }
 
 .stat-value {
   margin: 0;
-  font-family: var(--body);
-  font-weight: 600;
-  font-size: 2rem;
-  line-height: 1;
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.15;
   font-variant-numeric: tabular-nums;
 }
 
 .stat-label {
-  margin: 8px 0 0;
-  font-size: 0.92rem;
+  margin: 2px 0 0;
+  font-size: 0.85rem;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--c-muted);
 }
 
 
-/* --- different statuses --- */
+/* ---------- FILTER PILLS (status) ---------- */
 .filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin: 0 0 24px;
+  gap: 8px;
+  margin: 0;
 }
 
 .filter {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 14px;
+  margin: 0;
+  padding: 6px 8px 6px 14px;
   font: inherit;
+  font-size: 0.88rem;
   font-weight: 600;
-  color: var(--ink);
-  background: #fff;
-  border: 2px solid var(--ink);
+  color: var(--c-muted);
+  background: var(--c-card);
+  border: 1px solid #c9c8c1;
+  border-radius: 999px;
   cursor: pointer;
 }
-.filter:hover { border-color: var(--cobalt); }
+.filter:hover { color: var(--c-ink); border-color: var(--c-ink); }
 
-/* selected filter (blue highlight) */
+/* the filter in use */
 .filter[aria-pressed="true"] {
   color: #fff;
-  background: var(--cobalt);
-  border-color: var(--cobalt);
+  background: var(--c-blue);
+  border-color: var(--c-blue);
 }
 
 .count {
-  min-width: 1.7em;
+  min-width: 1.6em;
   padding: 0 6px;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   text-align: center;
-  color: var(--ink);
-  background: var(--paper);
+  color: var(--c-ink);
+  background: var(--c-page);
+  border-radius: 999px;
 }
 .filter[aria-pressed="true"] .count {
-  color: var(--cobalt);
+  color: var(--c-blue);
   background: #fff;
 }
 
 
-/* --- posting templates --- */
+/* ---------- POSTING / APPLICANT CARDS ---------- */
 .postings {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  display: grid;
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* left side: text, right side: buttons */
+/* left: text, right: buttons. Same card as the seeker's job cards */
 .posting {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 16px 28px;
   padding: 20px 22px;
-  background: #fff;
-  border: 2px solid var(--ink);
-  border-left: 8px solid var(--cobalt);
+  background: var(--c-card);
+  border: 1px solid var(--c-line);
+  border-left: 5px solid var(--c-blue);
+  border-radius: var(--r);
 }
-.posting-draft { border-left-color: var(--sun); }
+.posting-draft { border-left-color: var(--c-sun); }
 .posting-closed {
-  background: #fafaf7;
-  border-left-color: var(--muted);
+  background: var(--c-hover);
+  border-left-color: var(--c-muted);
 }
 
 .posting-top {
@@ -202,137 +149,135 @@ button:focus-visible {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 12px;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
+/* status badges: small rounded labels */
 .badge {
   padding: 2px 10px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  border: 2px solid transparent;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+  border-radius: 999px;
 }
-.badge-published { color: #fff; background: var(--cobalt); }
-.badge-draft { color: var(--ink); background: var(--sun); }
-.badge-closed { color: var(--muted); border-color: var(--muted); }
+.badge-published { color: #fff; background: var(--c-blue); }
+.badge-draft     { color: var(--c-ink); background: var(--c-sun); }
+.badge-closed    { color: var(--c-muted); border-color: #c9c8c1; }
 
+/* one colour per application status */
+.badge-applied      { color: var(--c-blue); background: var(--c-soft); }
+.badge-under-review { color: var(--c-ink); background: var(--c-sun); }
+.badge-interview    { color: #fff; background: var(--c-blue); }
+.badge-offered      { color: #fff; background: #1c7c3c; }
+.badge-rejected     { color: var(--c-muted); border-color: #c9c8c1; }
 
 .posting-id {
   font-family: "Courier New", Courier, monospace;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  color: var(--c-muted);
 }
 .posting-id-none {
-  font-family: var(--body);
+  font-family: inherit;
   font-weight: 400;
-  letter-spacing: 0;
-  color: var(--muted);
 }
 
 .posting-title {
   margin: 0 0 2px;
-  font-family: var(--display);
+  font-family: var(--c-head);
+  font-size: 1.15rem;
   font-weight: 700;
-  font-size: 1.25rem;
-  line-height: 1.25;
+  line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
 .posting-meta {
-  margin: 0 0 14px;
-  color: var(--muted);
+  margin: 0 0 12px;
+  font-size: 0.92rem;
+  color: var(--c-muted);
 }
 
 /* loading / empty / error text above the list */
 .postings-message {
-  margin: 0 0 16px;
-  color: var(--muted);
+  margin: 0;
+  padding: 0 2px;
+  color: var(--c-muted);
 }
+.postings-message:empty { display: none; }
 
-/* applicants, deadline, posted/last edited (side by side) */
+/* company, deadline, applicants, posted (side by side) */
 .posting-facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 32px;
+  gap: 8px 28px;
   margin: 0;
 }
 .posting-facts dt {
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
+  color: var(--c-muted);
 }
 .posting-facts dd {
   margin: 0;
+  font-size: 0.92rem;
   font-weight: 600;
 }
 
 
-/* --- template buttons --- */
+/* ---------- BUTTONS ON THE CARDS ---------- */
 .posting-actions {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  min-width: 170px;
+  min-width: 160px;
 }
 
+/* outlined pill, like "View profile" */
 .action-btn {
   display: inline-block;
-  padding: 9px 16px;
+  margin: 0;
+  padding: 8px 18px;
   font: inherit;
-  font-size: 0.92rem;
-  font-weight: 600;
+  font-size: 0.9rem;
+  font-weight: 700;
   text-align: center;
   text-decoration: none;
-  color: var(--ink);
-  background: #fff;
-  border: 2px solid var(--ink);
+  color: var(--c-blue);
+  background: var(--c-card);
+  border: 1px solid var(--c-blue);
+  border-radius: 999px;
   cursor: pointer;
+  transition: background 0.15s;
 }
-.action-btn:hover {
-  color: #fff;
-  background: var(--cobalt);
-  border-color: var(--cobalt);
-}
+.action-btn:hover { background: var(--c-soft); }
 
-/* close posting red hover */
+/* Archive: red on hover */
 .action-btn-danger:hover {
-  background: var(--error);
-  border-color: var(--error);
+  color: #fff;
+  background: var(--c-error);
+  border-color: var(--c-error);
 }
 
 .action-btn:disabled,
 .action-btn:disabled:hover {
-  color: var(--ink);
-  background: #fff;
-  border-color: var(--ink);
+  color: var(--c-blue);
+  background: var(--c-card);
+  border-color: var(--c-blue);
   opacity: 0.4;
   cursor: not-allowed;
 }
 
-
-/* --- action message on My postings (archive / restore) --- */
+/* result of archiving / restoring a posting */
 .action-message {
-  min-height: 1.4em;
-  margin: -12px 0 16px;
+  margin: 0;
+  padding: 0 2px;
   font-weight: 600;
-  color: var(--cobalt);
+  color: var(--c-blue);
 }
+.action-message:empty { display: none; }
 
 
-/* ===== APPLICANTS PAGE ===== */
-
-.back-link {
-  display: inline-block;
-  margin-bottom: 18px;
-  font-weight: 600;
-  color: var(--cobalt);
-  text-decoration: none;
-}
-.back-link:hover { text-decoration: underline; }
+/* ---------- APPLICANTS ---------- */
 
 /* date filter and sort */
 .toolbar {
@@ -340,56 +285,60 @@ button:focus-visible {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
-  margin: -8px 0 24px;
+  margin: 14px 0 0;
+  font-size: 0.9rem;
 }
-.toolbar label { font-weight: 600; }
+.toolbar label { font-weight: 600; color: var(--c-muted); }
 
 .toolbar select,
 .status-form select,
 .status-form input {
   padding: 7px 10px;
   font: inherit;
-  color: var(--ink);
-  background: #fff;
-  border: 2px solid var(--ink);
-  border-radius: 0;
+  font-size: 0.92rem;
+  color: var(--c-ink);
+  background: var(--c-card);
+  border: 1px solid #c9c8c1;
+  border-radius: 6px;
 }
-
-/* one colour per application status */
-.badge-applied      { color: var(--ink); background: var(--paper); border-color: var(--ink); }
-.badge-under-review { color: var(--ink); background: var(--sun); }
-.badge-interview    { color: #fff; background: var(--cobalt); }
-.badge-offered      { color: #fff; background: #1c7c3c; }
-.badge-rejected     { color: var(--muted); border-color: var(--muted); }
+.toolbar select:focus,
+.status-form select:focus,
+.status-form input:focus {
+  border-color: var(--c-blue);
+  box-shadow: 0 0 0 1px var(--c-blue);
+  outline: none;
+}
 
 /* applicant cards only have the text column */
 .applicant { grid-template-columns: minmax(0, 1fr); }
 
 /* "Review application" (opens below the card) */
 .review {
-  margin-top: 16px;
-  border-top: 2px solid var(--paper);
+  margin-top: 14px;
   padding-top: 12px;
+  border-top: 1px solid var(--c-line);
 }
 .review summary {
   display: inline-block;
-  padding: 7px 14px;
-  font-weight: 600;
-  border: 2px solid var(--ink);
+  padding: 7px 16px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--c-blue);
+  border: 1px solid var(--c-blue);
+  border-radius: 999px;
   cursor: pointer;
   list-style: none;
 }
 .review summary::-webkit-details-marker { display: none; }
-.review summary:hover,
+.review summary:hover { background: var(--c-soft); }
 .review[open] summary {
   color: #fff;
-  background: var(--cobalt);
-  border-color: var(--cobalt);
+  background: var(--c-blue);
 }
 
 .review h3 {
-  margin: 22px 0 8px;
-  font-family: var(--display);
+  margin: 20px 0 8px;
+  font-family: var(--c-head);
   font-size: 1rem;
 }
 
@@ -399,7 +348,7 @@ button:focus-visible {
   gap: 6px 18px;
   margin: 0;
 }
-.review-facts dt { font-weight: 600; color: var(--muted); }
+.review-facts dt { font-weight: 600; color: var(--c-muted); }
 .review-facts dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
 .review-answers { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 
@@ -410,7 +359,7 @@ button:focus-visible {
   margin: 14px 0 0;
 }
 .review-letter { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
-.review-muted { color: var(--muted); }
+.review-muted { color: var(--c-muted); }
 .review-history { margin: 0; padding-left: 20px; }
 
 /* change status */
@@ -419,32 +368,306 @@ button:focus-visible {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
-  margin-top: 22px;
+  margin-top: 20px;
   padding: 14px;
-  background: var(--paper);
+  background: var(--c-page);
+  border-radius: var(--r);
 }
 .status-form label { font-weight: 600; }
 .status-form input { flex: 1 1 220px; }
+.status-form .action-btn { color: #fff; background: var(--c-blue); }
+.status-form .action-btn:hover { background: var(--c-deep); }
+/* Interview details (shown when "Interview" is selected) */
+.interview-fields {
+  display: grid;
+  /* two columns when there's room, one field per row otherwise
+     (the date-and-time box is wide, and wider on Windows) */
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px 14px;
+  flex-basis: 100%;
+  margin: 4px 0;
+  padding: 12px 14px 14px;
+  background: var(--c-card);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r);
+}
+.interview-fields legend {
+  padding: 0 6px;
+  font-weight: 700;
+}
+.interview-field { display: grid; gap: 4px; min-width: 0; }
+.interview-field label { font-size: 0.88rem; }
+.interview-fields input,
+.interview-fields select {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 10px;
+  font: inherit;
+  font-size: 0.92rem;
+  color: var(--c-ink);
+  background: var(--c-card);
+  border: 1px solid #c9c8c1;
+  border-radius: 6px;
+}
+.interview-fields input:focus,
+.interview-fields select:focus {
+  border-color: var(--c-blue);
+  box-shadow: 0 0 0 1px var(--c-blue);
+  outline: none;
+}
+
 .status-feedback {
   flex-basis: 100%;
   min-height: 1.2em;
   margin: 0;
   font-weight: 600;
-  color: var(--cobalt);
-}
-
-@media (max-width: 560px) {
-  .review-facts,
-  .review-answers { grid-template-columns: 1fr; gap: 2px; }
-  .review-facts dd { margin-bottom: 8px; }
+  color: var(--c-blue);
 }
 
 
-/* small screens/phones */
-/* buttons go under text */
+/* ---------- NOTIFICATION BELL ----------
+   The create page also loads components.css, which cuts the corner off every
+   button (clip-path) and changes its font. Undo that for the bell and its panel,
+   so they look the same as on the other pages. */
+.recruiter-page .notif-button,
+.recruiter-page .notif-panel button {
+  clip-path: none;
+}
+.recruiter-page .notif-button { font: 13.3333px Arial, sans-serif; }
+
+
+/* ---------- CREATE / EDIT A JOB POSTING ----------
+   Scoped to .posting-form: components.css (also loaded by login, register and
+   profile) styles plain inputs and buttons, and this changes them only here. */
+.posting-card { padding: 24px; }
+
+.posting-card .intro {
+  margin: -10px 0 22px;
+  font-size: 0.92rem;
+  color: var(--c-muted);
+}
+
+.posting-form label,
+.posting-form .group-label,
+.posting-form legend {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.posting-form .optional { font-weight: 400; color: var(--c-muted); }
+.posting-form .section-note {
+  margin: 0 0 12px;
+  font-size: 0.88rem;
+  color: var(--c-muted);
+}
+
+/* the same inputs as the seeker side (thin border, rounded) */
+.posting-form input[type="text"],
+.posting-form input[type="email"],
+.posting-form input[type="number"],
+.posting-form input[type="date"],
+.posting-form select,
+.posting-form textarea {
+  width: 100%;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--c-ink);
+  background: var(--c-card);
+  border: 1px solid #c9c8c1;
+  border-radius: 6px;
+}
+.posting-form input:focus,
+.posting-form select:focus,
+.posting-form textarea:focus {
+  transform: none;
+  border-color: var(--c-blue);
+  box-shadow: 0 0 0 1px var(--c-blue);
+  outline: none;
+}
+.posting-form textarea { min-height: 130px; }
+
+/* posting ID: text, not a field */
+.id-box {
+  margin: 0 0 20px;
+  padding: 12px 16px;
+  background: var(--c-page);
+  border-radius: var(--r);
+}
+.id-value { margin: 0 0 2px; }
+.id-value .posting-id { font-size: 1rem; color: var(--c-ink); }
+.id-value .posting-id-none { color: var(--c-muted); }
+.id-box .section-note { margin: 0; }
+
+/* Workplace / Employment type / Documents: the radios become pills */
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tiles input[type="radio"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.posting-form .tiles label {
+  margin: 0;
+  padding: 7px 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--c-muted);
+  background: var(--c-card);
+  border: 1px solid #c9c8c1;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.posting-form .tiles label:hover { color: var(--c-ink); border-color: var(--c-ink); }
+.posting-form .tiles input:checked + label {
+  color: #fff;
+  background: var(--c-blue);
+  border-color: var(--c-blue);
+}
+/* keyboard users see which pill has focus */
+.tiles input:focus-visible + label {
+  outline: 2px solid var(--c-blue);
+  outline-offset: 2px;
+}
+.posting-form .tiles.small label { padding: 5px 12px; font-size: 0.85rem; }
+
+/* salary: min "to" max, then the period */
+.salary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, 150px);
+  align-items: center;
+  gap: 10px;
+}
+.salary .dash { color: var(--c-muted); }
+
+/* components.css makes every button a full-width blue block (right for the
+   login form); the buttons in this form are sized to their text instead */
+.posting-form button {
+  width: auto;
+  clip-path: none;
+  border-radius: 999px;
+}
+
+/* common questions: small outlined pills */
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.posting-form .chip-btn {
+  padding: 6px 12px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--c-blue);
+  background: var(--c-card);
+  border: 1px solid var(--c-blue);
+}
+.posting-form .chip-btn:hover { background: var(--c-soft); }
+.posting-form .chip-btn:disabled {
+  color: var(--c-muted);
+  background: transparent;
+  border: 1px dashed #c9c8c1;
+  cursor: default;
+}
+
+/* one added question per row */
+.q-list { display: grid; gap: 8px; }
+.posting-form .q-list:not(:empty) { margin-bottom: 12px; }
+.q-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px 130px auto;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  background: var(--c-page);
+  border-radius: var(--r);
+}
+.posting-form .empty {
+  margin: 0 0 12px;
+  font-size: 0.88rem;
+  color: var(--c-muted);
+}
+.posting-form .remove-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font-family: inherit;
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--c-muted);
+  background: transparent;
+}
+.posting-form .remove-btn:hover { color: var(--c-error); background: var(--c-card); }
+
+.posting-form .add-btn {
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--c-blue);
+  background: transparent;
+  border: 1px dashed var(--c-blue);
+}
+.posting-form .add-btn:hover { background: var(--c-soft); }
+
+/* documents box */
+.posting-form fieldset {
+  margin: 8px 0 20px;
+  padding: 14px 16px 4px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r);
+}
+.posting-form legend { padding: 0 6px; margin: 0; }
+.doc-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--c-line);
+}
+.doc-row:first-of-type { border-top: none; }
+.doc-name { font-weight: 600; }
+
+/* Save draft / Publish posting */
+.posting-form .actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--c-line);
+}
+.posting-form .actions button {
+  padding: 10px 24px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.posting-form .actions .primary { background: var(--c-blue); }
+.posting-form .actions .primary:hover { background: var(--c-deep); }
+.posting-form .actions .secondary {
+  color: var(--c-blue);
+  background: var(--c-card);
+  border: 1px solid var(--c-blue);
+}
+.posting-form .actions .secondary:hover { background: var(--c-soft); }
+
+
+/* ---------- SMALLER SCREENS ---------- */
 @media (max-width: 720px) {
   .posting { grid-template-columns: 1fr; }
 
+  /* buttons go under the text, side by side */
   .posting-actions {
     flex-direction: row;
     flex-wrap: wrap;
@@ -453,17 +676,23 @@ button:focus-visible {
   .action-btn { flex: 1 1 auto; }
 }
 
-/* phones */
-@media (max-width: 480px) {
-  .app-nav { padding: 14px 16px; }
-  .app-logo { font-size: 1.15rem; }
-  .btn-post { padding: 8px 14px; }
-
-  .dash { padding: 32px 16px 56px; }
+@media (max-width: 600px) {
+  .rec-head,
+  .posting-card { padding: 16px; }
   .posting { padding: 16px; }
 
-  .stats { gap: 12px; margin-bottom: 32px; }
-  .stat { padding: 14px 12px; box-shadow: 4px 4px 0 var(--cobalt); }
-  .stat-value { font-size: 1.7rem; }
+  .stats { gap: 8px; }
+  .stat { padding: 12px; }
+  .stat-value { font-size: 1.6rem; }
   .stat-label { font-size: 0.8rem; }
+
+  .review-facts,
+  .review-answers { grid-template-columns: 1fr; gap: 2px; }
+  .review-facts dd { margin-bottom: 8px; }
+
+  .salary { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .salary select { grid-column: 1 / -1; }
+  .q-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+  .q-row input[type="text"] { grid-column: 1 / -1; }
+  .posting-form .actions button { flex: 1 1 100%; }
 }

@@ -10,27 +10,59 @@
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/seeker.css">
   <link rel="stylesheet" href="../../css/recruiter.css">
 </head>
 
-<body class="recruiter-page">
+<body class="seeker-page recruiter-page">
 
-  <!-- header -->
-  <header class="app-header">
-    <nav class="app-nav">
-      <a href="../../../index.html" class="app-logo">Career Connect</a>
-      <div class="app-links">
-        <a href="my-postings.html" class="app-link">My postings</a>
-        <a href="create-job-posting.html" class="btn-post">Post a job</a>
-        <a href="../auth/login.html" class="app-link app-link-muted" id="sign-out">Sign out</a>
+  <!-- HEADER: the same as on the job seeker pages -->
+  <header class="cc-header">
+    <div class="cc-wrap cc-header-inner">
+      <a class="cc-logo" href="my-postings.html">Career Connect</a>
+      <div class="cc-user">
+        <!-- Avatar + name link to the profile -->
+        <a class="cc-header-profile" href="../auth/profile-management.html" title="View your profile">
+          <span class="cc-mini-avatar" id="mini-avatar" aria-hidden="true">?</span>
+          <span class="cc-user-name" id="user-name">Profile</span>
+        </a>
+        <a class="cc-logout" href="../auth/login.html" id="sign-out">Log out</a>
       </div>
-    </nav>
+    </div>
   </header>
 
-  <main class="dash">
+  <div class="cc-wrap cc-layout">
+    <!-- LEFT: profile card and the recruiter's sections (filled in by recruiter-layout.js) -->
+    <aside class="cc-side">
+      <div class="cc-card">
+        <div class="cc-banner"></div>
+        <div class="cc-profile">
+          <a class="cc-profile-link" href="../auth/profile-management.html">
+            <div class="cc-avatar" id="avatar" aria-hidden="true">?</div>
+            <h2 class="cc-welcome" id="welcome">Welcome!</h2>
+            <p class="cc-role" id="headline">Job recruiter</p>
+          </a>
+          <a class="cc-profile-btn" href="../auth/profile-management.html">View profile</a>
+        </div>
+        <nav class="cc-tabs" aria-label="Sections">
+          <a class="cc-tab" href="my-postings.html" aria-current="page">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 12h6M9 16h4"/></svg>
+            <span class="tab-long">My postings</span><span class="tab-short">Postings</span>
+          </a>
+          <a class="cc-tab" href="create-job-posting.html">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+            <span class="tab-long">Post a job</span><span class="tab-short">Post a job</span>
+          </a>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- RIGHT: the applicants to one posting -->
+    <main class="cc-main dash">
     <a href="my-postings.html" class="back-link">← Back to my postings</a>
-    <p class="eyebrow" id="posting-name"></p>
-    <h1>Applicants</h1>
+      <section class="cc-card rec-head">
+        <p class="eyebrow" id="posting-name"></p>
+        <h1>Applicants</h1>
 
     <!-- filter by status (buttons are added by the script, one per status) -->
     <div class="filters" id="status-filters" aria-label="Filter by status"></div>
@@ -50,13 +82,22 @@
         <option value="oldest">Oldest first</option>
       </select>
     </div>
+      </section>
 
     <!-- loading, empty and error messages -->
     <p class="postings-message" id="applicants-message" role="status">Loading the applicants...</p>
 
     <!-- one card per application, added by the script below -->
     <ul class="postings" id="applicants"></ul>
-  </main>
+    </main>
+  </div>
+
+  <footer class="cc-footer">
+    <p>&copy; 2026 Career Connect. All rights reserved.</p>
+  </footer>
+
+<!-- Name and avatar in the header and side card -->
+<script src="../../js/recruiter-layout.js"></script>
 
 <script>
   // ----- Signed-in recruiter -----
@@ -64,7 +105,7 @@
   // when "Stay signed in" is ticked.
   let user = null;
   try {
-    user = JSON.parse(sessionStorage.getItem("currentUser") || localStorage.getItem("user"));
+    user = JSON.parse(localStorage.getItem("user") || sessionStorage.getItem("currentUser"));
   } catch {
     sessionStorage.removeItem("currentUser");
     localStorage.removeItem("user");
@@ -110,6 +151,25 @@
     return new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   }
 
+  // "Dec 3, 2026, 10:00 AM" (in the recruiter's time zone)
+  function formatDateTime(value) {
+    return new Date(value).toLocaleString("en-US", {
+      month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit"
+    });
+  }
+
+  // A saved date as the value of a date-and-time field ("2026-12-03T10:00", local time)
+  function toDateTimeInput(value) {
+    const date = value ? new Date(value) : null;
+    if (!date || Number.isNaN(date.getTime())) return "";
+    const pad = (number) => String(number).padStart(2, "0");
+    return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate()) +
+      "T" + pad(date.getHours()) + ":" + pad(date.getMinutes());
+  }
+
+  // How an interview takes place (the same list as the backend, models/Application.js)
+  const INTERVIEW_FORMATS = ["In person", "Video call", "Phone call"];
+
   // "Under Review" -> "badge-under-review", used for the status colours
   function statusClass(status) {
     return "badge-" + status.toLowerCase().replace(/\s+/g, "-");
@@ -120,11 +180,11 @@
   }
 
   // One "Label / value" pair in a list of facts
-  function addFact(list, label, value) {
+  function addFact(factList, label, value) {
     if (!value) return;
     const row = el("div");
     row.append(el("dt", label), el("dd", value));
-    list.appendChild(row);
+    factList.appendChild(row);
   }
 
   // ----- Filters -----
@@ -187,6 +247,12 @@
     const facts = el("dl", null, "posting-facts");
     addFact(facts, "Applied", formatDate(application.createdAt));
     addFact(facts, "Location", applicant.location);
+    // Interview date and format at a glance (the full details are in the status form)
+    const interview = application.interview || {};
+    if (application.status === "Interview" && (interview.date || interview.format)) {
+      addFact(facts, "Interview", [interview.date ? formatDateTime(interview.date) : "", interview.format]
+        .filter(Boolean).join(" · "));
+    }
 
     body.append(top, el("h2", fullName(applicant), "posting-title"), meta, facts);
     body.appendChild(createReview(application));
@@ -263,6 +329,72 @@
     return review;
   }
 
+  // One labelled field of the interview details
+  function interviewField(labelText, input) {
+    const field = el("div", null, "interview-field");
+    const label = el("label", labelText);
+    label.htmlFor = input.id;
+    field.append(label, input);
+    return field;
+  }
+
+  // Interview details: shown only when the Interview status is selected.
+  // Every field is optional; the applicant sees them in My applications > Interviews.
+  function createInterviewFields(application) {
+    const saved = application.interview || {};
+    const id = (name) => "interview-" + name + "-" + application._id;
+
+    const box = el("fieldset", null, "interview-fields");
+    box.appendChild(el("legend", "Interview details (optional)"));
+
+    const date = el("input");
+    date.id = id("date");
+    date.type = "datetime-local";
+    date.value = toDateTimeInput(saved.date);
+
+    const format = el("select");
+    format.id = id("format");
+    const none = el("option", "Not decided yet");
+    none.value = "";
+    format.appendChild(none);
+    for (const name of INTERVIEW_FORMATS) {
+      const option = el("option", name);
+      option.value = name;
+      option.selected = name === saved.format;
+      format.appendChild(option);
+    }
+
+    const location = el("input");
+    location.id = id("location");
+    location.type = "text";
+    location.maxLength = 300;
+    location.placeholder = "Address or video call link";
+    location.value = saved.location || "";
+
+    const contact = el("input");
+    contact.id = id("contact");
+    contact.type = "text";
+    contact.maxLength = 200;
+    contact.placeholder = "Name, email or phone";
+    contact.value = saved.contact || "";
+
+    box.append(
+      interviewField("Date and time", date),
+      interviewField("Format", format),
+      interviewField("Location or link", location),
+      interviewField("Contact", contact)
+    );
+
+    // What the backend expects: { date (ISO, so the time zone is kept), format, location, contact }
+    box.values = () => ({
+      date: date.value ? new Date(date.value).toISOString() : "",
+      format: format.value,
+      location: location.value,
+      contact: contact.value
+    });
+    return box;
+  }
+
   // Change status: a dropdown, an optional note for the applicant, and Save
   function createStatusForm(application) {
     const form = el("form", null, "status-form");
@@ -286,14 +418,19 @@
     note.id = noteId;
     note.type = "text";
     note.maxLength = 300;
-    note.placeholder = "e.g. Interview on Monday at 10am";
+    note.placeholder = "e.g. Please bring a copy of your portfolio";
 
     const save = el("button", "Save status", "action-btn");
     save.type = "submit";
     const feedback = el("p", null, "status-feedback");
     feedback.setAttribute("role", "status");
 
-    form.append(statusLabel, select, noteLabel, note, save, feedback);
+    const interviewFields = createInterviewFields(application);
+    const showInterviewFields = () => { interviewFields.hidden = select.value !== "Interview"; };
+    select.addEventListener("change", showInterviewFields);
+    showInterviewFields();
+
+    form.append(statusLabel, select, noteLabel, note, interviewFields, save, feedback);
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -306,7 +443,13 @@
           {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ userId: user.id, status: select.value, note: note.value })
+            body: JSON.stringify({
+              userId: user.id,
+              status: select.value,
+              note: note.value,
+              // Interview details only go with the Interview status
+              interview: select.value === "Interview" ? interviewFields.values() : undefined
+            })
           }
         );
         const result = await response.json();
@@ -319,6 +462,7 @@
         // Keep the new status and history, then redraw the counts and cards
         application.status = result.application.status;
         application.statusHistory = result.application.statusHistory;
+        application.interview = result.application.interview;
         renderStatusFilters();
         renderList(application._id, result.message);
       } catch (error) {

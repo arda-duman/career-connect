@@ -15,16 +15,16 @@ const Analytics = require(path.join(REPO_ROOT, "frontend", "js", "analytics.js")
 
 const read = (...parts) => fs.readFileSync(path.join(REPO_ROOT, ...parts), "utf8");
 const readFrontend = (...parts) => read("frontend", ...parts);
-const historyPage = () => readFrontend("pages", "auth", "jobs", "applications.html");   // My applications
+const historyPage = () => readFrontend("pages", "seeker", "applications.html");          // My applications
 const activityPage = () => readFrontend("pages", "seeker", "activity.html");
 const jobPage = () => readFrontend("pages", "seeker", "jobdetail.html");
 const seekerCss = () => readFrontend("css", "seeker.css");
-const seekerJs = () => read("backend", "seeker.js");                                      // shared seeker page code
+const seekerJs = () => readFrontend("js", "seeker.js");                                    // shared seeker page code
 
 // The three seeker pages, linked by the sidebar
 const SEEKER_PAGES = {
   "seekerhomepage.html": path.join(REPO_ROOT, "frontend", "pages", "seeker", "seekerhomepage.html"),
-  "applications.html": path.join(REPO_ROOT, "frontend", "pages", "auth", "jobs", "applications.html"),
+  "applications.html": path.join(REPO_ROOT, "frontend", "pages", "seeker", "applications.html"),
   "activity.html": path.join(REPO_ROOT, "frontend", "pages", "seeker", "activity.html")
 };
 
@@ -86,8 +86,8 @@ describe("US-1 View my application history", () => {
   test("AC-1.2 applications are sorted newest first", () => {
     const order = Analytics.sortNewestFirst(APPS).map(a => a.applicationId);
     assert.deepStrictEqual(order, ["A", "B", "E", "C", "D", "F", "G", "H"]);
-    assert.ok(historyPage().includes("Analytics.sortNewestFirst(data.applications)"),
-      "applications.html (My applications) should show the applications newest first");
+    assert.ok(historyPage().includes("Analytics.sortNewestFirst(shown)"),
+      "applications.html (My applications) should show the applications newest first (after the status filter)");
   });
 
   test("AC-1.2 sorting doesn't change the original list", () => {
@@ -409,8 +409,10 @@ describe("US-7 Clear messages when there's nothing to show", () => {
   });
 
   test("AC-7.2 when not logged in the pages ask the seeker to log in", () => {
-    assert.ok(historyPage().includes("Log in to see your applications."));
-    assert.ok(activityPage().includes("Log in to see your activity."));
+    // "Log in to see your ..." with "Log in" as a link back to this page (signInMessage in seeker.js)
+    assert.ok(historyPage().includes('signInMessage("to see your applications.")'));
+    assert.ok(activityPage().includes('signInMessage("to see your activity.")'));
+    assert.ok(seekerJs().includes("function signInUrl()"), "the link should bring the seeker back after signing in");
   });
 
   test("AC-7.3 when the server can't be reached the pages say so", () => {
@@ -470,7 +472,7 @@ describe("US-8 Get to the dashboard from anywhere", () => {
 
   test("AC-8.3 both dashboard pages load the shared sign-in code and analytics.js", () => {
     for (const [name, page] of [["applications.html (My applications)", historyPage()], ["activity.html", activityPage()], ["seekerhomepage.html", readFrontend("pages", "seeker", "seekerhomepage.html")]]) {
-      assert.ok(page.includes('<script src="/backend/seeker.js"></script>'), name + " should load seeker.js");
+      assert.ok(page.includes('<script src="/frontend/js/seeker.js"></script>'), name + " should load seeker.js");
       assert.ok(page.includes('<script src="/frontend/js/analytics.js"></script>'), name + " should load analytics.js");
       assert.ok(page.indexOf("seeker.js") < page.indexOf("analytics.js") &&
                 page.indexOf("analytics.js") < page.lastIndexOf("<script>"),
@@ -516,15 +518,20 @@ describe("US-9 Don't show jobs I already applied to", () => {
   });
 
   test("AC-9.3 unfinished applications don't hide the job", () => {
-    // Drafts live in the browser, not in the applications list, so only submitted ones count
-    assert.ok(!homePage().includes("loadDrafts()"), "the Jobs page shouldn't hide jobs based on drafts");
+    // Drafts live in the browser, not in the applications list, so only submitted ones count.
+    // The Jobs page reads drafts only to tag the card "Unfinished application".
+    const page = homePage();
+    assert.ok(page.includes("allJobs = Analytics.notYetApplied(data.postings, myApplications)"),
+      "only submitted applications should hide jobs");
+    const filtering = page.slice(page.indexOf("function filterShownJobs"), page.indexOf("async function loadMyApplications"));
+    assert.ok(!filtering.includes("myDrafts"), "drafts shouldn't be used to hide jobs");
     assert.strictEqual(Analytics.notYetApplied(postings, []).length, 4);
   });
 
   test("AC-9.4 the results line says how many are hidden and links to My applications", () => {
     const page = homePage();
     assert.ok(page.includes("jobs you applied to are hidden"), "should explain hidden jobs");
-    assert.ok(page.includes('link.href = "/frontend/pages/auth/jobs/applications.html"'), "should link to My applications");
+    assert.ok(page.includes('link.href = "/frontend/pages/seeker/applications.html"'), "should link to My applications");
   });
 
   test("AC-9.5 nothing is hidden when the applications can't be loaded or nobody is logged in", () => {
@@ -728,11 +735,71 @@ describe("US-11 See my interviews", () => {
     assert.ok(page.includes("Analytics.interviewView(app)"), "the interview card should use interviewView");
     assert.ok(page.includes('"Interview details from the employer"'), "the note should be labelled as the interview details");
   });
+});
 
-  test("set-status.js (stand-in for the recruiter side) uses the real statuses and history", () => {
-    const script = read("backend", "scripts", "set-status.js");
-    assert.ok(script.includes("Application.STATUSES.includes(status)"), "should only accept real statuses");
-    assert.ok(script.includes("app.setStatus(status, note)"), "should keep the status history like the PATCH route");
-    assert.ok(script.includes("process.env.MONGODB_URI"), "should use the same database as server.js");
+
+
+// ---------- USABILITY: MY APPLICATIONS AND ACTIVITY ----------
+
+describe("My applications is easy to scan", () => {
+  const list = [
+    app("A", day(2026, 11, 1), "Applied"), app("B", day(2026, 11, 2), "Under Review"),
+    app("C", day(2026, 11, 3), "Interview"), app("D", day(2026, 11, 4), "Rejected"),
+    app("E", day(2026, 11, 5), undefined)
+  ];
+
+  test("what was sent is folded under 'Show what I sent'", () => {
+    const page = historyPage();
+    assert.ok(page.includes('el("details", null, "app-sent")'), "answers and cover letter should be in a fold-out");
+    assert.ok(page.includes('"Show what I sent"') && page.includes('"Hide what I sent"'));
+    assert.ok(page.includes("sent.appendChild(makeFullApplication(app))"));
+  });
+
+  test("the status filter groups Applied and Under Review as Pending", () => {
+    assert.deepStrictEqual(Analytics.STATUS_FILTERS.map(f => f.label), ["All", "Pending", "Interview", "Offered", "Rejected"]);
+    assert.deepStrictEqual(Analytics.filterByStatus(list, "pending").map(a => a.applicationId), ["A", "B", "E"],
+      "no status counts as Applied, so it's pending");
+    assert.deepStrictEqual(Analytics.filterByStatus(list, "rejected").map(a => a.applicationId), ["D"]);
+  });
+
+  test("All (or an unknown filter) keeps every application, without changing the list", () => {
+    assert.strictEqual(Analytics.filterByStatus(list, "all").length, 5);
+    assert.strictEqual(Analytics.filterByStatus(list, "nope").length, 5);
+    assert.notStrictEqual(Analytics.filterByStatus(list, "all"), list);
+    assert.deepStrictEqual(Analytics.filterByStatus(undefined, "pending"), []);
+  });
+
+  test("each chip shows its count", () => {
+    assert.deepStrictEqual(Analytics.statusFilterCounts(list), { all: 5, pending: 3, interview: 1, offered: 0, rejected: 1 });
+  });
+
+  test("the page shows the chips, hides empty ones and goes back to All when a filter runs out", () => {
+    const page = historyPage();
+    assert.ok(page.includes('id="app-filters"'), "missing the filter chips");
+    assert.ok(page.includes('.filter(f => f.key === "all" || counts[f.key])'), "chips with no applications should be left out");
+    assert.ok(page.includes('if (statusFilter !== "all" && !counts[statusFilter]) statusFilter = "all";'));
+    assert.ok(page.includes('chip.setAttribute("aria-pressed"'), "the chosen chip should be announced as pressed");
+  });
+
+  test("'See application' on an interview clears the filter first, so the card is there to jump to", () => {
+    const page = historyPage();
+    const jump = page.slice(page.indexOf('const see = el("a", "See application"'));
+    assert.ok(jump.slice(0, 600).includes('statusFilter = "all"'));
+  });
+});
+
+describe("Activity reads at a glance", () => {
+  test("each status bar uses that status's colour", () => {
+    const css = read("frontend", "css", "seeker.css");
+    for (const status of ["Applied", "Under Review", "Interview", "Offered", "Rejected"]) {
+      const rule = new RegExp('\\.status-row\\[data-status="' + status + '"\\]\\s+\\.status-fill\\s*\\{\\s*background:');
+      assert.ok(rule.test(css), "no colour for " + status);
+    }
+  });
+
+  test("a slower week is shown as last week's number, not a minus sign", () => {
+    const page = activityPage();
+    assert.ok(page.includes('stats.lastWeek + " last week"'));
+    assert.ok(!page.includes('"−"'), "no minus sign in the week comparison");
   });
 });

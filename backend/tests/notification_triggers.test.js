@@ -9,10 +9,13 @@ const path = require("node:path");
 
 const Notification = require("../models/Notification");
 const JobPosting = require("../models/job_posting");
+const Application = require("../models/Application");
 const {
   onNewApplication,
   onStatusChange,
+  onInterviewDetailsChange,
   sendDeadlineReminders,
+  sendInterviewReminders,
 } = require("../notification_triggers");
 
 const RECRUITER = "64b000000000000000000001";
@@ -158,6 +161,106 @@ test("a reminder that was already sent is not counted again", async () => {
   assert.strictEqual(sent, 0);
 });
 
+// ---------- INTERVIEWS ----------
+
+// Monday, December 7, 2026 at 10:00 in Montreal (15:00 UTC)
+const INTERVIEW = {
+  date: new Date("2026-12-07T15:00:00Z"),
+  format: "Video call",
+  location: "Zoom link sent by email",
+  contact: "Sam, sam@acme.com",
+};
+
+test("the interview invitation includes the date, format, location and contact", async () => {
+  const saved = fakeCreate();
+  fakeJob();
+  const application = { applicant: SEEKER, job: JOB_ID, status: "Interview", interview: INTERVIEW };
+
+  await onStatusChange(application, "Under Review");
+
+  assert.strictEqual(saved[0].type, "INTERVIEW_INVITE");
+  assert.match(saved[0].message, /When: Mon, Dec 7, 10:00 AM \(Montreal time\)/);
+  assert.match(saved[0].message, /Format: Video call/);
+  assert.match(saved[0].message, /Where: Zoom link sent by email/);
+  assert.match(saved[0].message, /Contact: Sam, sam@acme.com/);
+});
+
+test("an invitation without details still works", async () => {
+  const saved = fakeCreate();
+  fakeJob();
+
+  await onStatusChange({ applicant: SEEKER, job: JOB_ID, status: "Interview" }, "Applied");
+
+  assert.strictEqual(saved.length, 1);
+  assert.doesNotMatch(saved[0].message, /When:/);
+});
+
+test("a very long recruiter note is cut so the notification can still be saved", async () => {
+  const saved = fakeCreate();
+  fakeJob();
+
+  await onStatusChange({ applicant: SEEKER, job: JOB_ID, status: "Interview" }, "Applied", "x".repeat(600));
+
+  assert.ok(saved[0].message.length <= 500);
+  assert.ok(saved[0].message.endsWith("..."));
+});
+
+test("changing only the interview details tells the candidate", async () => {
+  const saved = fakeCreate();
+  fakeJob();
+  const application = { applicant: SEEKER, job: JOB_ID, status: "Interview", interview: INTERVIEW };
+
+  await onInterviewDetailsChange(application);
+
+  assert.strictEqual(saved.length, 1);
+  assert.strictEqual(String(saved[0].userId), SEEKER);
+  assert.strictEqual(saved[0].type, "INTERVIEW_INVITE");
+  assert.strictEqual(saved[0].title, "Interview details updated");
+  assert.match(saved[0].message, /When: Mon, Dec 7, 10:00 AM/);
+});
+
+test("no details update is sent when the application isn't at the Interview stage", async () => {
+  const saved = fakeCreate();
+  fakeJob();
+
+  const result = await onInterviewDetailsChange({ applicant: SEEKER, job: JOB_ID, status: "Offered", interview: INTERVIEW });
+
+  assert.strictEqual(result, null);
+  assert.strictEqual(saved.length, 0);
+});
+
+test("candidates are reminded of interviews in the next 24 hours, once per date", async () => {
+  const saved = fakeCreate();
+  fakeJob();
+  const now = new Date("2026-12-06T18:00:00Z");
+  let filter;
+  mock.method(Application, "find", async (f) => {
+    filter = f;
+    return [{ _id: "app1", applicant: SEEKER, job: JOB_ID, interview: INTERVIEW }];
+  });
+
+  const sent = await sendInterviewReminders(now);
+
+  assert.strictEqual(sent, 1);
+  assert.strictEqual(saved[0].type, "DEADLINE_REMINDER");
+  assert.strictEqual(String(saved[0].userId), SEEKER);
+  assert.match(saved[0].message, /interview for Junior Web Developer at Acme/);
+  assert.strictEqual(saved[0].dedupeKey, "interview:app1:2026-12-07T15:00:00.000Z");
+
+  // Only interviews from now to 24 hours from now
+  assert.strictEqual(filter.status, "Interview");
+  assert.strictEqual(filter["interview.date"].$gt.toISOString(), "2026-12-06T18:00:00.000Z");
+  assert.strictEqual(filter["interview.date"].$lte.toISOString(), "2026-12-07T18:00:00.000Z");
+});
+
+test("a database error never breaks the interview reminders", async () => {
+  mock.method(Application, "find", async () => {
+    throw new Error("database down");
+  });
+  assert.strictEqual(await sendInterviewReminders(new Date()), 0);
+});
+
+
 // ---------- CONNECTED IN server.js ----------
 
 test("server.js and job_postings.js call the triggers", () => {
@@ -172,4 +275,5 @@ test("server.js and job_postings.js call the triggers", () => {
   assert.match(postings, /require\("\.\/notification_triggers"\)/);
   assert.match(postings, /const previousStatus = application\.status;/);
   assert.match(postings, /onStatusChange\(application, previousStatus, note\)/);
+  assert.match(postings, /if \(!statusChanged && detailsChanged\) onInterviewDetailsChange\(application\)/);  
 });

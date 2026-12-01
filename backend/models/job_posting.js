@@ -17,7 +17,23 @@ const screeningQuestionSchema = new mongoose.Schema(
     },
     {_id: false}
 );
-
+const CATEGORIES = [
+    "Software & IT",
+    "Engineering",
+    "Data & Analytics",
+    "Design & Creative",
+    "Marketing & Communications",
+    "Sales",
+    "Finance & Accounting",
+    "Business & Administration",
+    "Human Resources",
+    "Health Care",
+    "Education",
+    "Customer Service",
+    "Trades & Manufacturing",
+    "Hospitality & Retail",
+    "Other",
+];
 const documentSetting = {
     type: String,
     enum: ["required", "optional", "off"],
@@ -40,7 +56,11 @@ title: { type : String, trim: true, maxlength: 150, required: [requiredToPublish
 company:  { type: String, trim: true, maxlength: 150, required: [requiredToPublish, "Company name is required."] },
 
 location: { type: String, trim: true, maxlength: 150, required: [requiredToPublish, "Location is required."] },
-
+category: {
+    type: String,
+    enum: { values: CATEGORIES, message: "Choose a category from the list." },
+    required: [requiredToPublish, "Category is required."],
+},
 workplace:      { type: String, enum: ["onsite", "hybrid", "remote"], default: "onsite" },
 
 employmentType: { type: String, enum: ["full-time", "part-time", "contract", "internship"], default: "full-time" },
@@ -55,7 +75,7 @@ description:  { type: String, trim: true, maxlength: 10000, required: [requiredT
 requirements: { type: String, trim: true, maxlength: 10000, required: [requiredToPublish, "Requirements are required."] },
  
     screeningQuestions: { type: [screeningQuestionSchema], default: [] },
- 
+   
     documents: {
       cv:          { ...documentSetting, default: "required" },
       coverLetter: { ...documentSetting, default: "optional" },
@@ -87,5 +107,5 @@ jobPostingSchema.pre("validate", function(){
         this.invalidate("salary.min", "Minimum salary can't be greater than maximum salary.");
     }
 });
-
+jobPostingSchema.statics.CATEGORIES = CATEGORIES;
 module.exports = mongoose.model("JobPosting", jobPostingSchema);

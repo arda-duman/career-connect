@@ -4,7 +4,12 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js",
+    "test": "node --test",
+    "lint": "cd .. && eslint frontend/js/seeker.js frontend/js/analytics.js frontend/js/favorites.js frontend/pages/seeker/*.html backend/tests/dashboard.test.js backend/tests/favorites.test.js backend/tests/job_postings.test.js frontend/pages/recruiter/*.html frontend/js/recruiter-layout.js backend/job_postings.js backend/tests/recruiter-dashboard.test.js",
+    "lint:seeker": "cd .. && eslint frontend/js/seeker.js frontend/js/analytics.js frontend/js/favorites.js frontend/pages/seeker/*.html backend/tests/dashboard.test.js backend/tests/favorites.test.js backend/tests/job_postings.test.js",
+    "lint:recruiter": "cd .. && eslint frontend/pages/recruiter/*.html frontend/js/recruiter-layout.js backend/job_postings.js backend/tests/recruiter-dashboard.test.js",
+    "lint:report": "cd .. && eslint --format stylish --output-file docs/static-analysis/eslint-seeker-report.txt frontend/js/seeker.js frontend/js/analytics.js frontend/js/favorites.js frontend/pages/seeker/*.html backend/tests/dashboard.test.js backend/tests/favorites.test.js backend/tests/job_postings.test.js"
   },
   "keywords": [],
   "author": "",
@@ -17,5 +22,11 @@
     "express": "^5.2.1",
     "mongoose": "^9.10.2",
     "multer": "^2.5.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "eslint": "9.39.5",
+    "eslint-plugin-html": "8.2.1",
+    "globals": "17.13.0"
   }
 }

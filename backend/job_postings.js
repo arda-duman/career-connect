@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 const JobPosting = require("./models/job_posting");
 const Counter = require("./models/Counter");
 const Application = require("./models/Application");
-const { onStatusChange } = require("./notification_triggers");
+const { onStatusChange, onInterviewDetailsChange } = require("./notification_triggers");
 
 const router = express.Router();
 
@@ -22,6 +22,8 @@ function pickFields(body) {
     title: body.title,
     company: body.company,
     location: body.location,
+    // "" (nothing chosen yet, e.g. in a draft) is saved as no category
+    category: body.category || undefined,
     workplace: body.workplace,
     employmentType: body.employmentType,
     salary: {
@@ -176,7 +178,7 @@ router.put("/:id", async (req, res) => {
 });
 
 // ===== ADDED FOR THE JOB SEEKER PAGE =====
-// GET /job-postings?keyword=&location=&employmentType=&workplace=
+// GET /job-postings?keyword=&location=&category=&employmentType=&workplace=
 // Lists published postings (drafts stay hidden), newest first.
 router.get("/", async (req, res) => {
   try {
@@ -184,6 +186,7 @@ router.get("/", async (req, res) => {
     const location = (req.query.location || "").trim();
     const employmentType = (req.query.employmentType || "").trim();
     const workplace = (req.query.workplace || "").trim();
+        const category = (req.query.category || "").trim();
     const filter = { status: "published" };
  
     // Escape special characters so searches like "C++" don't break the regex
@@ -196,7 +199,8 @@ router.get("/", async (req, res) => {
     if (location) filter.location = new RegExp(escape(location), "i");
     if (employmentType) filter.employmentType = employmentType;
     if (workplace) filter.workplace = workplace;
- 
+     if (category) filter.category = category;
+     
     const postings = await JobPosting.find(filter)
       .select("-createdBy")
       .sort({ postingNumber: -1 });
@@ -343,6 +347,49 @@ router.get("/:id/applications", async (req, res) => {
 // Body: { userId, status, note }. The note is optional and is shown to the applicant
 // in their status history (e.g. "Interview on Monday at 10am").
 // Only the recruiter who created the posting can do this.
+// Interview details sent with the "Interview" status: { date, format, location, contact }.
+// Every field is optional; empty fields are left out.
+// Returns { interview } (null when none were sent) or { error } with a message for the recruiter.
+function readInterviewDetails(sent) {
+  if (sent === undefined || sent === null) return { interview: null };
+  if (typeof sent !== "object" || Array.isArray(sent)) return { error: "The interview details are not valid." };
+
+  const text = (value) => (typeof value === "string" ? value.trim() : "");
+  const interview = {};
+
+  if (text(sent.date)) {
+    const date = new Date(sent.date);
+    if (Number.isNaN(date.getTime())) return { error: "The interview date is not a valid date." };
+    interview.date = date;
+  }
+  if (text(sent.format)) {
+    if (!Application.INTERVIEW_FORMATS.includes(text(sent.format))) {
+      return { error: "Interview format must be one of: " + Application.INTERVIEW_FORMATS.join(", ") + "." };
+    }
+    interview.format = text(sent.format);
+  }
+  if (text(sent.location)) {
+    if (text(sent.location).length > 300) return { error: "The interview location is too long (300 characters at most)." };
+    interview.location = text(sent.location);
+  }
+  if (text(sent.contact)) {
+    if (text(sent.contact).length > 200) return { error: "The interview contact is too long (200 characters at most)." };
+    interview.contact = text(sent.contact);
+  }
+  return { interview };
+}
+
+// The same interview details? (used to skip saving when nothing changed)
+function sameInterview(saved, sent) {
+  const key = (details) => JSON.stringify([
+    details && details.date ? new Date(details.date).toISOString() : "",
+    (details && details.format) || "",
+    (details && details.location) || "",
+    (details && details.contact) || "",
+  ]);
+  return key(saved) === key(sent);
+}
+
 router.patch("/:id/applications/:applicationId", async (req, res) => {
   try {
     const { userId, status } = req.body || {};
@@ -352,6 +399,12 @@ router.patch("/:id/applications/:applicationId", async (req, res) => {
       return res.status(400).json({
         message: "Status must be one of: " + Application.STATUSES.join(", ") + ".",
       });
+    }
+
+    const details = readInterviewDetails(req.body?.interview);
+    if (details.error) return res.status(400).json({ message: details.error });
+    if (details.interview && status !== "Interview") {
+      return res.status(400).json({ message: "Interview details can only be saved with the Interview status." });
     }
 
     const posting = await findOwnPosting(req, res, userId);
@@ -366,19 +419,29 @@ router.patch("/:id/applications/:applicationId", async (req, res) => {
       return res.status(404).json({ message: "Application not found." });
     }
 
-    if (application.status === status && !note) {
+    const statusChanged = application.status !== status;
+    const detailsChanged = Boolean(details.interview) && !sameInterview(application.interview, details.interview);
+
+    if (!statusChanged && !note && !detailsChanged) {
       return res.json({ message: "The status is already " + status + ".", application });
     }
 
     const previousStatus = application.status;
-    application.setStatus(status, note || undefined);
+    // Only a new status or a note goes in the history; changing the interview details doesn't
+    if (statusChanged || note) application.setStatus(status, note || undefined);
+    if (details.interview) application.interview = details.interview;
     await application.save();
 
-    res.json({ message: "Status changed to " + status + ".", application });
+    const message = statusChanged || note ? "Status changed to " + status + "." : "Interview details saved.";
+    res.json({ message, application });
 
     // Tell the candidate (an "Interview" status sends an interview invitation).
     // Sent after answering, so a slow notification never delays the recruiter's page.
     onStatusChange(application, previousStatus, note);
+    
+    // Same status but new interview details (rescheduled, new place...): tell the candidate too
+    if (!statusChanged && detailsChanged) onInterviewDetailsChange(application);
+    
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Could not update the status. Please try again." });
