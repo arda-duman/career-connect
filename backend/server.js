@@ -178,7 +178,8 @@ app.get("/me", requireAuth, async (req, res) => {
 // ===== Job applications (Feature 3) =====
 const Application = require("./models/Application");
 const JobPosting = require("./models/job_posting");
-const { onNewApplication, onStatusChange, startReminderSchedule } = require("./notification_triggers");
+// (Status changes are notified from job_postings.js, so onStatusChange isn't needed here.)
+const { onNewApplication, startReminderSchedule } = require("./notification_triggers");
 const isObjectId = (v) => typeof v === "string" && /^[a-f0-9]{24}$/i.test(v);
 
 // Applications stay open through the whole deadline day.
@@ -411,4 +412,10 @@ async function startServer() {
     }
 }
 
-startServer();
+// "node server.js" starts the server. The tests require() this file instead,
+// to send requests to the app without connecting to MongoDB.
+if (require.main === module) {
+    startServer();
+}
+
+module.exports = app;

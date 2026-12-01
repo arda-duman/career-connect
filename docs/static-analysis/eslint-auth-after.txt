@@ -1,0 +1,5 @@
+ESLint 9.39.5 report, authentication, AFTER fixes (2026-12-01)
+Command: cd backend && npm run lint:auth
+(includes backend/tests/auth.test.js)
+
+No problems found (0 errors, 0 warnings).

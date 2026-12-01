@@ -1,0 +1,18 @@
+ESLint 9.39.5 report, authentication, BEFORE fixes (2026-12-01)
+Command: cd backend && npm run lint:auth
+(run before backend/tests/auth.test.js was added)
+
+
+backend/auth.js
+  18:16  warning  Unexpected implicit coercion encountered. Use `Number(DAY)` instead  no-implicit-coercion
+
+backend/server.js
+  181:27  error  'onStatusChange' is assigned a value but never used  no-unused-vars
+
+frontend/pages/auth/login.html
+  104:54  error  Unnecessary escape character: \/  no-useless-escape
+
+frontend/pages/auth/profile-management.html
+  984:23  error  Empty block statement  no-empty
+
+✖ 4 problems (3 errors, 1 warning)

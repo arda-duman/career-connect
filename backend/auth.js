@@ -15,7 +15,7 @@ const { MongoStore } = require("connect-mongo");
 
 const DAY = 24 * 60 * 60 * 1000;
 const REMEMBER_ME = 30 * DAY; // "Stay signed in" was checked
-const NORMAL = 1 * DAY;       // otherwise
+const NORMAL = DAY;           // otherwise (1 day)
 
 function sessionMiddleware() {
     if (!process.env.SESSION_SECRET) {

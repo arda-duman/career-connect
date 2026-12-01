@@ -1,10 +1,12 @@
-// ESLint (static analysis) for the job seeker and recruiter sides of Career Connect.
+// ESLint (static analysis) for the job seeker side, the recruiter side and the
+// authentication feature of Career Connect.
 // Run from the backend folder:  npm run lint
 // The CI pipeline runs it on every push and pull request.
 //
 // What it checks: the recommended JavaScript rules (undefined names, unused code,
 // unreachable code, ...) plus a few rules that catch common bugs (=== instead of ==,
-// const/let instead of var). It reads the <script> parts of the seeker and recruiter pages too.
+// const/let instead of var). It reads the <script> parts of the seeker, recruiter
+// and sign-in pages too.
 
 // The packages are installed in backend/ (npm install there)
 const path = require("path");
@@ -113,6 +115,43 @@ module.exports = [
             ecmaVersion: 2022,
             sourceType: "commonjs",
             globals: globals.node
+        },
+        rules: SHARED_RULES
+    },
+
+    // ---------- AUTHENTICATION ----------
+
+    // Sign-up, sign-in, sessions and password hashing (Node), and their tests
+    {
+        files: ["backend/auth.js", "backend/passwords.js", "backend/server.js", "backend/tests/auth.test.js"],
+        languageOptions: {
+            ecmaVersion: 2022,
+            sourceType: "commonjs",
+            globals: globals.node
+        },
+        rules: SHARED_RULES
+    },
+
+    // Log out + "session over" handling, loaded by every signed-in page
+    {
+        files: ["frontend/js/auth.js"],
+        languageOptions: {
+            ecmaVersion: 2022,
+            sourceType: "script",
+            globals: globals.browser
+        },
+        rules: SHARED_RULES
+    },
+
+    // The <script> parts of the sign-in, registration and profile pages
+    {
+        files: ["frontend/pages/auth/login.html", "frontend/pages/auth/registration.html",
+                "frontend/pages/auth/profile-management.html"],
+        plugins: { html },
+        languageOptions: {
+            ecmaVersion: 2022,
+            sourceType: "script",
+            globals: globals.browser
         },
         rules: SHARED_RULES
     },
