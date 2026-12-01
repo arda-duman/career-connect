@@ -696,3 +696,53 @@
   .q-row input[type="text"] { grid-column: 1 / -1; }
   .posting-form .actions button { flex: 1 1 100%; }
 }
+
+/* ===== AI résumé review (Applicants page) ===== */
+.ai-review { margin-top: 18px; }
+
+.ai-btn { background: var(--c-soft); border-color: var(--c-blue); color: var(--c-blue); }
+.ai-btn:hover { background: var(--c-blue); color: #fff; }
+
+.ai-panel {
+  margin-top: 12px;
+  padding: 16px;
+  background: var(--c-card);
+  border: 1px solid var(--c-line);
+  border-left: 5px solid var(--c-blue);
+  border-radius: 6px;
+}
+
+.ai-loading { margin: 0; color: var(--c-muted); }
+.ai-error { margin: 0; color: #b3261e; font-weight: 600; }
+
+.ai-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
+
+.ai-verdict {
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.ai-strong   { color: #0f7a3d; background: #dff3e6; }
+.ai-possible { color: var(--c-ink); background: var(--c-sun); }
+.ai-weak     { color: #b3261e; background: #fbe3e0; }
+
+.ai-score { font-weight: 700; color: var(--c-muted); }
+
+.ai-summary { margin: 0 0 12px; }
+
+.ai-sub { margin: 12px 0 4px; font-size: 0.9rem; }
+
+.ai-list { margin: 0; padding-left: 20px; }
+.ai-list li { margin-bottom: 2px; }
+
+.ai-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8px; }
+.ai-met .ai-sub { color: #0f7a3d; }
+.ai-missing .ai-sub { color: #b3261e; }
+
+.ai-note { margin: 10px 0 0; color: var(--c-muted); font-size: 0.85rem; }
+.ai-disclaimer { margin: 6px 0 0; color: var(--c-muted); font-size: 0.8rem; font-style: italic; }
+
+@media (max-width: 560px) {
+  .ai-cols { grid-template-columns: 1fr; gap: 6px; }
+}

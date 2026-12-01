@@ -117,6 +117,20 @@
                 </section>
 
                 <!-- Each posting is its own card -->
+                <!-- AI: jobs recommended for this seeker (filled in by the script below) -->
+                <section class="cc-card ai-recommend" id="ai-recommend" hidden>
+                    <div class="ai-recommend-head">
+                        <div>
+                            <h2>✨ Recommended for you</h2>
+                            <p class="cc-sub">Our AI looks at your profile and picks the openings that fit you best.</p>
+                        </div>
+                        <button type="button" id="ai-recommend-btn" class="cc-btn">Recommend jobs for me</button>
+                    </div>
+                    <p id="ai-recommend-message" class="cc-count" role="status" hidden></p>
+                    <ul id="ai-matches" class="job-cards"></ul>
+                    <p id="ai-recommend-note" class="ai-disclaimer" hidden></p>
+                </section>
+
                 <section class="job-results">
                     <div class="job-results-head">
                         <h2>Current job postings</h2>
@@ -440,6 +454,98 @@
         savedOnly = false;
         filterShownJobs();
     });
+
+    // ---------- AI: recommended jobs ----------
+    // Asks the backend (which asks Gemini) for the postings that best fit this
+    // seeker's profile. Only shown to a signed-in seeker, and only runs on click.
+    const aiPanel = document.getElementById("ai-recommend");
+    const aiButton = document.getElementById("ai-recommend-btn");
+    const aiMatches = document.getElementById("ai-matches");
+    const aiMessage = document.getElementById("ai-recommend-message");
+    const aiNote = document.getElementById("ai-recommend-note");
+
+    if (userId && !isRecruiter) {
+        aiPanel.hidden = false;
+        aiButton.addEventListener("click", loadAiMatches);
+    }
+
+    function setAiMessage(text) {
+        stopWorking();
+        aiMessage.textContent = text;
+        aiMessage.hidden = !text;
+    }
+
+    // A live "AI is working" indicator: a spinner plus a status line that steps
+    // through the stages while we wait for the matches to come back.
+    const WORKING_STEPS = [
+        "Reading your profile and résumé…",
+        "Scanning the open postings…",
+        "Ranking your best matches…"
+    ];
+    let workingTimer = null;
+
+    function startWorking() {
+        stopWorking();
+        aiMessage.hidden = false;
+        aiMessage.textContent = "";
+        const spinner = el("span", null, "ai-spinner");
+        spinner.setAttribute("aria-hidden", "true");
+        const label = el("span", WORKING_STEPS[0], "ai-working-text");
+        aiMessage.append(spinner, label);
+        let step = 0;
+        workingTimer = setInterval(() => {
+            step = (step + 1) % WORKING_STEPS.length;
+            label.textContent = WORKING_STEPS[step];
+        }, 1300);
+    }
+
+    function stopWorking() {
+        if (workingTimer) {
+            clearInterval(workingTimer);
+            workingTimer = null;
+        }
+    }
+
+    async function loadAiMatches() {
+        aiButton.disabled = true;
+        aiButton.textContent = "Finding your matches…";
+        aiMatches.innerHTML = "";
+        aiNote.hidden = true;
+        startWorking();
+
+        try {
+            const res = await fetch(API_BASE + "/ai/job-matches/" + encodeURIComponent(userId));
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || "Couldn't get recommendations.");
+
+            const matches = data.matches || [];
+            if (matches.length === 0) {
+                setAiMessage(data.note || "No close matches yet. Try adding more skills to your profile.");
+            } else {
+                setAiMessage(matches.length + (matches.length === 1 ? " job picked for you" : " jobs picked for you"));
+                matches.forEach((match) => aiMatches.appendChild(makeMatchCard(match)));
+                aiNote.textContent = "AI-generated suggestions from your profile — always your call.";
+                aiNote.hidden = false;
+            }
+        } catch (err) {
+            setAiMessage(err.message);
+            console.error(err);
+        } finally {
+            stopWorking();
+            aiButton.disabled = false;
+            aiButton.textContent = "Refresh recommendations";
+        }
+    }
+
+    // A normal job card with the AI's reason and score added on top
+    function makeMatchCard(match) {
+        const card = makeJobItem(match.posting);
+        const banner = el("div", null, "ai-reason");
+        if (typeof match.score === "number") banner.appendChild(el("span", match.score + "% match", "ai-reason-score"));
+        if (match.reason) banner.appendChild(el("span", match.reason, "ai-reason-text"));
+        card.insertBefore(banner, card.firstChild);
+        return card;
+    }
 
     updateSavedToggle();
     loadJobs();

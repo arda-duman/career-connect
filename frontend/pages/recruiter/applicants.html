@@ -123,6 +123,7 @@
   // ----- Page setup -----
   const API_URL = "http://localhost:3000/job-postings";
   const RESUME_URL = "http://localhost:3000/profile/";
+  const AI_URL = "http://localhost:3000/ai";
 
   // My postings opens this page as applicants.html?posting=<posting id>
   const postingId = new URLSearchParams(window.location.search).get("posting");
@@ -262,6 +263,109 @@
   }
 
   // "Review application": the full application and the status change form
+  // ----- AI résumé summary + fit assessment -----
+  // A button that asks the backend (which asks Gemini) to summarise this
+  // candidate and judge how well they fit this posting. Nothing is sent until
+  // the recruiter clicks, and the result is advice, not a decision.
+  const VERDICT_CLASS = {
+    "Strong match": "ai-strong",
+    "Possible match": "ai-possible",
+    "Weak match": "ai-weak"
+  };
+
+  function createAiReview(application) {
+    const box = el("div", null, "ai-review");
+    box.appendChild(el("h3", "AI review"));
+
+    const button = el("button", "✨ Summarize & assess fit", "action-btn ai-btn");
+    button.type = "button";
+    const panel = el("div", null, "ai-panel");
+    panel.hidden = true;
+    box.append(button, panel);
+
+    let loaded = false;
+
+    button.addEventListener("click", async () => {
+      // A second click just toggles the panel once it is loaded
+      if (loaded) { panel.hidden = !panel.hidden; return; }
+
+      button.disabled = true;
+      button.textContent = "Reading the résumé…";
+      panel.hidden = false;
+      panel.textContent = "";
+      panel.appendChild(el("p", "Reviewing this candidate…", "ai-loading"));
+
+      try {
+        const response = await fetch(AI_URL + "/resume-review", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userId: user.id, postingId: postingId, applicationId: application._id })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || "The AI review failed.");
+
+        renderAiReview(panel, data);
+        loaded = true;
+        button.textContent = "✨ Hide AI review";
+      } catch (error) {
+        panel.textContent = "";
+        panel.appendChild(el("p", error.message, "ai-error"));
+        button.textContent = "✨ Try again";
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    return box;
+  }
+
+  // Draws the summary, strengths and fit assessment returned by the backend
+  function renderAiReview(panel, data) {
+    panel.textContent = "";
+    const review = data.review || {};
+
+    // Verdict + score header
+    const header = el("div", null, "ai-head");
+    const verdict = el("span", review.verdict || "Assessment", "ai-verdict " + (VERDICT_CLASS[review.verdict] || "ai-possible"));
+    header.appendChild(verdict);
+    if (typeof review.score === "number") header.appendChild(el("span", review.score + "/100 fit", "ai-score"));
+    panel.appendChild(header);
+
+    if (review.summary) panel.appendChild(el("p", review.summary, "ai-summary"));
+
+    if (review.strengths && review.strengths.length) {
+      panel.appendChild(el("h4", "Strengths", "ai-sub"));
+      panel.appendChild(bulletList(review.strengths));
+    }
+    if (review.reasons && review.reasons.length) {
+      panel.appendChild(el("h4", "Why this verdict", "ai-sub"));
+      panel.appendChild(bulletList(review.reasons));
+    }
+
+    // Requirements met / missing, side by side
+    const cols = el("div", null, "ai-cols");
+    cols.appendChild(reqColumn("Requirements met", review.met, "ai-met"));
+    cols.appendChild(reqColumn("Not shown", review.missing, "ai-missing"));
+    panel.appendChild(cols);
+
+    if (data.note) panel.appendChild(el("p", data.note, "ai-note"));
+    panel.appendChild(el("p", "AI-generated from the résumé and profile — check it yourself before deciding.", "ai-disclaimer"));
+  }
+
+  function bulletList(items) {
+    const ul = el("ul", null, "ai-list");
+    items.forEach((item) => ul.appendChild(el("li", item)));
+    return ul;
+  }
+
+  function reqColumn(title, items, className) {
+    const col = el("div", null, "ai-col " + className);
+    col.appendChild(el("h4", title, "ai-sub"));
+    if (items && items.length) col.appendChild(bulletList(items));
+    else col.appendChild(el("p", "—", "ai-note"));
+    return col;
+  }
+
   function createReview(application) {
     const applicant = application.applicant || {};
     const review = el("details", null, "review");
@@ -296,6 +400,9 @@
       links.appendChild(portfolio);
     }
     review.appendChild(links);
+
+    // AI résumé summary + fit assessment (Gemini). Generated on demand.
+    review.appendChild(createAiReview(application));
 
     // Screening answers
     review.appendChild(el("h3", "Screening answers"));

@@ -30,6 +30,9 @@ app.use("/job-postings", jobPostingRoutes);
 // Register notification routes (the bell on every signed-in page)
 app.use("/notifications", require("./notificationRoutes"));
 
+// Register AI feature routes (resume review for recruiters, job matches for seekers)
+app.use("/ai", require("./ai_routes"));
+
 // Test route
 app.get("/", (req, res) => {
     res.send("CareerConnect API is running!");
