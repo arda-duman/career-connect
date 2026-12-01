@@ -85,3 +85,16 @@ Validation: Ran node --test in the backend to check that my teammate’s trigger
 Decision: Partially accepted. I used the server.js changes and fixed the bell file name.
 Reflection: AI helped catch integration problems between our two parts before merging.
 Responsible Person: Alice-Joair Saad
+
+**Log #9**
+User story #19 - Filter job postings by category
+Purpose of AI Use: Deciding how job categories should work and adding a category to job postings, from the recruiter form to the job seeker filter
+Chat Link or Prompt/Response: https://claude.ai/share/86b7e8cd-d549-498b-9f11-99683172600b
+AI-Suggested Content: Recommended a fixed list of 15 broad categories with "Other" instead of letting recruiters type any category, because typed categories create near-duplicates ("Software", "software dev") that break the filter. 
+Wrote the category field in models/job_posting.js (required to publish, optional for drafts, only values from the list), added it to pickFields() and to GET /job-postings as ?category=, added a Category dropdown to create-job-posting.html, 
+a Category filter with job counts to seekerhomepage.html, the category in the job page details and in keyword search. Wrote 11 tests, including one that checks the form's list matches the database list. Found that postings already in the database 
+have no category and could no longer be archived, and wrote a one-time script (scripts/set-missing-categories.js) that gives them "Other".
+Validation: Claude ran all tests on a copy of our project (192 pass) and the lint. I applied the changes myself following line-by-line instructions, then [ran node --test and npm run lint, and published a posting with a category and filtered by it on the job seeker page].
+Decision: Modified. Used the 15 broad categories instead of the 6 in our team plan so that almost any job fits somewhere, and added each change by hand instead of copying whole files.
+Reflection: AI explained why a fixed list works better than free text for a filter, which I hadn't thought about. Asking for the exact lines to change, instead of replacing whole files, helped me understand each part and avoid overwriting my teammates' work in the same files.
+Responsible Person: Alice-Joair Saad
