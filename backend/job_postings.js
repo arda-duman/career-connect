@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 const JobPosting = require("./models/job_posting");
 const Counter = require("./models/Counter");
 const Application = require("./models/Application");
-const { onStatusChange } = require("./notification_triggers");
+const { onStatusChange, onInterviewDetailsChange } = require("./notification_triggers");
 
 const router = express.Router();
 
@@ -434,6 +434,10 @@ router.patch("/:id/applications/:applicationId", async (req, res) => {
     // Tell the candidate (an "Interview" status sends an interview invitation).
     // Sent after answering, so a slow notification never delays the recruiter's page.
     onStatusChange(application, previousStatus, note);
+    
+    // Same status but new interview details (rescheduled, new place...): tell the candidate too
+    if (!statusChanged && detailsChanged) onInterviewDetailsChange(application);
+    
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Could not update the status. Please try again." });
