@@ -67,6 +67,7 @@ function makePosting(changes = {}) {
     title: "Junior Developer",
     company: "Acme",
     location: "Montreal, QC",
+    category: "Software & IT",
     description: "Build things.",
     requirements: "JavaScript",
     contactEmail: "jobs@acme.com",
@@ -92,6 +93,7 @@ function formFields(posting, changes = {}) {
   return {
     title: posting.title,
     company: posting.company,
+    category: posting.category,
     location: posting.location,
     description: posting.description,
     requirements: posting.requirements,
@@ -713,6 +715,7 @@ describe("Create job postings", () => {
     title: "Data Analyst",
     company: "Northwind Labs",
     location: "Montreal, QC",
+    category: "Data & Analytics",
     description: "Turn data into decisions.",
     requirements: "SQL, Excel",
     contactEmail: "jobs@northwind.com",
@@ -797,5 +800,89 @@ describe("Create job postings", () => {
     assert.strictEqual(result.status, 201, result.body.message);
     assert.strictEqual(result.body.posting.postingId, "A-000000008");
     assert.strictEqual(save.mock.calls[0].this.status, "published");
+  });
+});
+
+//category tests
+describe("Job category", () => {
+
+  function mockCreate(t) {
+    const save = t.mock.method(JobPosting.prototype, "save", async function () { return this; });
+    t.mock.method(Counter, "next", async () => 9);
+    return save;
+  }
+
+  // JobPosting.find(filter).select(...).sort(...) returns `postings`; gives back the filter used
+  function mockFind(t, postings = []) {
+    return t.mock.method(JobPosting, "find", () => ({
+      select: () => ({ sort: async () => postings }),
+    }));
+  }
+
+  test("publishing saves the category the recruiter chose", async (t) => {
+    const save = mockCreate(t);
+
+    const result = await send("POST", "", { ...formFields(makePosting()), category: "Health Care", createdBy: OWNER, action: "publish" });
+
+    assert.strictEqual(result.status, 201, result.body.message);
+    assert.strictEqual(save.mock.calls[0].this.category, "Health Care");
+  });
+
+  test("publishing without a category is rejected", async (t) => {
+    const save = mockCreate(t);
+
+    const result = await send("POST", "", { ...formFields(makePosting()), category: "", createdBy: OWNER, action: "publish" });
+
+    assert.strictEqual(result.status, 400);
+    assert.strictEqual(result.body.message, "Category is required.");
+    assert.strictEqual(save.mock.callCount(), 0, "nothing should be saved");
+  });
+
+  test("a category that isn't in the list is rejected", async (t) => {
+    const save = mockCreate(t);
+
+    const result = await send("POST", "", { ...formFields(makePosting()), category: "software dev", createdBy: OWNER, action: "publish" });
+
+    assert.strictEqual(result.status, 400);
+    assert.strictEqual(result.body.message, "Choose a category from the list.");
+    assert.strictEqual(save.mock.callCount(), 0, "nothing should be saved");
+  });
+
+  test("a draft can be saved before choosing a category", async (t) => {
+    const save = mockCreate(t);
+
+    const result = await send("POST", "", { title: "Nurse", category: "", createdBy: OWNER, action: "draft" });
+
+    assert.strictEqual(result.status, 201, result.body.message);
+    assert.strictEqual(save.mock.calls[0].this.category, undefined);
+  });
+
+  test("editing a posting can change its category", async (t) => {
+    const posting = makePosting();
+    const save = mockPosting(t, posting);
+
+    const result = await send("PUT", "/" + posting._id, { ...formFields(posting, { category: "Engineering" }), createdBy: OWNER });
+
+    assert.strictEqual(result.status, 200, result.body.message);
+    assert.strictEqual(save.mock.callCount(), 1);
+    assert.strictEqual(posting.category, "Engineering");
+  });
+
+  test("GET /job-postings?category= only asks for published postings in that category", async (t) => {
+    const find = mockFind(t, [makePosting()]);
+
+    const result = await send("GET", "?category=" + encodeURIComponent("Software & IT"));
+
+    assert.strictEqual(result.status, 200);
+    assert.strictEqual(result.body.postings.length, 1);
+    assert.deepStrictEqual(find.mock.calls[0].arguments[0], { status: "published", category: "Software & IT" });
+  });
+
+  test("GET /job-postings without a category doesn't filter by category", async (t) => {
+    const find = mockFind(t);
+
+    await send("GET", "");
+
+    assert.strictEqual(find.mock.calls[0].arguments[0].category, undefined);
   });
 });

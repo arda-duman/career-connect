@@ -96,7 +96,10 @@
                         <select id="location-filter" class="cc-pill">
                             <option value="">Location</option>
                         </select>
-
+                        <label class="visually-hidden" for="category-filter">Category</label>
+                        <select id="category-filter" class="cc-pill">
+                            <option value="">Category</option>
+                        </select>
                         <label class="visually-hidden" for="employment-type">Job type</label>
                         <select id="employment-type" class="cc-pill">
                             <option value="">Job type</option>
@@ -142,7 +145,7 @@
     const typeSelect = document.getElementById("employment-type");
     const workplaceSelect = document.getElementById("workplace");
     const locationSelect = document.getElementById("location-filter");
-
+    const categorySelect = document.getElementById("category-filter");
     function makeJobItem(job) {
         const card = el("li", null, "job-card");
         // A saved, unfinished application for this job? Then the card goes straight back to the form
@@ -289,19 +292,34 @@
         locationSelect.value = options.some(city => city.key === chosen) ? chosen : "";
         locationSelect.hidden = options.length < 2;   // one city only: nothing to choose
     }
-
-    // Does this job match the location, job type and workplace pills?
+    // Category pill: only the categories that have open postings, "Sales (3)", A to Z
+    // with "Other" last. Rebuilt each time the postings load; keeps the chosen category.
+    function setCategoryOptions(jobs) {
+        const chosen = categorySelect.value;
+        const counts = {};
+        jobs.forEach(job => {
+            if (job.category) counts[job.category] = (counts[job.category] || 0) + 1;
+        });
+        const names = Object.keys(counts).sort((a, b) =>
+            (a === "Other") - (b === "Other") || a.localeCompare(b));
+        categorySelect.length = 1;   // keep the "Category" placeholder
+        names.forEach(name => categorySelect.appendChild(new Option(name + " (" + counts[name] + ")", name)));
+        categorySelect.value = names.includes(chosen) ? chosen : "";
+    }
+       // Does this job match the location, category, job type and workplace pills?
     function matchesPills(job) {
         const locationOk = !locationSelect.value || Analytics.cityKey(job.location) === locationSelect.value;
+                const categoryOk = !categorySelect.value || job.category === categorySelect.value;
         const typeOk = !typeSelect.value || filterKey(job.employmentType) === typeSelect.value;
         const workplaceOk = !workplaceSelect.value || filterKey(job.workplace) === workplaceSelect.value;
-        return locationOk && typeOk && workplaceOk;
+                return locationOk && categoryOk && typeOk && workplaceOk;
     }
 
     // Highlights a pill when its filter is in use
     function updatePills() {
         locationSelect.classList.toggle("is-active", locationSelect.value !== "");
         typeSelect.classList.toggle("is-active", typeSelect.value !== "");
+                categorySelect.classList.toggle("is-active", categorySelect.value !== "");
         workplaceSelect.classList.toggle("is-active", workplaceSelect.value !== "");
     }
 
@@ -341,7 +359,7 @@
 
     // Does this job match every word typed in the search bar?
     // Checks the title, company, city, job type, workplace and description.
-    // Title, company, location, ID, type, workplace, description and requirements;
+        // Title, company, location, ID, category, type, workplace, description and requirements;
     // accents don't matter ("montreal" finds "Montréal")
     function matchesSearch(job, searchText) {
         return Analytics.matchesKeywords(job, searchText);
@@ -391,8 +409,9 @@
             if (!res.ok) throw new Error(data.message);
             allJobs = Analytics.notYetApplied(data.postings, myApplications);
             appliedHidden = data.postings.length - allJobs.length;
-            addFilterOptions(allJobs);
+                        addFilterOptions(allJobs);
             setLocationOptions(allJobs);
+            setCategoryOptions(allJobs);
             filterShownJobs();
         } catch (err) {
             statusText.textContent = "";
@@ -428,6 +447,7 @@
 
     // Filter pills apply right away
     locationSelect.addEventListener("change", filterShownJobs);
+    categorySelect.addEventListener("change", filterShownJobs);
     typeSelect.addEventListener("change", filterShownJobs);
     workplaceSelect.addEventListener("change", filterShownJobs);
 
@@ -435,6 +455,7 @@
         document.getElementById("keyword").value = "";
         document.getElementById("posting-id").value = "";
         locationSelect.value = "";
+        categorySelect.value = "";
         typeSelect.value = "";
         workplaceSelect.value = "";
         savedOnly = false;

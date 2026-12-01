@@ -253,13 +253,13 @@
     }
 
     // Every word typed appears somewhere in the posting (title, company, location,
-    // posting ID, job type, workplace, description or requirements), accents ignored
+        // posting ID, category, job type, workplace, description or requirements), accents ignored
     function matchesKeywords(job, searchText) {
         const words = plainText(searchText).split(/\s+/).filter(Boolean);
         if (!words.length) return true;
         const jobText = plainText([
             job.title, job.company, job.location, job.postingId,
-            job.employmentType, job.workplace, job.description, job.requirements
+                        job.category, job.employmentType, job.workplace, job.description, job.requirements
         ].filter(Boolean).join(" "));
         return words.every(word => jobText.includes(word));
     }

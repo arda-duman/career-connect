@@ -1460,6 +1460,7 @@
         // Side details
         const side = document.getElementById("side-list");
         const rows = [
+            ["Category", job.category],
             ["Job type", prettyLabel(job.employmentType)],
             ["Workplace", prettyLabel(job.workplace)],
             ["Location", job.location],
@@ -1500,7 +1501,7 @@
     // how to apply, etc.), so nothing from the database gets hidden.
 
     const SHOWN_OR_INTERNAL = new Set([
-        "_id", "__v", "id", "postingId", "title", "company", "location", "workplace",
+        "_id", "__v", "id", "postingId", "title", "company", "location","category",  "workplace",
         "employmentType", "salary", "description", "deadline", "createdAt", "updatedAt",
         "responsibilities", "requirements", "qualifications", "benefits", "skills",
         "screeningQuestions", "documents", "status", "published", "isPublished", "active",

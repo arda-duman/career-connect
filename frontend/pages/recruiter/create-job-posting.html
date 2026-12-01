@@ -91,6 +91,29 @@
         </div>
       </div>
 
+      <!-- Same list as CATEGORIES in backend/models/job_posting.js -->
+      <div class="field">
+        <label for="category">Category</label>
+        <select id="category" name="category" required>
+          <option value="">Choose a category</option>
+          <option>Software &amp; IT</option>
+          <option>Engineering</option>
+          <option>Data &amp; Analytics</option>
+          <option>Design &amp; Creative</option>
+          <option>Marketing &amp; Communications</option>
+          <option>Sales</option>
+          <option>Finance &amp; Accounting</option>
+          <option>Business &amp; Administration</option>
+          <option>Human Resources</option>
+          <option>Health Care</option>
+          <option>Education</option>
+          <option>Customer Service</option>
+          <option>Trades &amp; Manufacturing</option>
+          <option>Hospitality &amp; Retail</option>
+          <option>Other</option>
+        </select>
+      </div>
+
       <div class="field">
         <span class="group-label" id="workplace-label">Workplace</span>
         <div class="tiles" role="radiogroup" aria-labelledby="workplace-label">
@@ -345,6 +368,7 @@
         title: formData.get("title")?.trim(),
         company: formData.get("company")?.trim(),
         location: formData.get("location")?.trim(),
+        category: formData.get("category") || undefined,
         workplace: formData.get("workplace"),
         employmentType: formData.get("employment_type"),
 
@@ -469,6 +493,7 @@
       setValue("title", posting.title);
       setValue("company", posting.company);
       setValue("location", posting.location);
+      setValue("category", posting.category);
       checkOption("workplace", posting.workplace);
       checkOption("employment_type", posting.employmentType);
 

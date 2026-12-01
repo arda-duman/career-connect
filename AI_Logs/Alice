@@ -85,3 +85,40 @@ Validation: Ran node --test in the backend to check that my teammate’s trigger
 Decision: Partially accepted. I used the server.js changes and fixed the bell file name.
 Reflection: AI helped catch integration problems between our two parts before merging.
 Responsible Person: Alice-Joair Saad
+
+**Log #9**
+User story #19 - Filter job postings by category
+Purpose of AI Use: Deciding how job categories should work and adding a category to job postings, from the recruiter form to the job seeker filter
+Chat Link or Prompt/Response: https://claude.ai/share/86b7e8cd-d549-498b-9f11-99683172600b
+AI-Suggested Content: Recommended a fixed list of 15 broad categories with "Other" instead of letting recruiters type any category, because typed categories create near-duplicates ("Software", "software dev") that break the filter. 
+Wrote the category field in models/job_posting.js (required to publish, optional for drafts, only values from the list), added it to pickFields() and to GET /job-postings as ?category=, added a Category dropdown to create-job-posting.html, 
+a Category filter with job counts to seekerhomepage.html, the category in the job page details and in keyword search. Wrote 11 tests, including one that checks the form's list matches the database list. Found that postings already in the database 
+have no category and could no longer be archived, and wrote a one-time script (scripts/set-missing-categories.js) that gives them "Other".
+Validation: Claude ran all tests on a copy of our project (192 pass) and the lint. I applied the changes myself following line-by-line instructions, then [ran node --test and npm run lint, and published a posting with a category and filtered by it on the job seeker page].
+Decision: Modified. Used the 15 broad categories instead of the 6 in our team plan so that almost any job fits somewhere, and added each change by hand instead of copying whole files.
+Reflection: AI explained why a fixed list works better than free text for a filter, which I hadn't thought about. Asking for the exact lines to change, instead of replacing whole files, helped me understand each part and avoid overwriting my teammates' work in the same files.
+Responsible Person: Alice-Joair Saad
+
+**Log #10**
+User story #19 - Job Category (filter on the job seeker page)
+Purpose of AI Use: Finding out why the Category filter on the job seeker page stayed empty even though a posting had the "Trades & Manufacturing" category
+Chat Link or Prompt/Response: https://claude.ai/share/259b715e-eb9b-4d18-be2c-276b41a6f078
+AI-Suggested Content: Claude first gave a list of checks to find where the category was lost (the server response in DevTools, the model, the recruiter form and the seeker page). 
+After reviewing job_postings.js, create-job-posting.html, models/job_posting.js and seekerhomepage.html, it found that setCategoryOptions() was written but never called. It suggested adding one line in loadJobs(), after setLocationOptions(allJobs);:
+setCategoryOptions(allJobs);
+Validation: I sent Claude each file so it could check the whole path of the category, from the recruiter form to the database to the seeker page. Then I added the line and checked that the Category dropdown now lists the categories of the open postings, 
+and that choosing one filters the list. I also checked the two cases Claude pointed out: jobs I already applied to are hidden, and postings created before the category field have no category.
+Decision: Accepted. The fix was one missing function call, so I used it as suggested. I didn't apply the optional indentation cleanup.
+Reflection: The bug was easy to miss because every part (model, route, form and filter function) looked correct on its own. Checking the data step by step from the database to the page was faster than reading every file blindly. 
+I learned to check that new functions are actually called, not just written.
+Responsible Person: Alice-Joair Saad
+
+**Log #11**
+User story #19 - Job Category (editing a job posting)
+Purpose of AI Use: Finding out why the category of a job posting didn't seem to update after I edited it
+Chat Link or Prompt/Response: https://claude.ai/share/7f28bd88-9d8d-4659-b599-57c7a1042982
+AI-Suggested Content: Claude gave a list of checks to find where the new category was lost. It suggested using the Network tab in DevTools to look at the PUT request. Depending on what it showed, the problem would be in the form (create-job-posting.html), the route (pickFields() in job_postings.js), the model (models/job_posting.js) or the page display. For the display case, it suggested doing a hard refresh (Ctrl+Shift+R).
+Validation: I refreshed the page and the posting showed the new category. The edit had saved correctly, so the form, route and model didn't need any change.
+Decision: Accepted. The refresh fixed it, so I didn't change any code.
+Reflection: The category was saving correctly the whole time. The page was just showing an old version. 
+Responsible Person: Alice-Joair Saad
