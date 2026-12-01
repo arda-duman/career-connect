@@ -98,3 +98,18 @@ Validation: Claude ran all tests on a copy of our project (192 pass) and the lin
 Decision: Modified. Used the 15 broad categories instead of the 6 in our team plan so that almost any job fits somewhere, and added each change by hand instead of copying whole files.
 Reflection: AI explained why a fixed list works better than free text for a filter, which I hadn't thought about. Asking for the exact lines to change, instead of replacing whole files, helped me understand each part and avoid overwriting my teammates' work in the same files.
 Responsible Person: Alice-Joair Saad
+
+**Log #10**
+User story #19 - Job Category (filter on the job seeker page)
+Purpose of AI Use: Finding out why the Category filter on the job seeker page stayed empty even though a posting had the "Trades & Manufacturing" category
+Chat Link or Prompt/Response: [share link of this chat]
+AI-Suggested Content: Claude first gave a list of checks to find where the category was lost (the server response in DevTools, the model, the recruiter form and the seeker page). 
+After reviewing job_postings.js, create-job-posting.html, models/job_posting.js and seekerhomepage.html, it found that setCategoryOptions() was written but never called. It suggested adding one line in loadJobs(), after setLocationOptions(allJobs);:
+setCategoryOptions(allJobs);
+Validation: I sent Claude each file so it could check the whole path of the category, from the recruiter form to the database to the seeker page. Then I added the line and checked that the Category dropdown now lists the categories of the open postings, 
+and that choosing one filters the list. I also checked the two cases Claude pointed out: jobs I already applied to are hidden, and postings created before the category field have no category.
+Decision: Accepted. The fix was one missing function call, so I used it as suggested. I didn't apply the optional indentation cleanup.
+Reflection: The bug was easy to miss because every part (model, route, form and filter function) looked correct on its own. Checking the data step by step from the database to the page was faster than reading every file blindly. 
+I learned to check that new functions are actually called, not just written.
+Responsible Person: Alice-Joair Saad
+
