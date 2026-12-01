@@ -22,6 +22,8 @@ function pickFields(body) {
     title: body.title,
     company: body.company,
     location: body.location,
+    // "" (nothing chosen yet, e.g. in a draft) is saved as no category
+    category: body.category || undefined,
     workplace: body.workplace,
     employmentType: body.employmentType,
     salary: {
@@ -176,7 +178,7 @@ router.put("/:id", async (req, res) => {
 });
 
 // ===== ADDED FOR THE JOB SEEKER PAGE =====
-// GET /job-postings?keyword=&location=&employmentType=&workplace=
+// GET /job-postings?keyword=&location=&category=&employmentType=&workplace=
 // Lists published postings (drafts stay hidden), newest first.
 router.get("/", async (req, res) => {
   try {
@@ -184,6 +186,7 @@ router.get("/", async (req, res) => {
     const location = (req.query.location || "").trim();
     const employmentType = (req.query.employmentType || "").trim();
     const workplace = (req.query.workplace || "").trim();
+        const category = (req.query.category || "").trim();
     const filter = { status: "published" };
  
     // Escape special characters so searches like "C++" don't break the regex
@@ -196,7 +199,8 @@ router.get("/", async (req, res) => {
     if (location) filter.location = new RegExp(escape(location), "i");
     if (employmentType) filter.employmentType = employmentType;
     if (workplace) filter.workplace = workplace;
- 
+     if (category) filter.category = category;
+     
     const postings = await JobPosting.find(filter)
       .select("-createdBy")
       .sort({ postingNumber: -1 });

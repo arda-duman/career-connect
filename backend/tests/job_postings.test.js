@@ -236,15 +236,56 @@ test("the Location filter sits with the other filters and is cleared by Clear fi
   const page = readPage("seekerhomepage.html");
   assert.ok(page.includes('<label class="visually-hidden" for="location-filter">Location</label>'), "the filter needs a label for screen readers");
   assert.ok(page.includes("Analytics.cityKey(job.location) === locationSelect.value"), "jobs should be filtered by city");
-  assert.ok(page.includes("return locationOk && typeOk && workplaceOk;"), "location works together with the other filters");
+  assert.ok(page.includes("return locationOk && categoryOk && typeOk && workplaceOk;"), "location works together with the other filters");
   const clear = page.slice(page.indexOf('getElementById("show-all").addEventListener'));
   assert.ok(clear.includes('locationSelect.value = "";'), "Clear filters should reset the location");
 });
 
 
 
-// ---------- NAVIGATION ----------
 
+// ---------- JOB CATEGORY ----------
+
+const JobPosting = require("../models/job_posting");
+
+// A posting with every field needed to publish, plus whatever is passed in
+function postingWith(fields) {
+  return new JobPosting({
+    status: "published", title: "Web Developer", company: "Northwind", location: "Montreal, QC",
+    description: "Build our portal.", requirements: "React", contactEmail: "jobs@northwind.ca",
+    ...fields,
+  });
+}
+
+test("a published posting needs a category from the list", async () => {
+  await assert.doesNotReject(postingWith({ category: "Software & IT" }).validate());
+  await assert.rejects(postingWith({}).validate(), /Category is required/);
+  await assert.rejects(postingWith({ category: "software dev" }).validate(), /Choose a category from the list/);
+});
+
+test("a draft can be saved without a category", async () => {
+  await assert.doesNotReject(new JobPosting({ status: "draft", title: "Web Developer" }).validate());
+});
+
+test("the recruiter form offers exactly the categories the database accepts", () => {
+  const html = readPage("create-job-posting.html");
+  const select = html.slice(html.indexOf('<select id="category"'), html.indexOf("</select>", html.indexOf('<select id="category"')));
+  const options = [...select.matchAll(/<option>([^<]+)<\/option>/g)].map((match) => match[1].replace(/&amp;/g, "&"));
+  assert.deepStrictEqual(options, JobPosting.CATEGORIES);
+  assert.ok(html.includes('category: formData.get("category") || undefined,'), "the form should send the category");
+  assert.ok(html.includes('setValue("category", posting.category);'), "editing a posting should show its category");
+});
+
+test("seekers can filter by category, and keyword search looks in the category", () => {
+  const page = readPage("seekerhomepage.html");
+  assert.ok(page.includes('<label class="visually-hidden" for="category-filter">Category</label>'), "the filter needs a label for screen readers");
+  assert.ok(page.includes("job.category === categorySelect.value"), "jobs should be filtered by category");
+  const clear = page.slice(page.indexOf('getElementById("show-all").addEventListener'));
+  assert.ok(clear.includes('categorySelect.value = "";'), "Clear filters should clear the category");
+  assert.strictEqual(Analytics.matchesKeywords({ title: "Analyst", category: "Finance & Accounting" }, "finance"), true);
+});
+
+// ---------- NAVIGATION ----------
 test("signed out, the header offers Sign in and Register instead of Log out", () => {
   const seekerJs = fs.readFileSync(path.join(REPO_ROOT, "frontend", "js", "seeker.js"), "utf8");
   assert.ok(seekerJs.includes("if (!user) showSignedOutHeader();"), "Jobs, My applications and Activity");
