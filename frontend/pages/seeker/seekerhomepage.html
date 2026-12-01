@@ -409,8 +409,9 @@
             if (!res.ok) throw new Error(data.message);
             allJobs = Analytics.notYetApplied(data.postings, myApplications);
             appliedHidden = data.postings.length - allJobs.length;
-            addFilterOptions(allJobs);
+                        addFilterOptions(allJobs);
             setLocationOptions(allJobs);
+            setCategoryOptions(allJobs);
             filterShownJobs();
         } catch (err) {
             statusText.textContent = "";
