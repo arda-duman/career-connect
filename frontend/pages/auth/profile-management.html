@@ -975,7 +975,16 @@
       document.querySelector("#resume").closest("section").hidden = true;
       form.elements.headline.placeholder = "Hiring manager";
       document.querySelector(".page-sub").textContent = "Tell job seekers who you are and who you hire for.";
-    }
+    
+      // Recruiters describe their company instead of their own skills, studies and experience
+      document.querySelector("#skills").closest(".field").hidden = true;
+      document.querySelector("#education").closest(".field").hidden = true;
+      document.querySelector("#experience").closest(".field").hidden = true;
+      document.querySelector("#skills").closest("section").querySelector("h2").lastChild.textContent = " Company links";
+      document.querySelector('label[for="portfolio"]').textContent = "Company website or LinkedIn";
+      document.querySelector("#bio").closest("section").querySelector("h2").lastChild.textContent = " About the company";
+      document.querySelector('label[for="bio"]').textContent = "About your company";
+      form.elements.bio.placeholder = "What your company does and the kind of people you hire.";}
 
     document.querySelector("#logout").addEventListener("click", () => {
       try {

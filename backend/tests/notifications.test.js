@@ -15,23 +15,28 @@ function listRoutes() {
     .map((layer) => Object.keys(layer.route.methods)[0].toUpperCase() + " " + layer.route.path);
 }
 
+//load notifications
 test("users can load their notifications (GET /notifications/user/:userId)", () => {
   assert.ok(listRoutes().includes("GET /user/:userId"));
 });
 
+//mark as read one
 test("users can mark one notification as read (PATCH /notifications/:id/read)", () => {
   assert.ok(listRoutes().includes("PATCH /:id/read"));
 });
 
+//mark as read all
 test("users can mark all notifications as read (PATCH /notifications/user/:userId/read-all)", () => {
   assert.ok(listRoutes().includes("PATCH /user/:userId/read-all"));
 });
 
+//server test
 test("server.js registers the notification routes", () => {
   const server = fs.readFileSync(path.join(__dirname, "..", "server.js"), "utf8");
   assert.match(server, /app\.use\("\/notifications", require\("\.\/notificationRoutes"\)\)/);
 });
 
+//bell test
 test("the bell script exists and uses the notification routes", () => {
   const file = path.join(__dirname, "..", "..", "frontend", "js", "notification_bell.js");
   const script = fs.readFileSync(file, "utf8");
