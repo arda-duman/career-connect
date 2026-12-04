@@ -37,6 +37,6 @@ jobs:
         # Every file in backend/tests, including auth.test.js (sign-up, sign-in, sessions)
         run: node --test
 
-      - name: Static analysis (ESLint, seeker, recruiter and authentication)
+      - name:       - name: Static analysis (ESLint, seeker, recruiter, authentication and notifications)
         # Config: eslint.config.js at the repository root. Reports: docs/static-analysis/
         run: npm run lint
