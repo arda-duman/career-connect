@@ -155,7 +155,32 @@ module.exports = [
         },
         rules: SHARED_RULES
     },
+    // ---------- NOTIFICATIONS, RESUMES, MODELS AND SCRIPTS ----------
 
+    // Notification routes and triggers, resume upload, the database models,
+    // the one-time scripts and their tests (Node)
+    {
+        files: ["backend/notifications.js", "backend/notificationRoutes.js", "backend/notification_triggers.js",
+                "backend/resumeUpload.js", "backend/models/*.js", "backend/scripts/*.js",
+                "backend/tests/notifications.test.js", "backend/tests/notification_triggers.test.js"],
+        languageOptions: {
+            ecmaVersion: 2022,
+            sourceType: "commonjs",
+            globals: globals.node
+        },
+        rules: SHARED_RULES
+    },
+
+    // The notification bell, loaded by every signed-in page
+    {
+        files: ["frontend/js/notification_bell.js"],
+        languageOptions: {
+            ecmaVersion: 2022,
+            sourceType: "script",
+            globals: globals.browser
+        },
+        rules: SHARED_RULES
+    },
     // ---------- SEEKER TESTS ----------
     // The seeker tests (Node)
     {
