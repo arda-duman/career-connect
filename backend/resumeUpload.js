@@ -24,14 +24,14 @@ const upload = multer({
  
 // upload or replace the signed-in user's resume (:id must be their own ID)
 router.put("/:id/resume", requireAuth, requireSelf("id"), (req, res) => {
-    upload.single("resume")(req, res, async (error) => {
+   upload.single("resume")(req, res, async (uploadError) => {
         // File is over 5 MB
-        if (error && error.code === "LIMIT_FILE_SIZE") {
+        if (uploadError && uploadError.code === "LIMIT_FILE_SIZE") {
             return res.status(400).json({ message: "This file is too large. Resumes must be 5 MB or smaller." });
         }
 
         // Any other upload problem
-        if (error) {
+        if (uploadError) {
             return res.status(400).json({ message: "Could not upload the resume." });
         }
 
