@@ -122,3 +122,23 @@ Validation: I refreshed the page and the posting showed the new category. The ed
 Decision: Accepted. The refresh fixed it, so I didn't change any code.
 Reflection: The category was saving correctly the whole time. The page was just showing an old version. 
 Responsible Person: Alice-Joair Saad
+
+**Log #12**
+User story #4 - Job seeker and recruiter profiles (Feature 1)
+Purpose of AI Use: Making the recruiter profile different from the job seeker profile
+Chat Link or Prompt/Response: "The requirements say 'Job seeker and recruiter profiles', but they're not different in my code. Is there anything I can add?" Claude reviewed profile-management.html, explained what was already different for recruiters, and gave the exact lines to add to hide the job seeker fields and rename the sections for recruiters.
+AI-Suggested Content: Reviewed profile-management.html and explained what was already different for recruiters (required company name, no Job preferences or Resume sections, recruiter shortcuts in the sidebar). Suggested hiding the Skills, Education and Experience fields for recruiters and renaming the remaining sections "Company links" and "About the company", with a "Company website or LinkedIn" field and an "About your company" description. Gave the exact lines to add in the recruiter part of the page.
+Validation: Claude ran all tests (233 pass) and the lint on a copy of our project. I added the lines myself and checked the profile page in the browser as a recruiter and as a job seeker.
+Decision: Accepted.
+Reflection: AI showed me that the two profiles were already partly different, so I only had to add a small change instead of rebuilding the page. Hiding optional fields instead of deleting them meant no data was lost and the server didn't need to change.
+Responsible Person: Alice-Joair Saad
+
+**Log #13**
+Task - Static analysis for notifications, resumes, models and scripts
+Purpose of AI Use: Extending ESLint to the files it didn't check yet and fixing what it found
+Chat Link or Prompt/Response: "What  do I have to add for static analysis?" (with a zip of our latest main branch). Claude listed the files ESLint didn't check, gave the changes for eslint.config.js and package.json, and the fix for the warning ESLint found in resumeUpload.js.
+AI-Suggested Content: Compared the lint command with every JavaScript file in the project and found that the notification files (routes, triggers, bell), resumeUpload.js, the models and the scripts weren't checked. Added a block for them in eslint.config.js, added them to npm run lint and created npm run lint:notifications. ESLint found 1 warning (no-shadow in resumeUpload.js: two variables named error, so the inner one hid the outer one), fixed by renaming the upload error uploadError. Also helped me find a typo in ci.yml (a doubled "- name:") that made the CI fail.
+Validation: Claude ran the lint (0 problems) and all tests (233 pass) on a copy of our project. I ran npm run lint:notifications myself (no problems), and checked that the CI run on my branch was green after fixing ci.yml.
+Decision: Modified. I kept the code changes but did not add the before/after report files and README section that were suggested, since the fix and the CI runs already show the result.
+Reflection: Every JavaScript file of the project is now checked on each push. The failed CI run from my typo showed me the pipeline caught a problem before it reached main.
+Responsible Person: Alice-Joair Saad
